@@ -1,0 +1,27 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Category Theory Study Notes"
+  author: "Igor Dimitrov"
+  site-url: https://igor-dimi.github.io/category-theory-notes/
+  repo-url: https://github.com/igor-dimi/category-theory-notes
+  repo-branch: main
+  repo-actions: [edit, issue]
+  search: true
+
+  chapters:
+    - index.qmd
+    - part: "Module I — Foundations"
+      chapters:
+        - chapters/01-categories.qmd
+    - references.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
