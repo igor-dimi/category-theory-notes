@@ -1,0 +1,1727 @@
+# Functors and Their Axioms {#sec-fun-axioms}
+
+<!--
+Include this chapter after 01-categories-objects-and-morphisms.qmd.
+The figures use native Quarto Mermaid and a Python 3 Jupyter kernel with
+NumPy and Matplotlib. For PDF output Mermaid needs a Chrome/Chromium browser
+accessible to Quarto. All drawings are generated here, in reading order.
+-->
+
+```{=html}
+<style>
+[id^="fig-fun-"] figure img {
+  max-width: 100%;
+  height: auto;
+}
+</style>
+```
+
+## From matrices to maps between categories {#sec-fun-motivation}
+
+At the end of @sec-cat-next we had two ways of turning a pair of matrices into a single linear transformation. Fix a field $\mathbb{F}$ and take arrows
+
+$$
+n\xrightarrow{M}m\xrightarrow{N}k
+\quad\text{in }\mathbf{Mat}_{\mathbb{F}}.
+$$
+
+We can multiply the matrices and let the product act on a column. We can also let $M$ act on the column and then let $N$ act on the result. If we write $T_M(x)=Mx$, the assertion that these procedures agree for every column is an equality of arrows $\mathbb{F}^n\to\mathbb{F}^k$,
+
+$$
+T_{NM}=T_N\circ T_M.
+$$
+
+How much of this assertion could we have recovered from the correspondence $n\mapsto\mathbb{F}^n$ alone?
+
+Consider the two matrices
+
+$$
+M=\begin{pmatrix}0&1&0\\0&0&2\end{pmatrix},
+\qquad N=\begin{pmatrix}1&0\end{pmatrix}.
+$$
+
+The dimensions tell us that a path $3\to 2\to 1$ should give a map $\mathbb{F}^3\to\mathbb{F}^1$. There are many such maps. The product $NM=(0\ \ 1\ \ 0)$ tells us precisely which one we have. It selects the middle coefficient. With the polynomial bases of @sec-cat-coordinate-composition and the usual identification of a one-entry column with its entry, we have recovered $E_0\circ D=c_1$ from @eq-cat-coefficient. The intermediate dimension has disappeared from the product. Nevertheless, the fact that the product implements the two operations in succession is essential to its interpretation.
+
+The passage from matrices to linear maps therefore involves three things worth distinguishing. We assign a space to each size, assign a linear transformation to each matrix, and prove a compatibility between the two ways of performing a calculation. There is also a calculation with no steps. On columns of length $n$ it is implemented by $I_n$, and $T_{I_n}=\operatorname{id}_{\mathbb{F}^n}$.
+
+### Which operations are being preserved? {#sec-fun-analogy}
+
+A group homomorphism $\varphi:G\to H$ allows us to evaluate a product before or after applying $\varphi$. A linear map $L:V\to W$ has the analogous property for linear combinations. For instance,
+
+$$
+\begin{aligned}
+\varphi(yx)&=\varphi(y)\varphi(x),\\
+L(\alpha v+\beta w)&=\alpha L(v)+\beta L(w).
+\end{aligned}
+$$
+
+The expressions on the two sides are evaluated in different structures. On the first line the product on the left takes place in $G$ and the product on the right in $H$. For a ring map as in @exm-cat-ring we require compatibility with both addition and multiplication and require that the multiplicative identity be carried to the multiplicative identity.
+
+We can ask the same question about @def-cat-category. What can we *do* with the data of a category? We can take the endpoints of an arrow, form the identity of an object and compose two arrows whose middle objects agree. There is an important difference from multiplication in a group. In a category the question of whether an operation is available already depends on the objects. A map that preserves composition must therefore tell us where the objects go as well.
+
+This changes the scale of the problem. A linear map acts between two particular spaces. The rule $M\mapsto T_M$ concerns all rectangular matrices over the field, all their possible endpoints and every way in which they can be multiplied. We seek a definition that applies to an entire system of this kind.
+
+## Object and morphism assignments {#sec-fun-assignments}
+
+### Keeping track of the endpoints {#sec-fun-endpoints}
+
+Suppose we propose a map $F:\mathcal{C}\to\mathcal{D}$. For the moment write $F_0$ and $F_1$ to separate its two parts,
+
+$$
+\begin{aligned}
+F_0:\operatorname{Ob}(\mathcal{C})&\longrightarrow\operatorname{Ob}(\mathcal{D}),
+ & A&\longmapsto F_0(A),\\
+F_1:\operatorname{Mor}(\mathcal{C})&\longrightarrow\operatorname{Mor}(\mathcal{D}),
+ & f&\longmapsto F_1(f).
+\end{aligned}
+$$
+
+For small categories these are ordinary functions of sets. With the size conventions of @sec-cat-size we also allow assignments on larger collections. In either case we require
+
+$$
+\begin{aligned}
+\operatorname{dom}(F_1(f))&=F_0(\operatorname{dom}(f)),\\
+\operatorname{cod}(F_1(f))&=F_0(\operatorname{cod}(f)).
+\end{aligned}
+$$ {#eq-fun-endpoints}
+
+We usually use the same letter $F$ for both assignments. Thus the rule for an arrow is
+
+$$
+(f:A\longrightarrow B)
+\quad\longmapsto\quad
+(F(f):F(A)\longrightarrow F(B)).
+$$
+
+In @fig-fun-assignments the two occurrences of the middle object $B$, as target of $f$ and as source of $g$, have a *single* image. This is the reason we can form $F(g)\circ F(f)$.
+
+```{python}
+#| label: fun-drawing-tools
+#| include: false
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
+
+"""Drawing coordinates run from 0 to 10 across the page."""
+ink, sea, rust = "#172F46", "#00675F", "#98441D"
+light, mint, line = "#F2F6FA", "#EAF6F3", "#B6C7D1"
+
+def sheet(height):
+    fig = plt.figure(figsize=(6.4, .64*height), facecolor="white", dpi=180)
+    a = fig.add_axes([0, 0, 1, 1])
+    a.set(xlim=(0, 10), ylim=(0, height), aspect="equal")
+    a.axis("off")
+    return a
+
+def note(a, x, y, s, size=12, col=ink, align="center", bold=False):
+    a.text(x, y, s, ha=align, va="center", color=col, fontsize=size,
+           family="DejaVu Sans", math_fontfamily="cm",
+           weight="semibold" if bold else "normal", zorder=6)
+
+def box(a, x, y, w, h, fill=light, edge=line):
+    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.13",
+                              facecolor=fill, edgecolor=edge, lw=.85, zorder=0))
+
+def arrow(a, p, q, col=ink, style="-", lw=1.35, bend=0, head=11):
+    a.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=head,
+                                color=col, linestyle=style, lw=lw, zorder=4,
+                                shrinkA=0, shrinkB=0,
+                                connectionstyle=f"arc3,rad={bend}"))
+
+def dot(a, x, y, col=ink, mark="o"):
+    a.plot(x, y, marker=mark, ms=5.5, color=col, zorder=5, clip_on=False)
+
+def vector(a, v, col=ink, style="-"):
+    arrow(a, (0, 0), v, col, style, 1.8, head=12)
+```
+
+```{python}
+#| label: fig-fun-assignments
+#| echo: false
+#| fig-cap: "A composable pair and its image. Solid arrows belong to the displayed categories. Dashed arrows show which objects and which morphisms are assigned to one another."
+#| fig-alt: "A, f, B, g and C are matched vertically with F(A), F(f), F(B), F(g) and F(C). Both rows are paths directed to the right."
+a = sheet(3.35)
+for y, tag, objects, edges, fill, col in [
+    (2.65, r"$\mathcal{C}$", ["A","B","C"], ["f","g"], light, ink),
+    (.70, r"$\mathcal{D}$", ["F(A)","F(B)","F(C)"], ["F(f)","F(g)"], mint, sea)]:
+    box(a, .12, y-.58, 9.76, 1.16, fill)
+    note(a, .67, y, tag, 15, col)
+    a.plot([1.13, 1.13], [y-.4, y+.4], lw=.9, color=line)
+    for x, obj in zip([2, 5.5, 9], objects):
+        note(a, x, y, "$"+obj+"$", 14, col)
+    for x, label in zip([3.75, 7.25], edges):
+        arrow(a, (x-1.10, y+.18), (x+1.10, y+.18), col)
+        note(a, x, y-.18, "$"+label+"$", 13, col)
+for x in [2, 3.75, 5.5, 7.25, 9]:
+    arrow(a, (x, 2.16), (x, 1.22), rust, (0,(3,3)), 1.1)
+note(a, .67, 1.68, "$F$", 14, rust)
+plt.show()
+```
+
+The vertical correspondences have a different status from the solid arrows. For example, there is no proposed morphism $A\to F(A)$ in either category. Such an expression might have no meaning at all. For the matrix example it would ask for an arrow from an integer to a vector space in a category in which one of those two endpoints need not occur.
+
+### How much freedom is there? {#sec-fun-freedom}
+
+Take the order category on $0<1$. Besides the two identities there is just one arrow $u:0\to 1$. Suppose the object assignment into $\mathbf{Set}$ is fixed by
+
+$$
+F(0)=\{*\},\qquad F(1)=\{a,b\},\qquad a\ne b.
+$$
+
+Even if we insist that identities go to identities, we can send $u$ to the function choosing $a$ or to the function choosing $b$. Both choices respect all compositions. Indeed, every composable pair contains an identity. Thus we already have two different ways of preserving the categorical structure with exactly the same object assignment.
+
+Interchange the assigned sets. There is now just one possible function $\{a,b\}\to\{*\}$. Change the target of that function to $\varnothing$ and there is no possible function at all. In each case the obstruction or freedom is visible in a single collection of parallel arrows. With longer paths there will be further restrictions.
+
+Nothing in @eq-fun-endpoints requires that $F(A)$ and $F(B)$ be distinct when $A$ and $B$ are distinct. If they agree, an arrow $A\to B$ becomes an endomorphism. Two different parallel arrows may also acquire the very same image. We will see examples in which even the completed definition permits both identifications at once, as well as examples that miss most of the objects and arrows in the target.
+
+A function of sets assigns values to elements. A single morphism $f:A\to B$ of $\mathcal{C}$ need not even have elements on which to act. Our proposed $F$ assigns a value to $f$ *itself*, as well as to its endpoints. To decide whether these assignments respect the category structure we must now examine paths.
+
+## Preserving composition {#sec-fun-composition-law}
+
+For $A\xrightarrow{f}B\xrightarrow{g}C$ we have two candidates for an arrow $F(A)\to F(C)$. Form the single arrow $g\circ f$ in $\mathcal{C}$ and then use the arrow assignment. This gives $F(g\circ f)$. Alternatively, translate the two edges of the path in @fig-fun-assignments and use composition in $\mathcal{D}$. This gives $F(g)\circ F(f)$. The endpoint equations ensure that we can compare the answers. They leave the outcome of the comparison open.
+
+Suppose a calculation is recorded once as a pair of operations and once as their composite. If the two records acquire different meanings on translation, we would need to know the history of the calculation to decide which answer to use. We therefore require the **composition law**
+
+$$
+F(g\circ f)=F(g)\circ F(f).
+$$ {#eq-fun-composition}
+
+This is the counterpart of the product law for group homomorphisms. Here we have one law for each triple of objects and each composable pair with those endpoints. In particular, if $g\circ f=k\circ h$ with different intermediate objects, then
+
+$$
+F(g)\circ F(f)=F(g\circ f)=F(k\circ h)=F(k)\circ F(h).
+$$
+
+The middle equality uses only that an assignment gives one value to a given arrow. The other two equalities use @eq-fun-composition. This short argument will account for much of the usefulness of functors.
+
+::: {#lem-fun-nonempty}
+### Paths of positive length
+
+Suppose an assignment respects endpoints and composition. For any path
+$A_0\xrightarrow{f_1}A_1\to\cdots\xrightarrow{f_n}A_n$ with $n\geq 1$,
+
+$$
+F(f_n\circ\cdots\circ f_1)
+=F(f_n)\circ\cdots\circ F(f_1).
+$$
+:::
+
+::: {.proof}
+By @lem-cat-path we can choose how to insert parentheses on both sides. For one arrow the two sides are $F(f_1)$. Assume the claim holds for $n$ arrows and put $p=f_n\circ\cdots\circ f_1:A_0\to A_n$. If $f_{n+1}:A_n\to A_{n+1}$, then
+
+$$
+\begin{aligned}
+F(f_{n+1}\circ p)
+ &= F(f_{n+1})\circ F(p)\\
+ &= F(f_{n+1})\circ\bigl(F(f_n)\circ\cdots\circ F(f_1)\bigr).
+\end{aligned}
+$$
+
+The first line uses the law for a pair and the second uses the induction hypothesis. The result has source $F(A_0)$ and target $F(A_{n+1})$, as required.
+:::
+
+There is a small but consequential feature of the proof. Its first case was a path of length one. What happens for a path with no edges at $A_0$?
+
+## Preserving identities {#sec-fun-identity-law}
+
+An empty path still has a specified vertex. There are again two orders in which we can proceed. Evaluate the empty path at $A$ and translate its value to get $F(\operatorname{id}_A)$. Translate the vertex first. The resulting path has no edges at $F(A)$, so its value is $\operatorname{id}_{F(A)}$. Agreement gives the **identity law**
+
+$$
+F(\operatorname{id}_A)=\operatorname{id}_{F(A)}.
+$$ {#eq-fun-identities}
+
+One might expect to deduce this condition from @eq-fun-composition. For groups, preservation of multiplication implies preservation of the neutral element. If $\varphi$ preserves multiplication and $e$ is the identity of the source group, then $\varphi(e)^2=\varphi(e)$, and multiplication by $\varphi(e)^{-1}$ gives the result. Which part of that proof survives for categories?
+
+### An identity on the arrows we have seen {#sec-fun-idempotent}
+
+Assume just the endpoint and composition conditions. Put $e_A=F(\operatorname{id}_A)$. For $f:A\to B$ and $u:X\to A$ we have
+
+$$
+\begin{aligned}
+F(f)\circ e_A&=F(f\circ\operatorname{id}_A)=F(f),\\
+e_A\circ F(u)&=F(\operatorname{id}_A\circ u)=F(u).
+\end{aligned}
+$$
+
+In particular, taking $f=\operatorname{id}_A$ gives $e_A^2=e_A$, where the square denotes composition. An endomorphism with this property is called **idempotent**. To apply the uniqueness argument of @prp-cat-identity, we would need the two displayed neutral-element equations for arbitrary arrows out of and into $F(A)$ in $\mathcal{D}$. So far we have proved them only for the indicated images. In particular we have no reason to suppose that $\operatorname{id}_{F(A)}$ itself occurs among those images.
+
+Recall the matrices of @exr-cat-mat. There $NM=I_2$, yet $MN$ sends $(x,y,z)$ to $(x,y,x+y)$. Applying it twice has the same effect as applying it once. It fixes a whole plane pointwise, which still leaves room for it to change other vectors.
+
+::: {#exm-fun-projection}
+### Preserving composition alone
+
+Let $\mathbf{1}$ be the terminal category of @sec-cat-discrete. It has one object $*$ and one arrow $e=\operatorname{id}_*$. Consider the assignment into $\mathbf{Vect}_{\mathbb{F}}$ given by
+
+$$
+*\longmapsto\mathbb{F}^2,\qquad
+e\longmapsto P,\qquad P(x,y)=(x,0).
+$$
+
+The map $P$ is linear and has the correct endpoints. The only composable pair in the source is $(e,e)$, with $e\circ e=e$. Its image satisfies the required equation since $P(P(x,y))=P(x,0)=(x,0)$. But $P(0,1)=(0,0)\ne(0,1)$, so the unique identity has the wrong image.
+:::
+
+Specialize to $\mathbb{R}$ in @fig-fun-projection. After one application the vector lies on the horizontal axis, where $P$ agrees with the identity. The equation $P^2=P$ tests the action of $P$ only on vectors already reached by $P$.
+
+```{python}
+#| label: fig-fun-projection
+#| echo: false
+#| fig-cap: "Projection onto the first axis. The dashed segment records the change from the original endpoint to its projection. The projected vector is fixed by every further application."
+#| fig-alt: "The vector v ends at (3,2). Its projection ends at (3,0) on the horizontal axis. Both P v and P squared v end there."
+a = sheet(3.55)
+a.set(xlim=(-2.0, 5.0), ylim=(-.68, 2.85))
+v = np.array([3., 2.])
+P = np.diag([1., 0.])
+w = P @ v
+a.axhline(0, lw=2.3, color="#90C4B9")
+a.axvline(0, lw=.9, color=line)
+a.plot([v[0], w[0]], [v[1], w[1]], "--", color=rust, lw=1.2)
+a.plot([2.83, 2.83, 3], [0, .17, .17], lw=.9, color=rust)
+vector(a, v)
+vector(a, w, sea)
+note(a, -.18, -.23, "$0$")
+note(a, -.86, .28, r"$\mathrm{im}\,P$", 13, sea)
+note(a, 3.08, 2.27, r"$v=(3,2)$", 13)
+note(a, 3, -.35, r"$Pv=P^2v=(3,0)$", 13, sea)
+note(a, 3.16, 1.1, r"$v-Pv$", 12, rust, "left")
+plt.show()
+```
+
+### Can identities alone suffice? {#sec-fun-identity-only}
+
+::: {#exm-fun-missed-product}
+### Preserving identities alone
+
+Use the order category on $0<1<2$. Send all three objects to the same set $S=\{a,b\}$ with $a\ne b$. Send every identity to $\operatorname{id}_S$ and both arrows $0\to 1$ and $1\to 2$ to $\operatorname{id}_S$. Send the arrow $0\to 2$ to the transposition $\tau$ interchanging $a$ and $b$. We have specified the images of every object and arrow. The types and all identity equations hold.
+
+The composite of the two short comparisons in the source is the long comparison. Its assigned value is $\tau$. The composite of their assigned values is $\operatorname{id}_S$, which differs from $\tau$ at $a$.
+:::
+
+The two examples separate the laws. If we test only positive lengths, the projection passes. If we test only empty paths, the transposition example passes. Taken together, the two laws handle every finite path.
+
+## The definition of a functor {#sec-fun-definition}
+
+::: {#def-fun-functor}
+### Covariant functor
+
+A **functor** $F:\mathcal{C}\to\mathcal{D}$ consists of the following assignments.
+
+1. To every object $A$ of $\mathcal{C}$ it assigns an object $F(A)$ of $\mathcal{D}$.
+2. To every morphism $f:A\to B$ of $\mathcal{C}$ it assigns a morphism $F(f):F(A)\to F(B)$ of $\mathcal{D}$.
+
+These assignments must satisfy the following two laws.
+
+- For every composable pair $A\xrightarrow{f}B\xrightarrow{g}C$ we have
+  $$
+  F(g\circ f)=F(g)\circ F(f).
+  $$
+- For every object $A$ we have
+  $$
+  F(\operatorname{id}_A)=\operatorname{id}_{F(A)}.
+  $$
+
+This direction of the arrow assignment is called **covariant**. We use this convention whenever we say functor without qualification.
+:::
+
+The second assignment incorporates @eq-fun-endpoints. The two laws express preservation of the specified identities and the composition operations. We need no further law concerning the choice of parentheses. Both categories already satisfy associativity, and @lem-fun-nonempty applies to every positive length. Conversely, a typed assignment that preserves the values of all finite paths satisfies the two functor laws by considering lengths two and zero.
+
+### What follows from the definition? {#sec-fun-extra}
+
+For example, suppose $p:B\to A$ and $i:A\to B$ satisfy $p\circ i=\operatorname{id}_A$. Then
+
+$$
+F(p)\circ F(i)=F(p\circ i)=F(\operatorname{id}_A)=\operatorname{id}_{F(A)}.
+$$ {#eq-fun-retraction}
+
+Both laws enter this inference. It works for functions, matrices and arrows in any category whatsoever. The equations expressing that two arrows are mutual inverses are of this same form, one for each order of composition. They too are preserved.
+
+Now let $F:\mathbf{Vect}_{\mathbb{F}}\to\mathbf{Vect}_{\mathbb{F}}$. For each arrow $T:V\to W$, the arrow $F(T)$ is linear, simply because of its target category. What about the assignment $T\mapsto F(T)$? If $R,T:V\to W$ are parallel, we can ask whether
+
+$$
+F(\alpha R+\beta T)=\alpha F(R)+\beta F(T).
+$$
+
+This equation concerns linearity in a **space of maps**. The linearity of $F(T)$ concerns vectors in $F(V)$. These statements have different variables. Addition and scalar multiplication of parallel arrows are extra operations, as we saw in @sec-cat-extra. To require the displayed law for all pairs of objects is to require an $\mathbb{F}$-linear functor in this setting. The next examples will show exactly what can go wrong without this requirement.
+
+## Fundamental examples {#sec-fun-examples}
+
+### Identity and constant functors {#sec-fun-basic}
+
+::: {#exm-fun-identity}
+### The identity functor
+
+For any category $\mathcal{C}$ define $\operatorname{Id}_{\mathcal{C}}:\mathcal{C}\to\mathcal{C}$ by $A\mapsto A$ and $f\mapsto f$. The endpoints are unchanged. The image of $\operatorname{id}_A$ is $\operatorname{id}_A$ and the image of $g\circ f$ is $g\circ f$, which is the composite of the images. We write an upper-case $\operatorname{Id}$ here to distinguish the functor on the whole category from $\operatorname{id}_A$, an arrow at one object.
+:::
+
+::: {#exm-fun-constant}
+### The constant functor
+
+Fix $D\in\operatorname{Ob}(\mathcal{D})$. Define $K_D:\mathcal{C}\to\mathcal{D}$ by
+
+$$
+K_D(A)=D,\qquad K_D(f)=\operatorname{id}_D.
+$$
+
+Every image arrow has the required type $D\to D$. In particular $K_D(\operatorname{id}_A)=\operatorname{id}_D=\operatorname{id}_{K_D(A)}$. For a composable pair,
+$K_D(g)\circ K_D(f)=\operatorname{id}_D\circ\operatorname{id}_D=\operatorname{id}_D=K_D(g\circ f)$.
+:::
+
+Take the constant functor from the order category on $0<1$ to itself with value $0$. Its two objects have the same image, and its three arrows have the same image. It misses the object $1$ and both arrows with target $1$. Thus even between finite categories the object and arrow functions of a functor need be neither injective nor surjective. A functor preserves specified equations while possibly discarding distinctions.
+
+Take instead $K_{\mathbb{F}}:\mathbf{Vect}_{\mathbb{F}}\to\mathbf{Vect}_{\mathbb{F}}$, with value the one-dimensional space $\mathbb{F}$. The zero space is sent to a space of dimension one. Every zero linear map $0_{V,W}$ is sent to $\operatorname{id}_{\mathbb{F}}$. For any $T:V\to W$,
+
+$$
+K_{\mathbb{F}}(0T)=\operatorname{id}_{\mathbb{F}}
+\ne 0_{\mathbb{F},\mathbb{F}}=0K_{\mathbb{F}}(T).
+$$
+
+Addition fails as well. If the image of $0_{V,W}+0_{V,W}$ were the sum of the two images, we would have $\operatorname{id}_{\mathbb{F}}=\operatorname{id}_{\mathbb{F}}+\operatorname{id}_{\mathbb{F}}$. Subtraction would give $\operatorname{id}_{\mathbb{F}}=0_{\mathbb{F},\mathbb{F}}$, impossible on evaluation at $1$. This argument works in every characteristic.
+
+### Forgetful functors and inclusions {#sec-fun-forgetful}
+
+In @exm-cat-vect we had to prove that a composite of linear maps is linear. What becomes of the composite if we now disregard the vector space operations? The function evaluated on vectors remains exactly the same. This gives a particularly useful way of comparing categories.
+
+::: {#exm-fun-forget}
+### Passing to the underlying set
+
+Use $U$ for each of the following functors, specifying its domain when necessary.
+
+$$
+\begin{aligned}
+U:\mathbf{Vect}_{\mathbb{F}}&\longrightarrow\mathbf{Set},
+ & V&\longmapsto |V|, & T&\longmapsto |T|,\\
+U:\mathbf{Grp}&\longrightarrow\mathbf{Set},
+ & G&\longmapsto |G|, & \varphi&\longmapsto |\varphi|,\\
+U:\mathbf{Top}&\longrightarrow\mathbf{Set},
+ & X&\longmapsto |X|, & f&\longmapsto |f|.
+\end{aligned}
+$$
+
+The notation $|f|$ means the underlying function $|X|\to |Y|$ of an arrow $f:X\to Y$. Its rule of evaluation is unchanged. For all three assignments the underlying identity takes $x$ to $x$ and hence equals $\operatorname{id}_{|X|}$. For $X\xrightarrow{f}Y\xrightarrow{g}Z$ and each $x\in |X|$,
+
+$$
+|g\circ f|(x)=g(f(x))=|g|(|f|(x)).
+$$
+
+The endpoints on each side agree. Equality on all inputs proves the composition law, including when $|X|$ is empty.
+:::
+
+The first functor omits vector addition and scalar multiplication, the second omits the group operations and the third omits the choice of open sets. In every case we retain the elements and the action of each given map. We can therefore distinguish two unequal maps with the same structured endpoints by looking at their underlying functions. In the other direction, a function between underlying sets need not come from an allowed arrow. The function $x\mapsto x+1$ on $\mathbb{F}$ already shows this for linear maps. The identity function from a two-point space with only the trivial open sets to the same set with the discrete topology gives another example. The inverse image of a singleton fails to be open in the source.
+
+::: {#def-fun-subcategory}
+### Subcategory
+
+A **subcategory** $\mathcal{A}$ of $\mathcal{C}$ consists of a selection of objects of $\mathcal{C}$ and a selection of arrows of $\mathcal{C}$ between those objects. It contains the identity of each selected object and is closed under the composition of $\mathcal{C}$. Endpoints, identities and composition are inherited from $\mathcal{C}$.
+:::
+
+The inherited laws make $\mathcal{A}$ a category. The **inclusion functor** $J:\mathcal{A}\to\mathcal{C}$ sends $A$ to $A$ and $f$ to $f$, now regarded in $\mathcal{C}$. The inherited identities give $J(\operatorname{id}_A)=\operatorname{id}_{J(A)}$ and the inherited composition gives $J(g\circ f)=J(g)\circ J(f)$.
+
+For example, let $\mathbf{FinVect}_{\mathbb{F}}$ have all finite-dimensional spaces over $\mathbb{F}$ and all linear maps between them. The identities and composites still have finite-dimensional endpoints. The inclusion into $\mathbf{Vect}_{\mathbb{F}}$ allows exactly the same maps between any two spaces already present. Passing to underlying sets has quite a different effect on the maps available between the two new endpoints.
+
+### The coordinate spaces and their linear maps {#sec-fun-matrices}
+
+We can now settle the precise status of the example with which we began.
+
+::: {#prp-fun-matrices}
+### Matrices acting on columns
+
+There is a functor $F:\mathbf{Mat}_{\mathbb{F}}\to\mathbf{Vect}_{\mathbb{F}}$ given by
+
+$$
+F(n)=\mathbb{F}^n,\qquad
+F(M:n\to m)=T_M:\mathbb{F}^n\longrightarrow\mathbb{F}^m,
+\quad x\longmapsto Mx.
+$$
+
+For each $n,m$, every linear transformation $\mathbb{F}^n\to\mathbb{F}^m$ occurs in this way for a unique $M:n\to m$.
+:::
+
+::: {.proof}
+An arrow $M:n\to m$ has $m$ rows and $n$ columns. Matrix multiplication gives the stated endpoints and $M(\alpha x+\beta y)=\alpha Mx+\beta My$, so the assigned arrow is linear. For $N:m\to k$ and $x\in\mathbb{F}^n$ we obtain
+
+$$
+\begin{aligned}
+F(N\circ M)(x)&=(NM)x=N(Mx)=(F(N)\circ F(M))(x),\\
+F(I_n)(x)&=I_nx=x=\operatorname{id}_{F(n)}(x).
+\end{aligned}
+$$
+
+This proves the two laws. Given $T:\mathbb{F}^n\to\mathbb{F}^m$, form the matrix whose $j$th column is $T(e_j)$ for the standard basis vectors $e_j$. It satisfies
+
+$$
+Mx=\sum_{j=1}^n x_j T(e_j)=T\left(\sum_{j=1}^n x_j e_j\right)=T(x).
+$$
+
+Conversely $Me_j$ must be the $j$th column, proving uniqueness. If $n=0$, the empty column list specifies the unique $m\times 0$ matrix and the sum gives the zero vector. For $m=0$ every column has length zero. These are precisely the conventions of @exm-cat-matrices.
+:::
+
+Over $\mathbb{R}$ take
+
+$$
+M=\begin{pmatrix}1&1\\0&1\end{pmatrix},
+\qquad N=\begin{pmatrix}1&-1\end{pmatrix}.
+$$
+
+Reading the two columns of $M$, we see that $T_M$ fixes $e_1$ and sends $e_2$ to $e_1+e_2$. Each point at height $y$ is displaced horizontally by $y$. In @fig-fun-shear we can read off the image of the whole square just from the two columns and the fact that their sum is the image of the opposite corner.
+
+```{python}
+#| label: fig-fun-shear
+#| echo: false
+#| fig-cap: "The real shear given by the two columns of the matrix. The solid and dashed basis vectors determine the image of each grid segment. The dot marks the sum of the two vectors."
+#| fig-alt: "The unit square is transformed to a parallelogram with corners (0,0), (1,0), (2,1) and (1,1). The horizontal basis vector stays fixed."
+M = np.array([[1., 1.], [0., 1.]])
+corners = np.array([[0,0], [1,0], [1,1], [0,1]])
+fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.45), dpi=180,
+                         gridspec_kw={"width_ratios":[1.9, 2.9]})
+fig.subplots_adjust(left=.01, right=.99, top=.87, bottom=.02, wspace=.06)
+for i, (a, L) in enumerate(zip(axes, [np.eye(2), M])):
+    a.set(xlim=(-.42, 1.48+i), ylim=(-.31, 1.48), aspect="equal")
+    a.axis("off")
+    a.set_title(["Standard basis", "Images of the basis"][i], color=ink,
+                fontsize=10, fontweight="semibold", pad=5)
+    a.axhline(0, color=line, lw=.9)
+    a.axvline(0, color=line, lw=.9)
+    shape = corners @ L.T
+    a.add_patch(Polygon(shape, closed=True, facecolor=mint, edgecolor=sea, lw=1.1))
+    for t in [.25,.5,.75]:
+        for seg in ([[t,0], [t,1]], [[0,t], [1,t]]):
+            a.plot(*(np.array(seg) @ L.T).T, lw=.75, color="#8AB6B1")
+    b1, b2 = L[:,0], L[:,1]
+    vector(a, b1, ink)
+    vector(a, b2, rust, "--")
+    dot(a, *(b1+b2), sea)
+    note(a, -.10, -.12, "$0$")
+    note(a, 1, -.17, [r"$e_1$",r"$Me_1$"][i], 12)
+    note(a, b2[0]-(.05 if i else .14), 1.19, [r"$e_2$",r"$Me_2$"][i], 12, rust)
+    note(a, 1+i, 1.19, [r"$(1,1)$", r"$(2,1)$"][i], 12, sea)
+plt.show()
+```
+
+Now follow the shear by $T_N$. At $(x,y)$ we get $(x+y)-y=x$, identifying $\mathbb{R}^1$ with $\mathbb{R}$. If we had first multiplied the matrices, we would have found $NM=(1\ \ 0)$. There is a geometric reason the second column disappears. The shear takes $e_2$ to a vector on the diagonal, and $T_N$ vanishes along that diagonal.
+
+### Returning from linear maps to matrices {#sec-fun-bases}
+
+Why does this passage look less immediate in the other direction? A matrix already tells us how to act on a coordinate column. Given an abstract $n$-dimensional space $V$, we have yet to specify which vector should correspond to any particular column.
+
+Suppose that, for the spaces under consideration, we have fixed an ordered basis for each space. Write $K_V:V\to\mathbb{F}^{\dim V}$ for its coordinate map. For $T:V\to W$ let $[T]$ be the matrix of the map $K_W\circ T\circ K_V^{-1}$ in standard coordinates. If $R:W\to Z$, then
+
+$$
+\begin{aligned}
+T_{[R]}\circ T_{[T]}
+ &=K_Z\circ R\circ K_W^{-1}\circ K_W\circ T\circ K_V^{-1}\\
+ &=K_Z\circ(R\circ T)\circ K_V^{-1}=T_{[R\circ T]}.
+\end{aligned}
+$$
+
+By uniqueness in @prp-fun-matrices we get $[R][T]=[R\circ T]$. Likewise $K_V\circ\operatorname{id}_V\circ K_V^{-1}$ is the identity on the coordinate space, so $[\operatorname{id}_V]=I_{\dim V}$. On any subcategory of finite-dimensional spaces supplied with such choices, $V\mapsto\dim V$, $T\mapsto[T]$ therefore defines a functor into $\mathbf{Mat}_{\mathbb{F}}$.
+
+The crucial cancellation was $K_W^{-1}\circ K_W$. Using two unrelated bases of $W$ would insert a change of coordinates at precisely this position. The forward construction in @prp-fun-matrices needs no such decisions. The standard columns are part of our description of $\mathbb{F}^n$. We will eventually ask in what sense a comparison of categories can be independent of choices even when describing it in one direction seems to require them.
+
+### Order determines an arrow assignment {#sec-fun-posets}
+
+In the matrix example the image of an arrow carries information beyond its two dimensions. At the other extreme lie the categories of @sec-cat-posets. Once the images of two objects are given, there is at most one candidate for the image of a comparison.
+
+::: {#prp-fun-order}
+### Functors between ordered sets
+
+Let $\mathcal{P}$ and $\mathcal{Q}$ be the categories associated with the posets $(P,\le_P)$ and $(Q,\le_Q)$. Functors $\mathcal{P}\to\mathcal{Q}$ correspond bijectively to monotone maps $h:P\to Q$, that is, maps satisfying
+
+$$
+x\le_P y\quad\Longrightarrow\quad h(x)\le_Q h(y).
+$$
+:::
+
+::: {.proof}
+If $F$ is a functor, put $h(x)=F(x)$. Whenever $x\le_P y$, the image of $\iota_{xy}:x\to y$ is an arrow $h(x)\to h(y)$. Existence of that arrow means exactly $h(x)\le_Q h(y)$.
+
+Conversely, given such an $h$, set $F(x)=h(x)$ and $F(\iota_{xy})=\iota_{h(x)h(y)}$. Monotonicity ensures existence. On an identity the rule gives $\iota_{h(x)h(x)}=\operatorname{id}_{h(x)}$. For $x\le_P y\le_P z$,
+
+$$
+F(\iota_{yz})\circ F(\iota_{xy})
+=\iota_{h(x)h(z)}
+=F(\iota_{xz})=F(\iota_{yz}\circ\iota_{xy}).
+$$
+
+Uniqueness of the comparison with prescribed endpoints forces every arrow image. Thus recovering $h$ and extending it back recovers $F$, and the reverse order plainly recovers $h$.
+:::
+
+Return to the divisors $1,2,3,6$ of @exr-cat-divisors. Assign to a divisor the number of its distinct prime divisors. Divisibility implies inclusion of the sets of prime divisors, so the resulting function $h$ into the chain $0<1<2$ is monotone. In @fig-fun-order the two incomparable divisors $2$ and $3$ both go to $1$. Their incomparability places no condition on their relative images.
+
+```{python}
+#| label: fig-fun-order
+#| echo: false
+#| fig-cap: "Divisibility and the number of distinct prime divisors. Solid arrows give the covering relations, directed upwards. Dashed arrows give the object assignment. Each path of solid arrows also determines a comparison."
+#| fig-alt: "In a diamond 1 lies below 2 and 3, which lie below 6. The map to a three-element chain sends 1 to 0, both 2 and 3 to 1, and 6 to 2."
+a = sheet(4.05)
+box(a, .15, .12, 4.65, 3.78)
+box(a, 7.12, .12, 2.72, 3.78, mint)
+note(a, 2.47, 3.57, "Divisibility", 10, ink, bold=True)
+note(a, 8.48, 3.57, "Usual order", 10, sea, bold=True)
+left = {1:(2.45,.57), 2:(1.05,1.79), 3:(3.85,1.79), 6:(2.45,3.01)}
+right = {j:(8.48,.57+1.22*j) for j in range(3)}
+def cover(a, p, q, col):
+    p, q = np.array(p), np.array(q)
+    d = (q-p) / np.linalg.norm(q-p)
+    arrow(a, p+.25*d, q-.25*d, col)
+for nodes, edges, col in [(left,[(1,2),(1,3),(2,6),(3,6)],ink),
+                           (right,[(0,1),(1,2)],sea)]:
+    for key, pt in nodes.items():
+        note(a, *pt, "$"+str(key)+"$", 14, col)
+    for i, j in edges:
+        cover(a, nodes[i], nodes[j], col)
+for i, j, bend in [(1,0,0), (2,1,-.10), (3,1,.065), (6,2,0)]:
+    x,y = left[i]
+    X,Y = right[j]
+    arrow(a, (x+.23,y), (X-.23,Y), rust, (0,(3,3)), 1.1, bend)
+note(a, 5.94, 2.65, "$h$", 14, rust)
+plt.show()
+```
+
+The two paths from $1$ to $6$ both give the comparison $\iota_{1,6}$, which goes to $\iota_{0,2}$. The long arrows, though omitted from the drawing, are present in both categories. The functor respects the two factorizations of the long comparison. It is also possible for a strict comparison to go to an identity. The constant map to $0$ gives an immediate example.
+
+### Multiplication determines composition {#sec-fun-monoids}
+
+In a one-object category the situation is reversed. The object assignment between two such categories is forced. All the work concerns the arrows.
+
+::: {#prp-fun-monoid}
+### Functors between one-object categories
+
+For monoids $M,N$, functors $\mathcal{B}M\to\mathcal{B}N$ correspond bijectively to unit-preserving monoid homomorphisms $M\to N$. This describes functors between arbitrary locally small one-object categories upon taking their endomorphism monoids.
+:::
+
+::: {.proof}
+By @prp-cat-monoid the unique object must go to the unique object, and the remaining datum is a function $\varphi:M\to N$. All endpoints automatically match. Using the convention $b\circ a=b\cdot a$, the two functor laws become
+
+$$
+\varphi(b\cdot a)=\varphi(b)\cdot\varphi(a),
+\qquad
+\varphi(1_M)=1_N.
+$$
+
+These are exactly the two requirements on the homomorphism. Conversely, given such a homomorphism we have specified the value on every arrow and proved each functor law. Local smallness ensures that the arrow collection at the unique object of either category is a set, as required for the monoids in this correspondence.
+:::
+
+For the monoid of words in two letters with concatenation, length gives a functor to the one-object category of $(\mathbb{N}_0,+,0)$. Indeed, $\ell(ba)=\ell(b)+\ell(a)$ and the empty word has length zero. The words $ab$ and $ba$ can be different although they acquire the same image.
+
+For groups the correspondence gives precisely group homomorphisms. The inverse equation follows by applying the two laws to $a^{-1}a=1=aa^{-1}$. For example, reduction $q_6:\mathbb{Z}\to\mathbb{Z}/6\mathbb{Z}$ from @sec-cat-pattern is one arrow of $\mathbf{Grp}$. The same rule on integers gives the entire arrow assignment of a functor $\mathcal{B}\mathbb{Z}\to\mathcal{B}(\mathbb{Z}/6\mathbb{Z})$. In the second description the integers themselves are the arrows.
+
+### A construction on sets {#sec-fun-powerset}
+
+The power set $\mathcal{P}(A)$ collects all subsets of $A$. If we are given $f:A\to B$, a subset of $A$ can be transported by applying $f$ to each of its members. We write $f[S]$ for the resulting subset of $B$. Here $\mathcal{P}$ denotes the power set construction, independently of our earlier letter for a poset category.
+
+::: {#prp-fun-powerset}
+### The direct image functor
+
+The assignments
+$$
+\begin{aligned}
+\mathcal{P}:\mathbf{Set}&\longrightarrow\mathbf{Set},&
+ A&\longmapsto\mathcal{P}(A),\\
+ f:A\to B&\longmapsto
+ \mathcal{P}(f):\mathcal{P}(A)\to\mathcal{P}(B),&
+ S&\longmapsto f[S]=\{f(a)\mid a\in S\}
+\end{aligned}
+$$
+define a functor.
+:::
+
+::: {.proof}
+For $S\subseteq A$ every element of $f[S]$ belongs to $B$, so the assignment is a function of the stated type. The identity gives $\operatorname{id}_A[S]=S$ for every $S\subseteq A$, which proves $\mathcal{P}(\operatorname{id}_A)=\operatorname{id}_{\mathcal{P}(A)}$. Let $g:B\to C$. For any $c\in C$,
+
+$$
+\begin{aligned}
+c\in (g\circ f)[S]
+&\ \Longleftrightarrow\ \text{there exists }a\in S\text{ with }g(f(a))=c\\
+&\ \Longleftrightarrow\ \text{there exists }b\in f[S]\text{ with }g(b)=c\\
+&\ \Longleftrightarrow\ c\in g[f[S]].
+\end{aligned}
+$$
+
+In the forward direction of the middle step take $b=f(a)$. For the reverse direction use the witness for $b\in f[S]$. Equality of the subsets for every $S$ proves $\mathcal{P}(g\circ f)=\mathcal{P}(g)\circ\mathcal{P}(f)$.
+:::
+
+The levels of this construction are worth separating. The subset $S$ is one *element* of the object $\mathcal{P}(A)$ in $\mathbf{Set}$. The arrow $\mathcal{P}(f)$ is a single function with a value at every such element. In particular $\mathcal{P}(f)(\varnothing)=\varnothing$. We will soon use exactly this distinction with a set whose elements are themselves arrows.
+
+## Diagnosing a proposed functor {#sec-fun-failures}
+
+### A rule of the wrong type {#sec-fun-typing-failure}
+
+Suppose we send a finite-dimensional vector space $V$ to $V$ itself and propose to send a linear map $T:V\to W$ to its matrix in some chosen bases. Even if the bases are fixed consistently, the new arrow is an arrow of $\mathbf{Mat}_{\mathbb{F}}$ from $\dim V$ to $\dim W$. Interpreting it as a linear map gives endpoints $\mathbb{F}^{\dim V}$ and $\mathbb{F}^{\dim W}$. For $D:P_2\to P_1$ this gives a map of columns where the proposed object assignment requires a map of polynomials. To use the matrix with these endpoints we must compose with coordinate maps, as in @exm-cat-coordinate-square.
+
+Transposition makes a different mistake if we try to use it with the unchanged objects of $\mathbf{Mat}_{\mathbb{F}}$. For $M:n\to m$ we obtain $M^{\mathsf T}:m\to n$. A single nonsquare matrix exhibits the failure. Restricting to square matrices of a fixed size removes this typing objection, but a second difficulty remains. We have $(NM)^{\mathsf T}=M^{\mathsf T}N^{\mathsf T}$. For instance, for the two-by-two matrix units $M=E_{12}$ and $N=E_{21}$, with a single $1$ in the indicated position, $(NM)^{\mathsf T}=E_{22}$ while $N^{\mathsf T}M^{\mathsf T}=E_{11}$. The identity equation holds. The order of composition is wrong.
+
+### Can dimension be made into a functor? {#sec-fun-dimension}
+
+Try to specify $V\mapsto\dim V$ on $\mathbf{FinVect}_{\mathbb{F}}$. Even the question of existence depends on what we intend the numbers to be objects *of*.
+
+In $\operatorname{Disc}(\mathbb{N}_0)$ there is no arrow $1\to 2$ to receive the inclusion $\mathbb{F}\to\mathbb{F}^2$, $x\mapsto(x,0)$. In the order category of $(\mathbb{N}_0,\leq)$ that arrow exists, but there is no arrow $2\to 1$ to receive the projection $(x,y)\mapsto x$. In fact, a functor from $\mathbf{FinVect}_{\mathbb{F}}$ into *any* poset category is constant on objects. For every $V,W$ the zero linear maps exist in both directions. Their images force $F(V)\leq F(W)$ and $F(W)\leq F(V)$, so antisymmetry gives equality.
+
+We have seen one successful target in @sec-fun-bases. In $\mathbf{Mat}_{\mathbb{F}}$ there are arrows between every two sizes, and consistent bases give a rule for choosing the images. Existence of candidate arrows alone would still leave a problem. Suppose we sent every identity to its identity matrix and every other arrow to the zero matrix of the prescribed shape. Take the inclusion $i(x)=(x,0)$ and projection $p(x,y)=x$. Neither is an identity. Their assigned matrices multiply to zero, whereas $p\circ i=\operatorname{id}_{\mathbb{F}}$ requires the product to be $I_1$ by @eq-fun-retraction.
+
+There is a useful further distinction. Let $\mathcal{D}$ have objects $\mathbb{N}_0$ and exactly one arrow for *every* ordered pair, with the forced composition and identities. Then dimension extends uniquely to a functor into $\mathcal{D}$. Existence of each arrow is automatic and its uniqueness proves both laws. This choice of target records the endpoint dimensions and loses every distinction between maps with given endpoints.
+
+These attempts suggest an efficient order of investigation. Write the proposed type of each image. Ask whether any arrow with those endpoints exists. Then test a composite whose value is known, especially one equal to an identity. Finally test the identities themselves. The projection in @exm-fun-projection would pass every test that used only the binary composition law.
+
+## What happens to a commutative diagram? {#sec-fun-diagrams}
+
+### Two familiar shapes {#sec-fun-shapes}
+
+Consider a triangle with $f:A\to B$, $g:B\to C$ and $h:A\to C$. Suppose $g\circ f=h$. In the image triangle the two-step route has value $F(g)\circ F(f)$ and the short route has value $F(h)$. They agree because
+
+$$
+F(g)\circ F(f)=F(g\circ f)=F(h).
+$$
+
+For the square in @eq-cat-square the source equation is $v\circ f=g\circ u$. Both routes have length two. Applying the same argument to each of them gives
+
+$$
+F(v)\circ F(f)=F(v\circ f)=F(g\circ u)=F(g)\circ F(u).
+$$ {#eq-fun-square}
+
+In @fig-fun-paths the objects at the vertices may change quite substantially. What survives in each row is the equality of the two indicated composites.
+
+```{python}
+#| label: fig-fun-paths
+#| echo: false
+#| fig-cap: "A triangle and a square before and after applying a functor. In each drawing compare the two directed paths from the upper left to the lower right."
+#| fig-alt: "The two source equations are g after f equals h and v after f equals g after u. Every vertex and edge in the right column has been replaced by its image."
+a = sheet(6.32)
+for i, (x, col, fill) in enumerate([(0, ink, light), (5, sea, mint)]):
+    box(a, x+.08, .08, 4.84, 6.14, fill)
+    note(a, x+2.5, 5.84, ["Source", "Image"][i], 10, col, bold=True)
+    a.plot([x+.35, x+4.65], [3.04,3.04], color=line, lw=.8)
+    def term(s):
+        return "$" + (s if i==0 else "F("+s+")") + "$"
+    l, r = x+1.00, x+3.92
+    mid = (l+r)/2
+    gap = [.28, .58][i]
+    for top, tri in [(5.09,True),(2.28,False)]:
+        bot=top-1.55
+        for xx, yy, obj in [(l,top,"A"),(r,top,"B"),(r,bot,"C" if tri else "D")]:
+            note(a, xx, yy, term(obj), 13, col)
+        arrow(a, (l+gap,top), (r-gap,top), col)
+        note(a, mid, top+.25, term("f"), 12, col)
+        arrow(a, (r,top-.28), (r,bot+.28), col)
+        note(a, r+.48, (top+bot)/2, term("g" if tri else "v"), 12, col)
+        if tri:
+            arrow(a, (l+.4,top-.23), (r-.46,bot+.23), col)
+            note(a, mid-.37, (top+bot)/2-.26, term("h"), 12, col)
+        else:
+            note(a, l, bot, term("C"), 13, col)
+            arrow(a, (l,top-.28), (l,bot+.28), col)
+            note(a, l-.49, (top+bot)/2, term("u"), 12, col)
+            arrow(a, (l+gap,bot), (r-gap,bot), col)
+            note(a, mid, bot-.25, term("g"), 12, col)
+plt.show()
+```
+
+As a concrete instance, apply the direct image functor to the underlying functions of the polynomial triangle. For any *set* $S$ of polynomials of degree at most two we obtain
+
+$$
+|E_0|\bigl[\,|D|[S]\,\bigr]=|c_1|[S].
+$$
+
+For $S=\{t,t+t^2\}$ both sides equal $\{1\}$. This includes the case of characteristic two, where even the first derivatives of these two distinct polynomials coincide. The equality for every $S$ already followed from the original equation and the two functorial constructions.
+
+### The general path argument {#sec-fun-preservation}
+
+Fix a diagram in $\mathcal{C}$. Form its image under $F$ by retaining the vertices and directed edges of the drawing and replacing their labels by their images. As in @def-cat-commute, equal labels do not identify two vertices. For a path $p$ write $[p]$ for its value, and write $Fp$ for the path of image edges in this same shape.
+
+::: {#thm-fun-diagrams}
+### Preservation of commutative diagrams
+
+For any functor $F:\mathcal{C}\to\mathcal{D}$ and any finite directed path $p$, including an empty path,
+
+$$
+[Fp]=F([p]).
+$$ {#eq-fun-path}
+
+Consequently every commutative diagram in $\mathcal{C}$ has a commutative image in $\mathcal{D}$.
+:::
+
+::: {.proof}
+If $p$ contains an edge, the asserted equality is @lem-fun-nonempty. For the empty path at a vertex labelled $A$, its left side is $\operatorname{id}_{F(A)}$ and its right side is $F(\operatorname{id}_A)$. These agree by the identity law.
+
+Now suppose the original diagram commutes. Any two paths in its image with a common starting vertex and a common ending vertex follow two sequences of edges in the original shape. Let those paths in the source be $p$ and $q$. By commutativity $[p]=[q]$, and therefore
+
+$$
+[Fp]=F([p])=F([q])=[Fq].
+$$
+
+This proves the assertion for every required pair of paths.
+:::
+
+The conclusion also applies when the drawing contains cycles. Each path compared in the proof is finite, but its length has no prescribed upper bound. In particular a loop may be compared with the empty path at its vertex. The identity law is essential for that comparison.
+
+### Can we reason backwards? {#sec-fun-reflection}
+
+Take the square of @exm-cat-bad-square, with $D:P_2\to P_1$ across the top and $\delta'(a,b,c)=(b,c)$ across the bottom. Its vertical arrows are the coefficient maps $K_2,K_1$. At $t^2$ the two routes give
+
+$$
+(K_1\circ D)(t^2)=(0,2),
+\qquad
+(\delta'\circ K_2)(t^2)=(0,1).
+$$
+
+They differ over every field. Apply the constant functor to the singleton $S$ in $\mathbf{Set}$. Every vertex now carries $S$ and every edge carries $\operatorname{id}_S$. In particular both routes have value $\operatorname{id}_S$. The image square commutes.
+
+We say a functor **reflects commutativity** if commutativity of an image diagram always implies commutativity of the original. The proof of @thm-fun-diagrams shows exactly what would suffice for the reverse argument. From $F([p])=F([q])$ we would like to infer $[p]=[q]$. We need to distinguish only arrows with the same source and target. This local condition will reappear in @sec-fun-hom-maps.
+
+## Composition of functors {#sec-fun-composites}
+
+### Forgetting in stages {#sec-fun-stages}
+
+A linear map preserves addition. We can therefore keep the additive group of each vector space and forget how scalars act. Explicitly, let $A:\mathbf{Vect}_{\mathbb{F}}\to\mathbf{Grp}$ send $V$ to $(|V|,+)$ and $T$ to the same map regarded as a group homomorphism. The equation $T(v+w)=T(v)+T(w)$ justifies the arrow assignment. Identities act as identities on the additive groups and the composite still sends $v$ to $R(T(v))$. This proves both functor laws.
+
+Write $U_{\mathrm{grp}}$ and $U_{\mathrm{vect}}$ for the underlying-set functors. Forgetting the group structure in a second step gives exactly $U_{\mathrm{vect}}$. The second triangle of @fig-fun-forget uses the same observation for rings. Passing to the additive group sends a ring map to its additive homomorphism and preserves identities and composites because it leaves the rule of evaluation unchanged. The direct passage from rings to sets likewise preserves each identity and composite.
+
+```{mermaid}
+%%| label: fig-fun-forget
+%%| fig-width: 5.85
+%%| fig-cap: "Two commuting triangles of functors. The two routes from each starting category keep the same underlying set and the same function on every arrow."
+%%| fig-alt: "Vector spaces and rings can each be sent to their additive groups and then to sets, or directly to sets."
+flowchart LR
+    V["Vector spaces"] -->|addition| G["Groups"]
+    R["Rings"] -->|addition| G
+    G -->|underlying set| S["Sets"]
+    V -->|underlying set| S
+    R -->|underlying set| S
+    classDef source fill:#f2f6fa,stroke:#38546a,color:#172f46
+    classDef target fill:#eaf6f3,stroke:#00675f,color:#004f49
+    class V,R source
+    class G,S target
+```
+
+There are two assertions in the vector space triangle. At $V$ the two routes give the same set $|V|$. At $T:V\to W$ they give the same function $|T|:|V|\to|W|$. Agreement on the first family of values by itself would leave the second question open.
+
+::: {#def-fun-composite}
+### Composite functor
+
+Given $\mathcal{C}\xrightarrow{F}\mathcal{D}\xrightarrow{G}\mathcal{E}$, define $G\circ F:\mathcal{C}\to\mathcal{E}$ by
+
+$$
+(G\circ F)(A)=G(F(A)),\qquad (G\circ F)(f)=G(F(f)).
+$$
+:::
+
+::: {#prp-fun-composite}
+### The laws of composition for functors
+
+The composite is a functor. For $H:\mathcal{E}\to\mathcal{K}$ we have
+$$
+\begin{aligned}
+H\circ(G\circ F)&=(H\circ G)\circ F,\\
+\operatorname{Id}_{\mathcal{D}}\circ F&=F=F\circ\operatorname{Id}_{\mathcal{C}}.
+\end{aligned}
+$$
+:::
+
+::: {.proof}
+For $f:A\to B$ the image $G(F(f))$ goes from $G(F(A))$ to $G(F(B))$. If $g:B\to C$, then
+
+$$
+\begin{aligned}
+(G\circ F)(g\circ f)
+ &=G(F(g)\circ F(f))\\
+ &=G(F(g))\circ G(F(f))\\
+ &=(G\circ F)(g)\circ(G\circ F)(f).
+\end{aligned}
+$$
+
+The first line uses the law for $F$ and the second uses the law for $G$. On identities,
+$$
+(G\circ F)(\operatorname{id}_A)
+=G(\operatorname{id}_{F(A)})
+=\operatorname{id}_{G(F(A))}.
+$$
+
+To prove associativity, evaluate the two proposed functors on an object $A$ and then on an arrow $f$. Both give $H(G(F(A)))$ on $A$ and $H(G(F(f)))$ on $f$. The two composites with identity functors give $F(A)$ and $F(f)$ on these respective inputs. Thus the assignments agree in both parts of each claimed equality.
+:::
+
+### The category of small categories {#sec-fun-cat}
+
+The preceding proof has supplied the category axioms one level higher. Define $\mathbf{Cat}$ to have small categories as objects and functors between them as arrows. Use @def-fun-composite for composition and $\operatorname{Id}_{\mathcal{C}}$ for the identity of $\mathcal{C}$. The category laws are precisely @prp-fun-composite.
+
+Why restrict the objects? For two fixed small categories $\mathcal{C},\mathcal{D}$, all object functions form a set, and so do all functions on arrows. The pairs satisfying @eq-fun-endpoints and the two functor laws form a subset of the product of those sets. Hence $\operatorname{Hom}_{\mathbf{Cat}}(\mathcal{C},\mathcal{D})$ is a set. This proves local smallness. There is a discrete category on every set. If all small categories formed a set, taking their object sets would therefore give a set containing every set. Thus $\mathbf{Cat}$ is large in the conventions of @def-cat-size.
+
+In particular $\mathbf{Mat}_{\mathbb{F}}$ and $\mathbf{1}$ are objects of $\mathbf{Cat}$. The large categories of @fig-fun-forget are outside this chosen collection of objects. Their functors still compose by the argument above. That argument did not require a set of all such functors.
+
+The name *terminal category* now has a concrete explanation. For every small $\mathcal{C}$ there is exactly one functor $\mathcal{C}\to\mathbf{1}$. Each object has to go to $*$ and each arrow to $\operatorname{id}_*$, which works by @exm-fun-constant. In the reverse direction a functor $\mathbf{1}\to\mathcal{C}$ amounts to choosing an object $A$ of $\mathcal{C}$. Once it is chosen, the only arrow has to go to $\operatorname{id}_A$. If we had omitted the identity axiom we would have needed to choose an idempotent as well.
+
+## The functions a functor induces on Hom-sets {#sec-fun-hom-maps}
+
+### Fixing two endpoints {#sec-fun-local}
+
+In @prp-fun-matrices we made two assertions. We proved the functor laws and then proved that every linear map between the coordinate spaces comes from a unique matrix of the prescribed shape. What kind of assertion was the second one?
+
+Let $F:\mathcal{C}\to\mathcal{D}$ be a functor between locally small categories. Fix $A,B$ in $\mathcal{C}$. The endpoint condition on the arrow assignment gives an ordinary function
+
+$$
+\begin{aligned}
+F_{A,B}:\operatorname{Hom}_{\mathcal{C}}(A,B)
+&\longrightarrow\operatorname{Hom}_{\mathcal{D}}(F(A),F(B)),\\
+f&\longmapsto F(f).
+\end{aligned}
+$$ {#eq-fun-hom-map}
+
+One input to this function is a *whole arrow*. In the matrix example it is an entire $m\times n$ matrix. Its output is an entire linear map. To get a vector as output we would have to take one more step and evaluate that linear map at a column. The last part of @prp-fun-matrices says that each $F_{n,m}$ is a bijection. It makes no claim that each $T_M$ is a bijection. Even the zero matrix occurs in this correspondence.
+
+Here is a second example in which we can draw the entire function. Take the forgetful functor $U:\mathbf{Vect}_{\mathbb{F}_2}\to\mathbf{Set}$ and $V=\mathbb{F}_2$ as a space over itself. The count from @sec-cat-hom gives two linear self-maps and four underlying set functions. Encode a function $r$ by the ordered pair $(r(0),r(1))$. In @fig-fun-hom-map each dot represents a map, so a pair such as $(0,1)$ describes a single dot.
+
+```{python}
+#| label: fig-fun-hom-map
+#| echo: false
+#| fig-cap: "The function on a single Hom-set induced by forgetting linear structure over the field of two elements. Each linear map gives a distinct underlying function. The two functions taking zero to one are missed."
+#| fig-alt: "The zero and identity linear maps correspond to the functions with value pairs (0,0) and (0,1). The other pairs (1,0) and (1,1) have no preimage."
+a = sheet(3.88)
+box(a,.16,.12,3.54,3.6)
+box(a,6.30,.12,3.54,3.6,mint)
+note(a,1.93,3.37,"Linear maps",10,ink,bold=True)
+note(a,8.07,3.37,"Functions",10,sea,bold=True)
+note(a,1.93,2.88,r"$\mathrm{Hom}_{\mathbf{Vect}_{\mathbb{F}_2}}(V,V)$",13)
+note(a,8.07,2.88,r"$\mathrm{Hom}_{\mathbf{Set}}(|V|,|V|)$",13,sea)
+note(a,5,3.08,r"$U_{V,V}$",14,rust)
+arrow(a,(3.94,2.78),(6.06,2.78),rust)
+for j, pair in enumerate(["(0,0)","(0,1)","(1,0)","(1,1)"]):
+    y = 2.24-.57*j
+    dot(a,6.86,y,sea)
+    note(a,8.17,y,"$"+pair+"$",13,sea)
+    if j<2:
+        dot(a,3.14,y)
+        note(a,1.76,y,[r"$0_{V,V}$",r"$\mathrm{id}_V$"][j],13)
+        arrow(a,(3.24,y),(6.73,y),rust,(0,(3,3)),1.12)
+plt.show()
+```
+
+Thus $U_{V,V}$ is injective and fails to be surjective. A different question would ask whether $U(0_{V,V}):|V|\to|V|$ is injective. That function takes both elements of $|V|$ to zero. Confusing the two questions amounts to confusing a function between the two boxes with one of the dots inside the right box.
+
+### One family, linked by composition {#sec-fun-family}
+
+The object assignment tells us which two Hom-sets to compare. For every choice of endpoints we obtain one function as in @eq-fun-hom-map. Together these functions describe the entire morphism assignment, because every arrow has specified endpoints. The functor as a whole consists of the object assignment and this compatible action on arrows.
+
+We can make the word *compatible* precise. The identity condition selects one particular input in every diagonal Hom-set,
+
+$$
+F_{A,A}(\operatorname{id}_A)=\operatorname{id}_{F(A)}.
+$$
+
+For $f:A\to B$ and $g:B\to C$ the composition condition links **three** of the functions,
+
+$$
+F_{A,C}(g\circ f)=F_{B,C}(g)\circ F_{A,B}(f).
+$$ {#eq-fun-family}
+
+Write $H(A,B)=\operatorname{Hom}_{\mathcal{C}}(A,B)$ and $K(A,B)=\operatorname{Hom}_{\mathcal{D}}(F(A),F(B))$ just for the following square. Its horizontal arrows are the composition functions of @eq-cat-composition.
+
+$$
+\begin{array}{ccc}
+ H(B,C)\times H(A,B)&\xrightarrow{\quad\circ_{\mathcal{C}}\quad}&H(A,C)\\
+ {\scriptstyle F_{B,C}\times F_{A,B}}\big\downarrow
+ &&\big\downarrow{\scriptstyle F_{A,C}}\\
+ K(B,C)\times K(A,B)&\xrightarrow{\quad\circ_{\mathcal{D}}\quad}&K(A,C)
+\end{array}
+$$ {#eq-fun-family-square}
+
+This is a diagram in $\mathbf{Set}$. The left vertical function sends the pair $(g,f)$ to $(F_{B,C}(g),F_{A,B}(f))$. Following the top route on $(g,f)$ gives the left side of @eq-fun-family, and following the lower route gives the right side. Thus the original composition law itself says that a family of squares commutes. Conversely, if we are given the object assignment and functions of the indicated types, these squares and the diagonal identity conditions suffice to construct a functor. Define the image of $f:A\to B$ to be $F_{A,B}(f)$ and read off the two laws.
+
+### Which distinctions survive? {#sec-fun-local-tests}
+
+If every $F_{A,B}$ is injective, then equal images of parallel arrows imply equal arrows. This is precisely the condition used in reversing the path argument of @sec-fun-reflection. Surjectivity of every $F_{A,B}$ answers a different question. Given an arrow $F(A)\to F(B)$, can it be obtained by translating an arrow $A\to B$? The traditional names for the two conditions are *faithful* and *full*, respectively. We will examine them systematically later.
+
+For now compare the three examples. The matrix functor has both properties. Forgetting vector space structure retains all distinctions between parallel arrows, but @fig-fun-hom-map exhibits functions that it misses. The constant functor of @sec-fun-reflection sends distinct parallel maps to the very same map. None of these tests asks whether distinct objects have distinct images.
+
+There is another way in which a functor can lead us to Hom-sets. In the discussion so far we started with a functor and restricted its action to a Hom-set. We now start with a Hom-set and ask how to make it an *object value* of a functor.
+
+## The covariant Hom-functor {#sec-fun-hom}
+
+### What varies when we apply a map? {#sec-fun-recall}
+
+In @sec-cat-elements we fixed $S=\{*\}$ and represented $a\in A$ by $g_a:S\to A$ with $g_a(*)=a$. In @sec-cat-vectors we fixed the ground field as a one-dimensional vector space and represented $v\in V$ by $S_v:\mathbb{F}\to V$, $\lambda\mapsto\lambda v$. The resulting bijections of sets were
+
+$$
+\begin{aligned}
+A&\cong\operatorname{Hom}_{\mathbf{Set}}(S,A),\\
+|V|&\cong\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V).
+\end{aligned}
+$$
+
+The first is inverted by evaluation at $*$ and the second by evaluation at $1$. The feature to keep in view is what happens when the **target** varies. By @eq-cat-elements and @eq-cat-vectors we have
+
+$$
+f\circ g_a=g_{f(a)},\qquad T\circ S_v=S_{T(v)}.
+$$
+
+As we saw in @sec-cat-apply, composing on the left changes the represented element exactly as required. In @sec-cat-detect this allowed us to compare two maps by testing them on incoming arrows. Let us remove everything specific to the singleton and to scalars. What remains of the procedure?
+
+Fix an object $X$ and an arrow $f:A\to B$ in a category $\mathcal{C}$. Given *any* $g:X\to A$, we can form $f\circ g:X\to B$. The source $X$ stays fixed while the target moves along $f$. As $g$ varies we obtain the rule
+
+$$
+\begin{aligned}
+f_*:\operatorname{Hom}_{\mathcal{C}}(X,A)
+&\longrightarrow\operatorname{Hom}_{\mathcal{C}}(X,B),\\
+g&\longmapsto f\circ g.
+\end{aligned}
+$$ {#eq-fun-post}
+
+It is called **postcomposition by $f$** because $f$ is used *after* the variable arrow $g$. Although $f$ occurs on the left in the formula, it is the second arrow traversed.
+
+### Why the target is the category of sets {#sec-fun-why-set}
+
+Assume $\mathcal{C}$ is locally small. Each collection in @eq-fun-post is then a set. An element of the first set may be a matrix, a homomorphism, a comparison or an abstract arrow. All we require for $f_*$ to be a function is that it assign to each such element exactly one element of the second set. Composition in $\mathcal{C}$ supplies just this operation.
+
+The category $\mathbf{Set}$ is already available from @exm-cat-set, independently of this construction. Its objects are sets and its arrows are ordinary functions. The two Hom-sets therefore qualify as objects of $\mathbf{Set}$ and $f_*$ qualifies as an arrow between them. There is no need to make these Hom-sets objects of $\mathcal{C}$. For example, in $\mathbf{Mat}_{\mathbb{F}}$ the object $n$ is a nonnegative integer. The set of $n\times 2$ matrices is an entirely suitable value in $\mathbf{Set}$ even though the objects we started with were integers.
+
+There is also no requirement that $f$ itself be a function. In an order category $f$ can be a comparison $a\leq b$. If $x\leq a$, postcomposition sends the unique comparison $x\leq a$ to the unique comparison $x\leq b$. If $x\nleq a$, the source Hom-set is empty and $f_*$ is the empty function into the target Hom-set. Transitivity rules out exactly the impossible case of a function from a singleton to the empty set.
+
+::: {#def-fun-hom}
+### Covariant Hom-functor
+
+Let $\mathcal{C}$ be locally small and fix $X\in\operatorname{Ob}(\mathcal{C})$. Write $H_X=\operatorname{Hom}_{\mathcal{C}}(X,-)$ for the assignment
+
+$$
+\operatorname{Hom}_{\mathcal{C}}(X,-):\mathcal{C}\longrightarrow\mathbf{Set}
+$$
+
+defined by
+
+$$
+H_X(A)=\operatorname{Hom}_{\mathcal{C}}(X,A),\qquad
+H_X(f)=f_*:H_X(A)\longrightarrow H_X(B)
+$$
+
+for $f:A\to B$, with $f_*(g)=f\circ g$. The dash marks the argument that varies.
+:::
+
+::: {#prp-fun-post}
+### Functoriality of postcomposition
+
+The assignment $H_X$ is a functor. For any $A\xrightarrow{f}B\xrightarrow{k}C$ we have
+
+$$
+(\operatorname{id}_A)_*=\operatorname{id}_{H_X(A)},\qquad
+(k\circ f)_*=k_*\circ f_*.
+$$ {#eq-fun-post-laws}
+:::
+
+::: {.proof}
+If $g\in H_X(A)$, then $g:X\to A$ and $f\circ g:X\to B$. This checks the type of the function $f_*$. For an identity,
+
+$$
+(\operatorname{id}_A)_*(g)=\operatorname{id}_A\circ g=g.
+$$
+
+This holds for every $g$ in $H_X(A)$ and proves the first equality of functions. For composition, both sides of the second equality are functions from $H_X(A)$ to $H_X(C)$. On a variable input $g:X\to A$,
+
+$$
+\begin{aligned}
+(k\circ f)_*(g)
+  &=(k\circ f)\circ g\\
+  &=k\circ(f\circ g)\\
+  &=k_*(f_*(g))\\
+  &=(k_*\circ f_*)(g).
+\end{aligned}
+$$
+
+The second line is associativity in $\mathcal{C}$. The last is the definition of composition in $\mathbf{Set}$. Equality on all inputs proves the result, also when the common domain is empty.
+:::
+
+This answers the question left at the end of @sec-cat-next. In verifying that postcomposition is functorial we used precisely an identity law and associativity in the original category. We can make even the composition function of @eq-cat-composition visible here. Hold its first argument $f$ fixed and let the second one vary through all arrows with source $X$ and target $A$. The resulting function is $f_*$.
+
+### Following one arrow through the construction {#sec-fun-hom-picture}
+
+To draw every member of the relevant sets, take $\mathcal{C}=\mathbf{Set}$, $X=\{*\}$, $A=\{a,b,c\}$ and $B=\{0,1,2\}$. Define $f:A\to B$ by
+$$
+f(a)=f(b)=0,\qquad f(c)=2.
+$$
+
+Let $g_s:X\to A$ pick $s$ and let $h_j:X\to B$ pick $j$. For example, the composite $f\circ g_a$ sends $*$ to $0$, so it is the arrow $h_0$. To see what the functor does to $f$, we must repeat the calculation for every element of $H_X(A)$.
+
+```{python}
+#| label: fig-fun-post
+#| fig-pos: "!htbp"
+#| echo: false
+#| fig-cap: "Postcomposition with a fixed source. Above, the path through $A$ has composite $h_0$. Below, each dot is a whole arrow out of $X$. The image of $f$ takes two dots to the same dot and misses one."
+#| fig-alt: "The source path is X to A by g sub a and A to B by f. Below, the Hom-sets of maps from X have one, three and three elements. The identity goes to g sub a. Both g sub a and g sub b go to h sub zero, while g sub c goes to h sub two. Nothing goes to h sub one."
+a=sheet(6.32)
+box(a,.1,3.83,9.8,2.34)
+note(a,.38,5.87,"Arrows in the source",9,ink,"left",True)
+xs=[1.33,4.92,8.65]
+for x, name in zip(xs,["X","A","B"]):
+    note(a,x,4.54,"$"+name+"$",15)
+    arrow(a,(x,4.20),(x,3.47),rust,(0,(3,3)),1.1)
+for p,q,s in [(xs[0],xs[1],r"$g_a$"),(xs[1],xs[2],r"$f$")]:
+    arrow(a,(p+.32,4.54),(q-.33,4.54))
+    note(a,(p+q)/2,4.30,s,13)
+arrow(a,(xs[0]+.13,4.84),(xs[2]-.13,4.84),ink,bend=-.20)
+note(a,4.98,5.89,r"$h_0=f\circ g_a$",13)
+note(a,3.08,3.68,r"$H_X$",13,rust)
+for x, tag in zip(xs,["X","A","B"]):
+    box(a,x-1.11,.20,2.22,3.13,mint)
+    note(a,x,2.99,"$H_X("+tag+")$",13,sea)
+    a.plot([x-.94,x+.94],[2.68,2.68],lw=.8,color=line)
+for p,q,s in [(xs[0],xs[1],r"$(g_a)_*$"),(xs[1],xs[2],r"$f_*$")]:
+    arrow(a,(p+1.16,2.89),(q-1.16,2.89),sea)
+    note(a,(p+q)/2,3.16,s,13,sea)
+ys=[2.19,1.46,.73]
+note(a,1.08,2.19,r"$\mathrm{id}_X$",13,sea)
+dot(a,2.04,2.19,sea)
+arrow(a,(2.15,2.19),(4.17,2.19),rust,(0,(3,3)),1.1)
+for j, (s,y) in enumerate(zip(["a","b","c"],ys)):
+    dot(a,4.29,y,sea)
+    note(a,5.02,y,"$g_"+s+"$",14,sea)
+    dot(a,8.00,y,sea)
+    note(a,8.77,y,"$h_"+str(j)+"$",14,sea)
+    arrow(a,(5.36,y),(7.87,ys[[0,0,2][j]]),rust,(0,(3,3)),1.1)
+plt.show()
+```
+
+Start with the single dot in the left box of @fig-fun-post. It is the only function $X\to X$, namely $\operatorname{id}_X$. The arrow $g_a$ in the upper path has two related roles. Its image under the functor is the **function** $(g_a)_*:H_X(X)\to H_X(A)$. Its value at $\operatorname{id}_X$ is the **element** $g_a\in H_X(A)$, since $g_a\circ\operatorname{id}_X=g_a$. Following the next function gives
+
+$$
+\bigl(f_*\circ(g_a)_*\bigr)(\operatorname{id}_X)
+=f_*(g_a)=h_0=(h_0)_*(\operatorname{id}_X).
+$$
+
+The composite across the bottom therefore agrees with the image of the long arrow above. The other dots show that $f_*$ is neither injective nor surjective. The two distinct arrows $g_a$ and $g_b$ have equal composites with $f$, and no composite is $h_1$. Both phenomena are compatible with the functor laws.
+
+One consequence of this calculation holds for every locally small $\mathcal{C}$. An arbitrary $g:X\to A$ satisfies $H_X(g)(\operatorname{id}_X)=g$. Thus a single distinguished member of $H_X(X)$ lets us recover each arrow out of $X$ from the function assigned to it. The source of $g$ matters in this statement.
+
+### A function whose values are functions {#sec-fun-two-levels}
+
+We have just met two uses of the words “function between Hom-sets”. Apply @eq-fun-hom-map to $H_X$ itself. For fixed $A,B$ the induced function is
+
+$$
+\begin{aligned}
+(H_X)_{A,B}:\operatorname{Hom}_{\mathcal{C}}(A,B)
+ &\longrightarrow\operatorname{Hom}_{\mathbf{Set}}(H_X(A),H_X(B)),\\
+ f&\longmapsto f_*.
+\end{aligned}
+$$ {#eq-fun-two-levels}
+
+Its input is $f$. The output is the entire function in @eq-fun-post. That function in turn accepts $g:X\to A$ as input. We can summarize the two evaluations in a single typed equation,
+
+$$
+\bigl((H_X)_{A,B}(f)\bigr)(g)=f\circ g\in H_X(B).
+$$
+
+The distinction resolves a possible puzzle in @fig-fun-post. With $X$ a singleton, the function $(H_X)_{A,B}$ is injective. Indeed, if $f_*=k_*$, then $f\circ g_a=k\circ g_a$ for each $a\in A$, so $f(a)=k(a)$ by evaluation at $*$. Yet the particular value $f_*$ in the picture fails to be injective. The first test compares *two possible choices of $f$*. The second holds $f$ fixed and compares *two inputs to $f_*$*. These questions will lead in different directions.
+
+### Recovering the underlying vectors {#sec-fun-evaluation}
+
+Return to $\mathcal{C}=\mathbf{Vect}_{\mathbb{F}}$ and take $X=\mathbb{F}$. The functor now has the form
+
+$$
+\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},-):
+\mathbf{Vect}_{\mathbb{F}}\longrightarrow\mathbf{Set}.
+$$
+
+To match @eq-cat-probe-square, abbreviate its **value at $V$** by $H_V$ for the rest of this subsection. Thus $H_V$ here stands for $H_{\mathbb{F}}(V)$ in the notation with fixed source. We have two ways to get a set from $V$, namely $H_V$ and the underlying set $|V|$. By @prp-cat-vectors we have mutually inverse bijections
+
+$$
+\begin{aligned}
+\sigma_V:|V|&\longrightarrow H_V,& v&\longmapsto S_v,\\
+\varepsilon_V:H_V&\longrightarrow |V|,& S&\longmapsto S(1).
+\end{aligned}
+$$
+
+There are many ways of matching two sets of the same size. What distinguishes these particular matches for different spaces is that we can use them together, even across a map $T:V\to W$ that we did not know when we made the matches.
+
+::: {#prp-fun-evaluation}
+### Evaluation commutes with every linear transformation
+
+For any linear $T:V\to W$, the following square in $\mathbf{Set}$ commutes.
+
+$$
+\begin{array}{ccc}
+ H_V&\xrightarrow{\quad T_*\quad}&H_W\\
+ {\scriptstyle\varepsilon_V}\,\big\downarrow\,\phantom{\scriptstyle\varepsilon_V}
+ &&\phantom{\scriptstyle\varepsilon_W}\,\big\downarrow\,{\scriptstyle\varepsilon_W}\\
+ |V|&\xrightarrow{\quad |T|\quad}&|W|
+\end{array}
+$$ {#eq-fun-evaluation}
+:::
+
+::: {.proof}
+Start with $S:\mathbb{F}\to V$. The upper route takes $S$ to $T\circ S$ and evaluates that map at $1$. The lower route evaluates $S$ first and then applies $T$. Hence
+$$
+(\varepsilon_W\circ T_*)(S)=(T\circ S)(1)
+=T(S(1))=(|T|\circ\varepsilon_V)(S).
+$$
+Both functions have domain $H_V$ and codomain $|W|$. This proves their equality.
+:::
+
+To obtain the square of @eq-cat-probe-square, precompose the equality with $\sigma_V$ and postcompose with $\sigma_W$. Cancelling the two inverse pairs gives
+
+$$
+T_*\circ\sigma_V=\sigma_W\circ |T|.
+$$
+
+Evaluated at $v$ this is exactly $T\circ S_v=S_{T(v)}$. Notice where linearity has entered. Evaluating a composite at $1$ uses the definition of function composition. Recovering a whole map from that one value uses the fact that our maps out of $\mathbb{F}$ are linear.
+
+For example, set $V=P_2$, $W=P_1$, $T=D$ and take the arrow $S:\lambda\mapsto\lambda(t+t^2)$. The upper route produces the map $\lambda\mapsto\lambda(1+2t)$ and then the polynomial $1+2t$. The lower route produces $t+t^2$ and then differentiates it. We can use this same evaluation rule to compare $H_V$ and $|V|$ whether we differentiate, evaluate or take a coefficient. This compatibility with every arrow is the feature we will later call **naturality**.
+
+### Changing the fixed source {#sec-fun-columns}
+
+There is an instructive variation in which we can see more than one vector at once. Fix $X=\mathbb{F}^2$. A map $S:\mathbb{F}^2\to V$ is uniquely determined by the ordered pair $(S(e_1),S(e_2))$. Conversely any pair $(v_1,v_2)$ gives the map $(a,b)\mapsto av_1+bv_2$. Postcomposition by $T$ takes this pair to $(T(v_1),T(v_2))$. The arrow $T$ is the same one as before. Our choice of $X$ determines what counts as an input to $T_*$.
+
+In $\mathbf{Mat}_{\mathbb{F}}$ we can perform this calculation without leaving the category of matrices. Fix $X=r$. At the object $n$ we obtain the set of all $n\times r$ matrices. For $M:n\to m$, postcomposition sends $L$ to $ML$. If $L$ has columns $v_1,\ldots,v_r$, then
+
+$$
+M_*(L)=ML=\begin{pmatrix}Mv_1&\cdots&Mv_r\end{pmatrix}.
+$$
+
+At $r=1$ the action of the Hom-functor on these columns is the familiar rule $x\mapsto Mx$. At $r=0$ every such Hom-set is a singleton, so any two parallel matrices induce the same function. We have returned to the starting example with a way of explaining why the choice of column size determines what we can detect.
+
+## Covariance and a first look at reversed arrows {#sec-fun-variance}
+
+### Direct image and inverse image {#sec-fun-preimage}
+
+The arrow $f:A\to B$ gives the direct image function $\mathcal{P}(A)\to\mathcal{P}(B)$. There is an equally familiar way to relate these very same power sets. Given $R\subseteq B$, ask which inputs have their values in $R$. Write
+
+$$
+f^{-1}[R]=\{a\in A\mid f(a)\in R\}.
+$$
+
+Write $f_!$ for the direct image function and $f^*$ for the inverse image function in this discussion. Their types are
+
+$$
+f_!:\mathcal{P}(A)\longrightarrow\mathcal{P}(B),
+\qquad f^*:\mathcal{P}(B)\longrightarrow\mathcal{P}(A).
+$$
+
+In @fig-fun-images we reuse the function of @fig-fun-post. A direct image question starts with a choice of inputs. An inverse image question starts with a condition on outputs. Both questions make sense for every function $f$.
+
+```{python}
+#| label: fig-fun-images
+#| echo: false
+#| fig-cap: "Direct image and inverse image for the same function. Rings mark the selected elements. The upper arrows show the direction in which a subset is transported. The three thin arrows in each panel always describe the original function."
+#| fig-alt: "The direct image of the singleton a is the singleton zero. The inverse image of the singleton zero is the two-element set a, b. In each picture a and b map to zero and c maps to two."
+a=sheet(3.88)
+for i in [0,1]:
+    x=5*i
+    box(a,x+.1,.12,4.80,3.64,[light,mint][i])
+    note(a,x+2.5,3.40,["Direct image","Inverse image"][i],10,ink,bold=True)
+    l,r=x+1.00,x+4.00
+    note(a,l,2.83,r"$\mathcal{P}(A)$",13)
+    note(a,r,2.83,r"$\mathcal{P}(B)$",13)
+    paths=[(l+.61,2.83),(r-.61,2.83)]
+    arrow(a,paths[i],paths[1-i],sea,lw=1.8)
+    note(a,x+2.5,3.06,["$f_!$","$f^*$"][i],12,sea)
+    yy=[2.19,1.42,.65]
+    for j,y in enumerate(yy):
+        note(a,l,y,["$a$","$b$","$c$"][j],14)
+        note(a,r,y,"$"+str(j)+"$",14)
+        arrow(a,(l+.30,y),(r-.31,yy[[0,0,2][j]]),ink,lw=1,head=9)
+    for X,Y in [(l,yy[0]),(r,yy[0])] + ([(l,yy[1])] if i else []):
+        a.add_patch(plt.Circle((X,Y),.245,ec=rust,lw=1.6,fc="white",zorder=2))
+plt.show()
+```
+
+In particular $f^*(f_!(\{a\}))=\{a,b\}$. Knowing where a subset went does not generally recover the original subset. The notation for inverse image makes sense even when $f$ has no inverse function.
+
+For $A\xrightarrow{f}B\xrightarrow{g}C$ we have
+
+$$
+(g\circ f)_!=g_!\circ f_!,\qquad
+(g\circ f)^*=f^*\circ g^*.
+$$ {#eq-fun-variance}
+
+The first formula is @prp-fun-powerset. For the second, take $R\subseteq C$. Then $a\in (g\circ f)^*(R)$ exactly when $g(f(a))\in R$, equivalently $f(a)\in g^*(R)$, equivalently $a\in f^*(g^*(R))$. Both constructions send identities to identities. The order in the second composite is forced by the fact that we start with a subset of $C$. This calculation already appeared in @exm-cat-top when we checked continuity of a composite.
+
+### Why dual linear maps go backwards {#sec-fun-duals}
+
+For a vector space $V$, let $V^*$ denote its algebraic dual, the space of linear maps $V\to\mathbb{F}$. Given $T:V\to W$, a linear functional $\ell:W\to\mathbb{F}$ can act on the output of $T$. Thus
+
+$$
+T^*:W^*\longrightarrow V^*,\qquad \ell\longmapsto\ell\circ T.
+$$
+
+This is linear because $(\alpha\ell+\beta m)\circ T=\alpha(\ell\circ T)+\beta(m\circ T)$. For $R:W\to Z$ and $k\in Z^*$,
+
+$$
+(R\circ T)^*(k)=k\circ(R\circ T)=(k\circ R)\circ T=T^*(R^*(k)).
+$$
+
+Also $(\operatorname{id}_V)^*(\ell)=\ell$ for $\ell\in V^*$. In coordinates the reversed order is the transpose rule we encountered in @sec-fun-typing-failure. For finite-dimensional spaces the matrix of $T^*$ in the dual bases is the transpose because its $i,j$ entry is the $j$th coordinate functional of $W$ evaluated at $T(e_i)$.
+
+Compare the two strings of arrows
+
+$$
+X\xrightarrow{g}A\xrightarrow{f}B,\qquad
+V\xrightarrow{T}W\xrightarrow{\ell}\mathbb{F}.
+$$
+
+On the left we fix a source and move the target forwards by postcomposition. On the right we fix a target and move the source backwards by precomposition. The first behaviour is called *covariance*, the second *contravariance*. The reversal is already determined by which composites are defined. A later chapter will give a general language for it.
+
+## Central synthesis {#sec-fun-synthesis}
+
+The matrix equation $T_{NM}=T_N\circ T_M$ started with a familiar calculation. Its categorical content is that we may replace a path by its value before translating it. The equation for $I_n$ adds the one case left out of the induction on positive lengths. Together they account for the preservation of every path equation. They leave open how many distinct paths or arrows become indistinguishable after the translation.
+
+Which part of a functor requires work depends on the categories. For an order, we must show that the images of the endpoints are comparable in the required direction. For a one-object category the question becomes preservation of a monoid operation and its unit. For a construction such as the power set we have to decide how the output of the construction will act on maps. Direct and inverse images show how consequential that decision can be.
+
+Finally, composition has played two roles. It is the operation whose preservation we require of a functor. It is also the operation that *defines* the arrow assignment of $\operatorname{Hom}_{\mathcal{C}}(X,-)$. This second use permits us to pose an ordinary question about a function of sets whenever we are given an arrow in a locally small category.
+
+### Reference table {#sec-fun-reference}
+
+| Notion | Meaning or test |
+|:---------------------|:----------------------------------------------------|
+| Endpoint condition | $f:A\to B$ gives $F(f):F(A)\to F(B)$. |
+| Composition | $F(g\circ f)=F(g)\circ F(f)$. |
+| Identity | $F(\operatorname{id}_A)=\operatorname{id}_{F(A)}$. Idempotence alone is weaker. |
+| Finite path | $[Fp]=F([p])$, including an empty path. |
+| Composite functor | $(G\circ F)(A)=G(F(A))$ and $(G\circ F)(f)=G(F(f))$. |
+| Constant functor | Every object goes to $D$, every arrow to $\operatorname{id}_D$. |
+| Coordinates | $n\mapsto\mathbb{F}^n$ and $M\mapsto T_M$. The columns recover $M$. |
+| Posets and monoids | Monotone maps and unit-preserving homomorphisms, respectively. |
+| Direct image | $S\mapsto f[S]$ follows $f$. Inverse image reverses direction. |
+| Fixed endpoints | $F_{A,B}$ takes an entire arrow $f$ to the arrow $F(f)$. |
+| Fixed source | $H_X(A)=\operatorname{Hom}_{\mathcal{C}}(X,A)$ and $H_X(f)=f_*$. |
+| Postcomposition | $f_*(g)=f\circ g$. Here $g:X\to A$ is the variable. |
+| Vectors | $T_*(S_v)=S_{T(v)}$ and $(T\circ S)(1)=T(S(1))$. |
+
+## Exercises {#sec-fun-exercises}
+
+In the first group, distinguish an assignment that cannot be made from one that has been made but fails a law. In the second group, decide what is determined by the images of a few arrows. The last group uses sets of maps as mathematical objects in their own right. The final two problems return to categories constructed in the exercises of @sec-cat-foundations.
+
+### The data and the two laws {#sec-fun-ex-laws}
+
+::: {#exr-fun-triangle}
+### How many ways can a triangle be filled?
+
+Let $\mathcal{C}$ be the order category on $0<1<2$. Fix the values of a proposed functor to $\mathbf{Set}$ at these three objects to be $X=\{*\}$, $Y=\{a,b\}$ and $Z=\{1,2,3\}$, respectively. All labelled elements in each set are distinct.
+
+How many typed arrow assignments preserve identities? How many of these define functors? If we prescribe in addition that the long comparison sends $*$ to $2$, how many functors remain? Identify the equation responsible for the difference between the first two counts.
+:::
+
+::: {#exr-fun-independent}
+### The independence of the axioms
+
+Fix an object $D$ of $\mathcal{D}$. Classify all assignments $\mathbf{1}\to\mathcal{D}$ with value $D$ that respect endpoints and composition. Give two different such assignments for $D=\{0,1\}$ in $\mathbf{Set}$, exactly one of which is a functor.
+
+In the other direction, construct an identity-preserving assignment $\mathcal{B}(\mathbb{Z}/2\mathbb{Z})\to\mathbf{Set}$ whose two assigned functions are both bijective but which fails the composition law. Can the set assigned to the unique object have fewer than three elements?
+:::
+
+::: {#exr-fun-subsets}
+### Subsets of prescribed size
+
+Let $Q(A)$ be the set of all two-element subsets of a set $A$. Does $Q$ extend to a functor $\mathbf{Set}\to\mathbf{Set}$ by direct image? Could any other covariant arrow assignment work on all of $\mathbf{Set}$?
+
+Prove that the rule does work on the subcategory of sets and injective functions, with target $\mathbf{Set}$. Find a modification of the object rule using a bound on cardinality that works on all functions.
+:::
+
+::: {#exr-fun-constant}
+### Constant on objects
+
+Let $\mathcal{C}$ be the order category on $0<1$, let $V=\mathbb{F}^2$, and put $U:\mathbf{Vect}_{\mathbb{F}}\to\mathbf{Set}$ for the forgetful functor. Construct a functor $L:\mathcal{C}\to\mathbf{Vect}_{\mathbb{F}}$ taking both objects to $V$ such that $U\circ L$ differs from $U\circ K_V$, although these composites agree on objects.
+
+Prove that if $L$ takes every object to $V$ and $U\circ L=U\circ K_V$, then $L=K_V$. Which property of $U$ is used? Does the same conclusion hold if $U$ is replaced by a constant functor to $\mathbf{Set}$?
+:::
+
+::: {#exr-fun-pairs}
+### Ordered and unordered pairs
+
+Define $D:\mathbf{Set}\to\mathbf{Set}$ on objects by $D(A)=A\times A$ and on functions by $D(f)(x,y)=(f(x),f(y))$. Prove that $D$ is a functor. Let $q_A:D(A)\to\mathcal{P}(A)$ be given by $q_A(x,y)=\{x,y\}$. Determine the image of $q_A$, including when $A$ is empty, and prove that the following square commutes for every $f:A\to B$.
+
+$$
+\begin{array}{ccc}
+ A\times A &\xrightarrow{\quad D(f)\quad}&B\times B\\
+ {\scriptstyle q_A}\,\big\downarrow &&\big\downarrow\,{\scriptstyle q_B}\\
+ \mathcal{P}(A)&\xrightarrow{\quad\mathcal{P}(f)\quad}&\mathcal{P}(B)
+\end{array}
+$$
+
+How does the square explain the difficulty with exactly two elements in @exr-fun-subsets?
+:::
+
+### Coordinates, comparisons and paths {#sec-fun-ex-structure}
+
+::: {#exr-fun-bases}
+### A change of basis at the middle object
+
+Use $P_2\xrightarrow{D}P_1\xrightarrow{E_0}\mathbb{F}$ from @eq-cat-coefficient. The input basis is $(1,t,t^2)$ and the final basis is $(1)$. Write the output of $D$ in $B=(1,t)$, but let the matrix of $E_0$ expect input in $C=(t,1)$.
+
+Compute the two matrices. What functional do we obtain by multiplying them as they stand? Find the matrix that must be inserted between them, prove that the corrected product represents $c_1$, and explain what happens in characteristic two.
+:::
+
+::: {#exr-fun-upsets}
+### Counting functors by their fibres
+
+Use the diamond on the left of @fig-fun-order. How many functors are there from this divisor category to the order category on $0<1$? Prove a general counting principle by describing which subsets of a poset $P$ can occur as the inverse image of $\{1\}$ under a monotone map $P\to\{0,1\}$. Which of your functors on the diamond distinguish the two incomparable elements?
+:::
+
+::: {#exr-fun-words}
+### Words acting on columns
+
+Let $M$ be the monoid of words in $a,b$ with concatenation. Let $N$ be the monoid of $2\times2$ matrices over $\mathbb{F}$ under multiplication. Prove that there is exactly one functor $\mathcal{B}M\to\mathcal{B}N$ sending the letters to
+
+$$
+A=\begin{pmatrix}1&1\\0&1\end{pmatrix},
+\qquad B=\begin{pmatrix}1&0\\1&1\end{pmatrix},
+$$
+
+respectively. Compute the image of the path that traverses $a$ and then $b$. Could the same images of the letters be used if we imposed the additional relation $ab=ba$ on the words?
+:::
+
+In @fig-fun-ex-diamond the two routes to $D$ have deliberately been left as separate paths. The next exercise asks when a rule on the four edges respects an identification of the paths.
+
+```{mermaid}
+%%| label: fig-fun-ex-diamond
+%%| fig-cap: "One directed graph for two categories. The upper and lower paths can be retained as separate arrows or identified by their endpoints."
+%%| fig-alt: "The path from A through B to D is labelled f then g. The path from A through C to D is labelled u then v."
+flowchart LR
+    A["A"] -->|f| B["B"]
+    B -->|g| D["D"]
+    A -->|u| C["C"]
+    C -->|v| D
+    classDef vert fill:#f2f6fa,stroke:#38546a,color:#172f46
+    class A,B,C,D vert
+```
+
+::: {#exr-fun-paths}
+### What equation does a change of category impose?
+
+Let $\mathcal{L}$ be the path category of @fig-fun-ex-diamond and $\mathcal{R}$ its reachability order category, as in @exr-cat-paths. Show that keeping the vertices and taking a path to the comparison of its endpoints defines a functor $Q:\mathcal{L}\to\mathcal{R}$. Use it to give a nonconstant example of failure to reflect commutativity.
+
+Assign objects of a category $\mathcal{D}$ to the four vertices and arrows of the indicated types to the four edges. Show that these choices extend to a unique functor $L:\mathcal{L}\to\mathcal{D}$. Determine exactly when $L$ can be written as $R\circ Q$ with $R:\mathcal{R}\to\mathcal{D}$. Is $R$ unique?
+:::
+
+::: {#exr-fun-reflect}
+### How small a diagram tests reflection?
+
+Let $F:\mathcal{C}\to\mathcal{D}$ be a functor between locally small categories. Prove that the following statements are equivalent.
+
+1. Every $F_{A,B}$ is injective.
+2. Whenever the image of a triangle commutes, the triangle commutes.
+3. Whenever the image of a diagram commutes, the diagram commutes.
+
+In the triangle test allow two distinct vertices to carry the same object. Now let $G:\mathcal{D}\to\mathcal{E}$ with $\mathcal{E}$ locally small. Show that if $G\circ F$ satisfies the three conditions then $F$ does. Must $G$ satisfy them?
+:::
+
+### Functions on sets of arrows {#sec-fun-ex-hom}
+
+::: {#exr-fun-matrix-hom}
+### Counting the outputs of postcomposition
+
+In $\mathbf{Mat}_{\mathbb{F}_2}$ fix the source $X=2$ and let $M:2\to 2$ and $N:2\to 1$ be
+
+$$
+M=\begin{pmatrix}1&1\\0&0\end{pmatrix},
+\qquad N=\begin{pmatrix}1&0\end{pmatrix}.
+$$
+
+Determine the domain, codomain, image and size of each nonempty fibre of $M_*$. Compute $N_*\circ M_*$ on a general input and compare with $(NM)_*$. Is $M_*$ injective? Is the assignment $L\mapsto L_*$ on all arrows $L:2\to 2$ injective?
+:::
+
+::: {#exr-fun-group-hom}
+### Two choices of source in groups
+
+For a group $G$ written multiplicatively, show that evaluation at $[1]_2$ identifies $\operatorname{Hom}_{\mathbf{Grp}}(\mathbb{Z}/2\mathbb{Z},G)$ with the set $\{x\in G\mid x^2=1_G\}$. For a homomorphism $\varphi:G\to H$, describe the induced function under these identifications and check the two functor laws in this description.
+
+Find distinct homomorphisms $\mathbb{Z}\to\mathbb{Z}$ that give the same function for this choice of source. Explain why changing the source to $\mathbb{Z}$ distinguishes them.
+:::
+
+::: {#exr-fun-detect}
+### One source for testing diagrams
+
+Let $X$ be a set. Find a necessary and sufficient condition on $X$ for $\operatorname{Hom}_{\mathbf{Set}}(X,-)$ to reflect commutativity of every diagram. Give a counterexample for any excluded $X$.
+
+Prove the analogous assertion for the functor $\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(X,-)$ when $X$ is a finite-dimensional vector space. In each positive case explicitly construct a test arrow that detects two distinct parallel maps.
+:::
+
+::: {#exr-fun-rel}
+### Direct image for relations
+
+Recall $\mathbf{Rel}$ from @exr-cat-relations. An arrow $R:A\to B$ is a relation $R\subseteq A\times B$. Set
+
+$$
+R[S]=\{b\in B\mid \text{there exists }a\in S\text{ with }(a,b)\in R\}.
+$$
+
+Show that $A\mapsto\mathcal{P}(A)$ and $R\mapsto(S\mapsto R[S])$ define a functor $\mathbf{Rel}\to\mathbf{Set}$. Identify it with postcomposition out of a singleton by giving the relevant bijections and proving their compatibility.
+
+Characterize exactly the functions $\Phi:\mathcal{P}(A)\to\mathcal{P}(B)$ arising from relations. Prove uniqueness of the relation when it exists. In your characterization account for the empty union.
+:::
+
+::: {#exr-fun-arrows}
+### Taking images of commuting squares
+
+Use the category of arrows constructed in @exr-cat-squares for $\mathbf{Vect}_{\mathbb{F}}$. Its objects are maps $T:V\to W$. An arrow from $T$ to $T':V'\to W'$ is a pair $(u,v)$ making the following diagram commute.
+
+$$
+\begin{array}{ccc}
+ V&\xrightarrow{\quad T\quad}& W\\
+ {\scriptstyle u}\,\big\downarrow&&\big\downarrow\,{\scriptstyle v}\\
+ V'&\xrightarrow{\quad T'\quad}&W'
+\end{array}
+$$
+
+Show that the object assignment $T\mapsto\operatorname{im}T$ extends to a functor into $\mathbf{Vect}_{\mathbb{F}}$ by restricting $v$ and specifying its codomain appropriately. Prove both functor laws. Construct a pair of distinct squares with the same source and target giving the same map of images, with both images nonzero.
+
+Finally, replace a square by a pair of maps of the correct types with no commutativity requirement. Give an example for which the proposed restriction fails to land in the designated image.
+:::
+
+{{< pagebreak >}}
+
+## Solutions {#sec-fun-solutions}
+
+### The data and the two laws {#sec-fun-sol-laws}
+
+::: {.solution}
+### @exr-fun-triangle
+
+The identities are fixed. Write $r:X\to Y$, $s:Y\to Z$ and $t:X\to Z$ for the remaining images. There are two choices for $r(*)$, $3^2$ choices for the ordered pair $(s(a),s(b))$ and three choices for $t(*)$. This gives $2\cdot 9\cdot 3=54$ typed assignments preserving identities.
+
+The only pair with neither factor an identity is the path through $1$. Thus the remaining condition is $t=s\circ r$. We may choose $r$ and $s$ freely and must then use their composite for $t$, giving $18$ functors. To prescribe $t(*)=2$, choose $r(*)$ in two ways. The value of $s$ there is forced to be $2$. Its value at the other element is arbitrary, so $2\cdot 3=6$ functors remain.
+:::
+
+::: {.solution}
+### @exr-fun-independent
+
+For the fixed object $D$, the only remaining datum is an endomorphism $e:D\to D$. Preservation of the sole composite is exactly $e\circ e=e$. Conversely every such endomorphism gives the required assignment. On $\{0,1\}$ both the identity and the constant function with value $0$ are idempotent. Only the identity gives a functor.
+
+For the other example take the set $\{0,1,2\}$ and give $[0]_2$ the identity function and $[1]_2$ the cyclic permutation $\tau:0\mapsto 1\mapsto 2\mapsto 0$. The source has $[1]_2+[1]_2=[0]_2$, but $\tau^2(0)=2\ne 0$. The law fails on this pair. On a set of size zero or one the only permutation is the identity. On a two-element set both permutations square to the identity. In each smaller case the only product to check beyond those involving the identity would therefore be preserved. Three elements are necessary.
+:::
+
+::: {.solution}
+### @exr-fun-subsets
+
+Take the constant function $\{0,1\}\to\{*\}$. Its direct image takes the two-element subset to a singleton, which is not an allowed output. More strongly, $Q(\{0,1\})$ is a singleton and $Q(\{*\})$ is empty. No function with these endpoints exists. No alternative arrow rule on all functions can repair this object assignment.
+
+Identities are injective, and a composite of injections is injective because equality of outputs can be cancelled successively through the two functions. Thus the proposed source is a subcategory. An injection sends two distinct elements to two distinct elements. The direct image function on pairs is therefore defined, and $\operatorname{id}_A[S]=S$ and $(g\circ f)[S]=g[f[S]]$ still prove its laws.
+
+For all functions one can instead use $Q_{\leq 2}(A)=\{S\subseteq A\mid |S|\leq 2\}$. A function can identify members of $S$ but cannot produce more than $|S|$ distinct outputs. Direct image thus lands in $Q_{\leq 2}(B)$, and the same two equations apply.
+:::
+
+::: {.solution}
+### @exr-fun-constant
+
+Send both objects to $V$, both identities to $\operatorname{id}_V$ and the strict comparison to $P(x,y)=(x,0)$. Every pair contains an identity, so these assignments give a functor. After forgetting, the strict comparison acts differently from the identity on $(0,1)$. Hence the two composite functors differ.
+
+If instead the composites agree, then for every source arrow $f$ we have $|L(f)|=|\operatorname{id}_V|$. These are underlying functions of parallel linear maps. The function $U_{V,V}$ is injective because agreement on every vector is equality of linear maps. Thus $L(f)=\operatorname{id}_V$ for every $f$. Agreement on objects was given. For a constant functor out of $\mathbf{Vect}_{\mathbb{F}}$ both composites are automatically equal, including for the choice of $L$ in the first paragraph, so the implication fails.
+:::
+
+::: {.solution}
+### @exr-fun-pairs
+
+For $f:A\to B$, the image pair belongs to $B\times B$. The identity fixes each pair. With $g:B\to C$ we have
+
+$$
+D(g\circ f)(x,y)=(g(f(x)),g(f(y)))=D(g)(D(f)(x,y)).
+$$
+
+Thus $D$ is a functor. The image of $q_A$ consists of the nonempty subsets of $A$ with at most two members. A singleton is obtained by repeating its member and a pair by taking its two members in either order. The empty set occurs for no input. When $A=\varnothing$, the image is empty as well.
+
+For each $(x,y)$ we have
+$$
+q_B(D(f)(x,y))=\{f(x),f(y)\}=\mathcal{P}(f)(q_A(x,y)).
+$$
+The equality holds even when distinct inputs acquire the same image. In that case the ordered pair still has two positions, while the subset obtained on either route has only one member. This is precisely where a restriction to two-element subsets would fail.
+:::
+
+### Coordinates, comparisons and paths {#sec-fun-sol-structure}
+
+::: {.solution}
+### @exr-fun-bases
+
+The derivatives of $1,t,t^2$ have $B$-columns $(0,0)$, $(1,0)$ and $(0,2)$. Evaluation at $0$ sends the members of $C=(t,1)$ to $0,1$. Thus the matrices in the question are
+
+$$
+M=\begin{pmatrix}0&1&0\\0&0&2\end{pmatrix},
+\qquad N=\begin{pmatrix}0&1\end{pmatrix}.
+$$
+
+The formal product $NM=(0\ \ 0\ \ 2)$ sends $a+bt+ct^2$ to $2c$. The first stage writes the constant coefficient first, while the second stage looks for it in the second position. Since $r+st$ has $B$-column $(r,s)$ and $C$-column $(s,r)$, the conversion $K_C\circ K_B^{-1}$ has matrix
+$$
+J=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+$$
+Hence $NJM=(1\ \ 0)M=(0\ \ 1\ \ 0)$, giving $b$ as required. In characteristic two the uncorrected product is the zero functional. The corrected product still extracts $b$, so the discrepancy persists, for example on $p=t$.
+:::
+
+::: {.solution}
+### @exr-fun-upsets
+
+Let $S=h^{-1}[\{1\}]$. If $x\in S$ and $x\leq y$, monotonicity forces $1=h(x)\leq h(y)$, hence $y\in S$. Thus $S$ is **upward closed**. Conversely, for any upward closed $S$, define $h(x)=1$ on $S$ and $0$ elsewhere. If $x\leq y$ and $h(x)=0$, then $h(x)\leq h(y)$ automatically. If $h(x)=1$, upward closure gives $h(y)=1$. This proves monotonicity. The two constructions are inverse, so @prp-fun-order reduces the count to one of upward closed sets.
+
+If the least divisor $1$ belongs to $S$, all four divisors do. If $6$ is missing, $S$ is empty. Otherwise, when $6$ belongs and $1$ does not, either of $2,3$ may be included independently. The six possibilities are
+$$
+\varnothing,\quad\{6\},\quad\{2,6\},\quad\{3,6\},\quad
+\{2,3,6\},\quad\{1,2,3,6\}.
+$$
+Exactly $\{2,6\}$ and $\{3,6\}$ distinguish the two incomparable divisors.
+:::
+
+::: {.solution}
+### @exr-fun-words
+
+Put $C_a=A$, $C_b=B$. Assign the empty word $I_2$ and a nonempty word $s_1\cdots s_n$ the product $C_{s_1}\cdots C_{s_n}$ in its written order. Concatenation places the two lists of factors next to one another. Associativity gives the product of their two values, also for an empty list by the unit law. We therefore have a monoid homomorphism, hence a functor by @prp-fun-monoid. Conversely, preservation of every finite product and of the unit forces precisely these values, so the functor is unique.
+
+A path traversing $a$ and then $b$ has value $b\circ a=ba$. We obtain
+
+$$
+BA=\begin{pmatrix}1&1\\1&2\end{pmatrix},
+\qquad AB=\begin{pmatrix}2&1\\1&1\end{pmatrix}.
+$$
+
+These differ in the first entry over every field. If $ab=ba$ were imposed, the same monoid element would have to be sent to both products. This is impossible.
+:::
+
+::: {.solution}
+### @exr-fun-paths
+
+For a path from $Y$ to $Z$ there is exactly one comparison $Y\to Z$ in $\mathcal{R}$. Empty paths give identity comparisons. A concatenation and the composite of the two assigned comparisons have the same endpoints in $\mathcal{R}$, and therefore agree. This proves that $Q$ is a functor. It distinguishes all four vertices. In $\mathcal{L}$ the paths $(f,g)$ and $(u,v)$ are different lists of edges, whereas their images are the same comparison $A\to D$. Thus the displayed diagram commutes after applying $Q$ and fails to commute before it.
+
+To define $L$, send an empty path to the identity of the assigned object and each nonempty path to the composite of the assigned edges in travel order. This has the required endpoints. For a concatenation of two nonempty paths, @lem-cat-path allows us to form the two shorter composites first. Concatenation with an empty path is handled by the identity laws. Hence $L$ is a functor. Every path is already specified as an empty path or a composite of edges, so @eq-fun-path forces these values for any extension.
+
+If $L=R\circ Q$, equality of the two long comparisons under $Q$ forces
+
+$$
+L(g)\circ L(f)=L(v)\circ L(u).
+$$
+
+Conversely, suppose this equation holds. Define $R$ on vertices as $L$ does and assign to each comparison the value under $L$ of any path realizing it. Such a path exists by reachability. Only the comparison $A\to D$ admits two different paths, and the equation makes their values agree. Identities can be computed using empty paths and composites using concatenations, so the laws follow from those of $L$. This gives $R\circ Q=L$. Every vertex and comparison is reached by $Q$, forcing uniqueness of $R$.
+:::
+
+::: {.solution}
+### @exr-fun-reflect
+
+Assume 1 and take paths $p,q$ from a vertex labelled $A$ to one labelled $B$. If the diagram commutes after applying $F$, then @eq-fun-path gives
+$$
+F_{A,B}([p])=[Fp]=[Fq]=F_{A,B}([q]).
+$$
+Injectivity implies $[p]=[q]$, proving 3. Statement 3 implies 2 by restriction to triangles.
+
+For 2 implies 1, suppose $r,s:A\to B$ satisfy $F(r)=F(s)$. Take a triangle whose two-step path is $A\xrightarrow{r}B\xrightarrow{\operatorname{id}_B}B$ and whose direct edge is $s$. Use separate vertices for the two copies of $B$. Its image commutes because $\operatorname{id}_{F(B)}\circ F(r)=F(s)$. Statement 2 gives $\operatorname{id}_B\circ r=s$, hence $r=s$. This proves injectivity for every pair of endpoints.
+
+For the composite, $F(r)=F(s)$ implies $G(F(r))=G(F(s))$, which implies $r=s$ for parallel arrows by hypothesis. Thus $F$ satisfies 1. For a counterexample for $G$, take $F:\mathbf{1}\to\mathbf{Set}$ choosing a singleton and $G:\mathbf{Set}\to\mathbf{1}$ the unique functor. Then $G\circ F=\operatorname{Id}_{\mathbf{1}}$, but $G$ identifies, for example, the two distinct functions from a singleton to $\{0,1\}$.
+:::
+
+### Functions on sets of arrows {#sec-fun-sol-hom}
+
+::: {.solution}
+### @exr-fun-matrix-hom
+
+The input and output sets of $M_*$ are both $\mathbb{F}_2^{2\times2}$ with $16$ elements. Writing a general input as $K$, we get
+
+$$
+K=\begin{pmatrix}a&b\\ c&d\end{pmatrix},
+\qquad
+M_*(K)=MK=\begin{pmatrix}a+c&b+d\\0&0\end{pmatrix}.
+$$
+
+The image consists of all four matrices with zero second row. For prescribed first row $(s,t)$, choose $a,b$ freely. The remaining entries must be $c=s-a$, $d=t-b$. Thus each nonempty fibre has four elements, and $M_*$ is not injective. Next,
+
+$$
+(N_*\circ M_*)(K)=\begin{pmatrix}a+c&b+d\end{pmatrix}
+=\begin{pmatrix}1&1\end{pmatrix}K=(NM)_*(K),
+$$
+
+an element of $\mathbb{F}_2^{1\times2}$. Finally, $L_*(I_2)=LI_2=L$ for every $L:2\to 2$. Equal functions give equal values at $I_2$, proving that $L\mapsto L_*$ is injective. The distinction is the one in @eq-fun-two-levels.
+:::
+
+::: {.solution}
+### @exr-fun-group-hom
+
+A homomorphism $s:\mathbb{Z}/2\mathbb{Z}\to G$ satisfies $s([0]_2)=1_G$ and $s([1]_2)^2=s([0]_2)=1_G$. Conversely, given $x^2=1_G$, set $s([n]_2)=x^n$. Changing $n$ by an even integer has no effect on this value, and $x^{n+m}=x^nx^m$ proves the homomorphism law. Evaluation and this construction are inverse since $[1]_2$ generates the group.
+
+Under the identification, postcomposition by $\varphi$ sends $x$ to $\varphi(x)$, since $(\varphi\circ s)([1]_2)=\varphi(s([1]_2))$. The output is allowed because $\varphi(x)^2=\varphi(x^2)=1_H$. The identity fixes each such $x$, and for $\psi:H\to K$ the image under the composite is $\psi(\varphi(x))$. This proves both laws.
+
+In the additive group $\mathbb{Z}$ the condition is $2x=0$, so $x=0$ is the only choice. The identity and the zero homomorphism $\mathbb{Z}\to\mathbb{Z}$ therefore induce the same function on a singleton. For source $\mathbb{Z}$, postcompose the input $\operatorname{id}_{\mathbb{Z}}$ with the two maps. The outputs are the maps themselves and differ at $1$.
+:::
+
+::: {.solution}
+### @exr-fun-detect
+
+For sets the condition is $X\ne\varnothing$. If $r,s:A\to B$ differ, choose $a\in A$ with $r(a)\ne s(a)$. Take the constant $g:X\to A$ with value $a$. At any $x\in X$ we have $(r\circ g)(x)\ne(s\circ g)(x)$. Thus $r_*\ne s_*$ and @exr-fun-reflect gives reflection of commutativity. For $X=\varnothing$ every $\operatorname{Hom}(X,A)$ is a singleton. Take a triangle with direct edge the zero function $\{0,1\}\to\{0,1\}$ and two successive identity edges. Its two routes differ at $1$, while its image commutes.
+
+For vector spaces the condition is $\dim X\geq 1$. Choose a basis $(e_1,\ldots,e_n)$ of $X$. If $R,S:V\to W$ differ at $v$, specify the linear map $g:X\to V$ by $g(e_1)=v$ and $g(e_j)=0$ for $j>1$. Its composites differ at $e_1$, proving injectivity on every Hom-set as before. If $X$ is zero, every set of maps out of $X$ is a singleton. The triangle with two identity edges at $\mathbb{F}$ and direct edge the zero map again gives a counterexample.
+:::
+
+::: {.solution}
+### @exr-fun-rel
+
+Write $\Delta_A=\{(a,a)\mid a\in A\}$ for the identity relation. We have $\Delta_A[S]=S$. Given $R:A\to B$, $T:B\to C$ and $S\subseteq A$, a member $c\in C$ belongs to $(T\circ R)[S]$ precisely if there are $a\in S$ and $b\in B$ such that $(a,b)\in R$ and $(b,c)\in T$. This is equivalent to the existence of $b\in R[S]$ with $(b,c)\in T$, or $c\in T[R[S]]$. Thus the assigned functions preserve both operations.
+
+For $X=\{*\}$ define
+$$
+\begin{aligned}
+\theta_A:\mathcal{P}(A)&\longrightarrow\operatorname{Hom}_{\mathbf{Rel}}(X,A),\\
+S&\longmapsto\{(*,a)\mid a\in S\}.
+\end{aligned}
+$$
+This is a bijection since a relation $L:X\to A$ recovers the subset $\{a\in A\mid (*,a)\in L\}$, and reconstructing the relation from that subset gives exactly $L$. The pair $(*,b)$ belongs to $R\circ\theta_A(S)$ precisely when some $a\in S$ is related to $b$ by $R$. Hence
+$$
+R_*(\theta_A(S))=\theta_B(R[S]).
+$$
+This is the promised compatibility. The Hom-sets here are sets because all relations of a given type form a power set.
+
+For any family $(S_i)_{i\in I}$ of subsets of $A$,
+$$
+R\left[\bigcup_{i\in I}S_i\right]=\bigcup_{i\in I}R[S_i].
+$$
+Indeed, a witness $a$ on the left belongs to some $S_i$, giving a witness on the right, and any witness on the right also belongs to the union on the left. For $I=\varnothing$ both sides are empty. Thus preservation of all unions, including the empty one, is necessary.
+
+Conversely, let $\Phi$ preserve all unions and define $(a,b)\in R$ exactly when $b\in\Phi(\{a\})$. Then
+$$
+R[S]=\bigcup_{a\in S}\Phi(\{a\})
+=\Phi\left(\bigcup_{a\in S}\{a\}\right)=\Phi(S).
+$$
+The empty union is needed when $S=\varnothing$. The rule for $R$ is forced because $b\in R[\{a\}]$ is equivalent to $(a,b)\in R$. This proves uniqueness.
+:::
+
+::: {.solution}
+### @exr-fun-arrows
+
+Each image is a vector subspace of its codomain. For a square $(u,v):T\to T'$ put
+$$
+I(u,v):\operatorname{im}T\longrightarrow\operatorname{im}T',
+\qquad y\longmapsto v(y).
+$$
+If $y=T(x)$, commutativity gives $v(y)=v(T(x))=T'(u(x))\in\operatorname{im}T'$. The formula uses only $y$ and is independent of its presentation as $T(x)$. Linearity follows from that of $v$ on $W$.
+
+The identity square has second component $\operatorname{id}_W$, which restricts to the identity on $\operatorname{im}T$. For a second square $(u',v'):T'\to T''$, composition has second component $v'\circ v$. For $y\in\operatorname{im}T$ the value of the assigned composite is $v'(v(y))$. Since $v(y)\in\operatorname{im}T'$, this is exactly $I(u',v')(I(u,v)(y))$. Thus we have a functor.
+
+Let $T=T'$ be $i:\mathbb{F}\to\mathbb{F}^2$, $i(x)=(x,0)$. Take $u=\operatorname{id}_{\mathbb{F}}$ and choose $v$ first as $\operatorname{id}_{\mathbb{F}^2}$ and then as $P(x,y)=(x,0)$. Both give $v\circ i=i=i\circ u$. They differ at $(0,1)$ but agree on the nonzero image of $i$, so the assigned maps coincide.
+
+Finally let $v(x,y)=(y,x)$ with the other data unchanged. The pair is correctly typed, but $v(i(1))=(0,1)$ lies outside $\operatorname{im}i$. Commutativity was the hypothesis that ensured the proposed target made sense.
+:::
+
+{{< pagebreak >}}
+
+## Mastery checklist and outlook {#sec-fun-outlook}
+
+### Mastery checklist {#sec-fun-mastery}
+
+Work from memory. For each equality, name the category in which it holds.
+
+- [ ] State both assignments, the endpoint conditions and the two functor laws.
+- [ ] Prove the path formula, including the case of length zero.
+- [ ] Prove independence of the laws by giving a counterexample in each direction.
+- [ ] Distinguish linearity of $F(T)$ from linearity of $T\mapsto F(T)$.
+- [ ] Verify the identity, constant, forgetful, inclusion and direct image examples.
+- [ ] Explain which bases must agree when multiplying coordinate matrices.
+- [ ] Recover monotone maps and monoid homomorphisms as functors.
+- [ ] Prove preservation of commutativity and disprove the converse.
+- [ ] Compose functors and explain the size restriction in $\mathbf{Cat}$.
+- [ ] Give the types of $F_{A,B}$, $(H_X)_{A,B}$, $f_*$ and $f_*(g)$.
+- [ ] Prove the laws for postcomposition and the evaluation square at $1$.
+- [ ] Derive the reversed composition laws for inverse images and dual maps.
+
+### Can injectivity be recognized by composition? {#sec-fun-next}
+
+Suppose we want to know whether a function $f:A\to B$ is injective. Record $a,b\in A$ by arrows $g_a,g_b:\{*\}\to A$. By @eq-cat-elements, the equality $f(a)=f(b)$ says exactly that $f\circ g_a=f\circ g_b$. Can we cancel $f$ on the left and conclude $g_a=g_b$?
+
+For a linear map we can ask the same question using $S_v$ and $S_w$ from the ground field. In a general category we may have no distinguished source that records individual elements. We can still choose any object $X$ and ask whether, for all $g,h:X\to A$,
+
+$$
+f\circ g=f\circ h\quad\Longrightarrow\quad g=h.
+$$
+
+In a locally small category this asks exactly whether the function
+
+$$
+f_*:\operatorname{Hom}_{\mathcal{C}}(X,A)
+\longrightarrow\operatorname{Hom}_{\mathcal{C}}(X,B)
+$$
+
+is injective. For matrices, taking $X=0$ makes the test pass automatically. Each set of matrices with a prescribed number of rows and zero columns is a singleton. What changes if we require the implication for **every** $X$? When can a single source suffice?
+
+**Chapter 3 — Injective Maps and Monomorphisms** begins with these questions.

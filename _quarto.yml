@@ -3,6 +3,7 @@ project:
   output-dir: _book
 
 book:
+  downloads: pdf    
   title: "Category Theory Study Notes"
   author: "Igor Dimitrov"
   site-url: https://igor-dimi.github.io/category-theory-notes/
@@ -13,9 +14,12 @@ book:
 
   chapters:
     - index.qmd
+    - chapters/00-introduction.qmd
+
     - part: "Module I — Foundations"
       chapters:
         - chapters/01-categories.qmd
+        - chapters/02-functors-and-their-axioms.qmd
     - references.qmd
 
 bibliography: references.bib

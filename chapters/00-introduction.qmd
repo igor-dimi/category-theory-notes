@@ -1,0 +1,106 @@
+# Introduction {.unnumbered}
+
+## Purpose of these notes {.unnumbered}
+
+These notes develop an introduction to category theory through linear algebra and elementary abstract algebra. They have two complementary objectives: to establish the foundations of category theory and to revisit familiar mathematical structures from a more general, structural perspective.
+
+Linear algebra provides a particularly useful starting point. Vector spaces, linear transformations, kernels, quotient spaces, direct sums and dual spaces are concrete mathematical constructions that admit categorical formulations. Studying these formulations reveals which properties depend on the algebraic structure of vector spaces and which follow from more general principles.
+
+The aim is not merely to translate familiar concepts into categorical terminology. It is to understand why the categorical definitions take their particular form, what they make possible, and how the resulting ideas apply across different areas of mathematics. In this sense, the study of category theory also becomes an opportunity to consolidate and deepen our understanding of linear and abstract algebra.
+
+## From elements to relationships {.unnumbered}
+
+A vector space can be studied through its vectors, operations, bases and subspaces. It can also be studied through the linear transformations entering and leaving it. Category theory places the latter perspective at the centre of its language: objects are considered together with the morphisms between them and the laws governing their composition.
+
+A simple example illustrates the transition. A function $f:A\to B$ is injective if
+
+$$
+f(a)=f(b)\implies a=b.
+$$
+
+This definition refers to elements of $A$. An equivalent characterization in the category of sets is that, for every set $X$ and every pair of functions $g,h:X\to A$,
+
+$$
+f\circ g=f\circ h\implies g=h.
+$$
+
+The second statement refers only to maps, their composition and their equality. It therefore makes sense in an arbitrary category, even when its objects have no specified underlying sets. A morphism satisfying this condition is called a *monomorphism*.
+
+This passage from elements to morphisms is one recurring method of these notes. Another is the passage from explicit constructions to *universal properties*: instead of specifying how an object is built, we characterize the relationships it must satisfy. For instance, a quotient vector space can be described through equivalence classes of vectors, or through the unique factorization of linear maps that vanish on the subspace being quotiented out. The two descriptions illuminate different aspects of the same construction.
+
+Later, functors, natural transformations and the Yoneda lemma will provide a precise framework for studying such relationships. In particular, we will see how the functorial relationships of an object with other objects determine it up to isomorphism.
+
+## Approach and prerequisites {.unnumbered}
+
+The exposition assumes some familiarity with sets, functions, mathematical proofs, linear algebra and elementary abstract algebra, but not mastery of these subjects or prior knowledge of category theory. Relevant prerequisites are recalled as they become necessary. The reader should be able to use these notes both to learn new categorical concepts and to revise the mathematics that motivates them.
+
+Where appropriate, the development of a concept follows a common pattern:
+
+1. Begin with a concrete mathematical definition or construction.
+2. Identify its essential structural properties.
+3. Reformulate those properties in terms of morphisms and composition.
+4. Introduce the general categorical definition and prove its connection with the concrete case.
+5. Investigate examples and counterexamples in other categories to determine the scope of the abstraction.
+
+Vector spaces are the principal motivating example, not the limit of the investigation. Sets, groups, rings, topological spaces, partially ordered sets, monoids and matrix categories provide complementary examples. Vector spaces have special properties that do not hold in all categories; comparing different settings is essential to understanding the general theory.
+
+The exposition aims for concision without compression of ideas. Definitions and proofs are precise, prerequisite material is supplied when needed, and examples are selected for their mathematical contribution. Commutative diagrams, structural illustrations and geometric visualizations of linear algebra are used where they clarify an argument or reveal a relationship more effectively than prose alone.
+
+## Study plan {.unnumbered}
+
+The curriculum is organized into six modules. The first establishes the basic language; subsequent modules develop properties of morphisms, universal constructions, functoriality, naturality and the general theory that connects them. The division into individual chapters may evolve as the notes develop.
+
+### Module I — Foundations {.unnumbered}
+
+The opening module establishes the language and axioms of categories and functors. Composition, identity morphisms, Hom-sets, commutative diagrams and size conventions are introduced through concrete examples. Functors are then studied as mappings between entire systems of objects and morphisms, including a first encounter with covariant Hom-functors.
+
+- Categories, Objects and Morphisms (Chapter 1)
+- Functors and Their Axioms (Chapter 2)
+
+### Module II — Morphisms and their properties {.unnumbered}
+
+This module asks how familiar properties of functions and linear maps can be expressed without referring to elements. Cancellation, invertibility and one-sided inverses lead to the corresponding categorical definitions. Reversing arrows introduces the principle of duality; generalized elements explain how incoming morphisms can serve as probes of an object.
+
+- Injective Maps and Monomorphisms (Chapter 3)
+- Surjective Maps, Epimorphisms and Categorical Duality (Chapter 4)
+- Isomorphisms (Chapter 5)
+- Sections, Retractions and Split Morphisms (Chapter 6)
+- Hom-functors and Generalized Elements (Chapter 7)
+
+### Module III — Universal properties {.unnumbered}
+
+The emphasis shifts from properties of individual morphisms to the characterization of mathematical constructions. A universal property specifies how an object, together with appropriate structure maps, relates to other objects. Such properties determine their solutions up to a unique isomorphism compatible with the specified maps, when solutions exist.
+
+The principal topics are initial, terminal and zero objects; products and coproducts; kernels, cokernels, equalizers and coequalizers; biproducts; and pullbacks and pushouts. Vector spaces, direct sums, quotient spaces and intersections of subspaces supply the main algebraic examples.
+
+### Module IV — Mathematical constructions as functors {.unnumbered}
+
+A construction on objects often induces a corresponding construction on morphisms. This module develops the conditions under which such assignments are functorial, building on Chapter 2.
+
+The topics include product categories and bifunctors, product and coproduct functors, tensor products, dual vector spaces and contravariant functors, forgetful functors, free vector spaces and free objects, and full and faithful functors. The recurring question is not only what a construction produces, but also how it acts on maps and which relationships it preserves.
+
+### Module V — Naturality and representability {.unnumbered}
+
+Functors themselves can be related by structure-compatible families of morphisms called natural transformations. Natural isomorphisms make it possible to compare constructions coherently rather than through unrelated objectwise isomorphisms.
+
+This module develops natural transformations, natural isomorphisms, functor categories, equivalence of categories, representable functors, the Yoneda lemma and the Yoneda embedding. These topics provide a rigorous formulation of the relational perspective introduced at the beginning of the book.
+
+### Module VI — General categorical constructions {.unnumbered}
+
+The final foundational module brings together the preceding ideas. Limits and colimits unify constructions such as products, coproducts, equalizers and pullbacks. Adjunctions describe systematic correspondences between maps associated with pairs of functors. Monoidal categories provide an abstract framework for tensor-like operations.
+
+The principal topics are adjunctions, their units and counits, general limits and colimits, the relationships between universal properties, representability and adjunctions, and an introduction to monoidal categories.
+
+## How to study these notes {.unnumbered}
+
+The chapters are intended for active study rather than passive reading. Work through the proofs, reconstruct diagrams, and attempt the exercises before consulting their solutions. Each chapter provides a synthesis and a mastery checklist to help distinguish familiarity with a definition from the ability to use it in an argument.
+
+A particularly useful habit is to identify the assumptions used in each proof. Does a step require elements, addition, scalar multiplication or a basis? Or does it follow solely from identities, composition and equality of morphisms? This distinction helps explain both the power and the limitations of categorical abstraction.
+
+The goal is not to memorize a large collection of definitions, but to acquire the ability to recognize categorical structures, formulate their properties precisely, and reason about them independently.
+
+## Further directions {.unnumbered}
+
+The six modules are intended to form a coherent first course in category theory. A natural continuation is to investigate the additional structure that makes categories of vector spaces and modules particularly well behaved. Preadditive, additive and abelian categories, images and coimages, the isomorphism theorems, exact sequences and homological algebra are possible directions for further study. These topics are beyond the immediate scope of the present curriculum.
+
+Ultimately, the purpose of these notes is to develop a language in which familiar mathematical constructions can be understood as instances of more general principles, while retaining the concrete examples that give those principles meaning.

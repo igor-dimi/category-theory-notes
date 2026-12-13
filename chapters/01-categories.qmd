@@ -1,0 +1,1278 @@
+# Categories, Objects and Morphisms {#sec-cat-foundations}
+
+## Motivation: Why category theory? {#sec-cat-motivation}
+
+There are two easy ways to extract the coefficient of $t$ from a polynomial of degree at most two. One can read it off. One can also differentiate the polynomial and evaluate the result at zero. What kind of mathematical fact is it that these procedures agree?
+
+Fix a field $\mathbb{F}$ and write $P_n$ for the vector space of formal polynomials over $\mathbb{F}$ of degree at most $n$, including the zero polynomial. Consider the linear maps
+
+$$
+\begin{aligned}
+D &: P_2 \longrightarrow P_1, & p &\longmapsto p',\\
+E_0 &: P_1 \longrightarrow \mathbb{F}, & q &\longmapsto q(0),\\
+c_1 &: P_2 \longrightarrow \mathbb{F}, & a+bt+ct^2 &\longmapsto b.
+\end{aligned}
+$$
+
+For $p=a+bt+ct^2$ we have $p'=b+2ct$, so $E_0(D(p))=b=c_1(p)$. Since $p$ was arbitrary, we have proved an equality of linear maps,
+
+$$
+E_0\circ D=c_1.
+$$ {#eq-cat-coefficient}
+
+The calculation used specific facts about polynomials. Now suppose that the polynomial itself is the output of a linear map $T:U\to P_2$. We might know very little about $U$ or how $T$ is defined. Nevertheless,
+
+$$
+E_0\circ(D\circ T)=(E_0\circ D)\circ T=c_1\circ T.
+$$
+
+In this second argument, the role of a polynomial has disappeared. We regrouped a composite and substituted equal maps. We did not even use linearity.
+
+The distinction between the two arguments is worth keeping in view. The first establishes a particular fact by inspecting what the maps do to elements. The second explains how that fact can be used in a larger system of maps. A theory of such systems should tell us exactly what the second argument requires.
+
+### A pattern across different subjects {#sec-cat-pattern}
+
+If $U,V,W$ are vector spaces, the composite of linear maps $U\to V\to W$ is linear. A parallel statement holds for groups and homomorphisms. In set theory we can dispense with the algebraic structure altogether and compose arbitrary functions. Each subject supplies its own answer to the question of which maps are allowed. Once that question has been answered, the same rules govern the combination of allowed maps.
+
+For instance, take the additive groups $\mathbb{Z}$, $\mathbb{Z}/6\mathbb{Z}$ and $\mathbb{Z}/3\mathbb{Z}$. Write $q_m(n)=[n]_m$. The rule $r([n]_6)=[n]_3$ makes sense because divisibility by $6$ implies divisibility by $3$. It preserves addition. Reducing an integer modulo $6$ and then applying $r$ gives exactly the same result as reducing modulo $3$ directly. Thus
+
+$$
+r\circ q_6=q_3.
+$$
+
+This equation and @eq-cat-coefficient have the same form. In both cases, a map that was defined directly can also be performed in two stages through a specified intermediate object. In both cases we can carry the equation into a longer calculation by composing on either side with suitably chosen maps.
+
+There is a further reason to study a whole system of maps. A vector space $V$ can be studied by choosing a basis and writing down coordinates. We can also ask which linear maps enter $V$ from a fixed space, and how these maps change when we apply a linear transformation to $V$. If the fixed space is $\mathbb{F}$ itself, this question recovers precisely the vectors of $V$. We will prove this in @sec-cat-perspective. First we need a language in which the sources and targets of maps matter as much as the maps themselves.
+
+## Objects and morphisms {#sec-cat-objects}
+
+### An arrow has two endpoints {#sec-cat-endpoints}
+
+A **category** $\mathcal{C}$ has a collection of **objects** and a collection of **morphisms**, also called **arrows**. We build up the definition in stages. For now the essential piece of information is that each arrow $f$ has a specified **source** (or **domain**) $A$ and **target** (or **codomain**) $B$. We write
+
+$$
+f:A\longrightarrow B,
+\qquad
+\operatorname{dom}(f)=A,
+\qquad
+\operatorname{cod}(f)=B.
+$$
+
+We sometimes write $A\xrightarrow{f}B$ to keep the endpoints visible. We write $\operatorname{Ob}(\mathcal{C})$ for the collection of objects and $\operatorname{Mor}(\mathcal{C})$ for the collection of all arrows.
+
+In $\mathbf{Set}$ the objects are sets and the arrows are functions. In $\mathbf{Vect}_{\mathbb{F}}$ the objects are vector spaces over the fixed field $\mathbb{F}$ and the arrows are $\mathbb{F}$-linear maps. A function between the underlying sets of two vector spaces may fail to define an arrow in the latter category. For example, $x\mapsto x+1$ on $\mathbb{F}$ fails to preserve zero.
+
+Even when the arrows are functions, specifying the rule of evaluation may leave the arrow undetermined. Consider
+
+$$
+\begin{aligned}
+s &: \mathbb{R}\longrightarrow\mathbb{R}, & x&\longmapsto x^2,\\
+s_+ &: \mathbb{R}\longrightarrow[0,\infty), & x&\longmapsto x^2.
+\end{aligned}
+$$
+
+Their images coincide. Their codomains differ. With the convention that a function carries its specified domain and codomain, these are different arrows of $\mathbf{Set}$. The distinction has consequences. The square-root function $r:[0,\infty)\to\mathbb{R}$ can immediately follow $s_+$. To put it after $s$ we must first change the stated target of $s$ or make a different choice of arrow defined on all of $\mathbb{R}$.
+
+### Parallel arrows, composable arrows and equality {#sec-cat-parallel}
+
+Arrows $f$ and $g$ are **parallel** if their sources agree and their targets agree. We write $f,g:A\to B$. Equality of arrows implies that they are parallel. How to establish equality for a particular parallel pair depends on the category. For functions it is enough to check equality at each argument. For linear maps one can often do less, since agreement on a basis implies agreement everywhere.
+
+Arrows $f:A\to B$ and $g:B\to C$ are **composable in this order** because the target of $f$ is the source of $g$. Here we ask whether one arrow can follow the other. For parallel arrows we ask whether they can be compared as maps with the same endpoints. The two conditions are independent. Parallel arrows $A\to B$ with $A\ne B$ cannot follow each other. In a path $A\to B\to C$ with three distinct objects, the arrows are composable but fail to be parallel. Two arrows $A\to A$ satisfy both conditions. An arrow from an object to itself is called an **endomorphism** of that object.
+
+An arrow need not admit an expression $f(a)$. For instance, for two subspaces $U,W$ of a fixed vector space we can record the fact $U\subseteq W$ by a single arrow $U\to W$, and give no arrow when the inclusion fails. The entire information in this arrow is the comparison between its endpoints. Later we will take the objects to be nonnegative integers and let appropriately sized matrices serve as arrows. Nothing in the meaning of the word *object* requires a set of elements on which the arrows act.
+
+### Hom-collections and Hom-sets {#sec-cat-hom}
+
+For fixed objects $A,B$ we collect together all the arrows of the indicated type,
+
+$$
+\operatorname{Hom}_{\mathcal{C}}(A,B)
+=
+\{f\in\operatorname{Mor}(\mathcal{C})\mid
+  \operatorname{dom}(f)=A,\ \operatorname{cod}(f)=B\}.
+$$
+
+Thus $f:A\to B$ and $f\in\operatorname{Hom}_{\mathcal{C}}(A,B)$ express the same typing information when $\mathcal{C}$ is understood. The notation makes sense for a collection. If every such collection is a set, we call $\mathcal{C}$ **locally small** and speak of **Hom-sets**. We return to the size question in @sec-cat-size.
+
+Why should a set have functions as its elements? In elementary set theory a function from $A$ to $B$ can be specified, once its endpoints are fixed, by its graph. This graph is a subset of $A\times B$. The graphs that contain exactly one pair $(a,b)$ for each $a\in A$ form a subset of the power set $\mathcal{P}(A\times B)$. Each such graph specifies one whole function. In this way we obtain the set $\operatorname{Hom}_{\mathbf{Set}}(A,B)$.
+
+For example, there are four elements of $\operatorname{Hom}_{\mathbf{Set}}(\{0,1\},\{0,1\})$, since we independently choose two outputs. Regard the same two-element set as the field $\mathbb{F}_2$ and as a vector space over itself. Now $\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}_2}}(\mathbb{F}_2,\mathbb{F}_2)$ has two elements. A linear map must send $0$ to $0$, and either choice of the image of $1$ determines a linear map. The subscript on $\operatorname{Hom}$ records a real mathematical restriction.
+
+An element of a Hom-set is an arrow of $\mathcal{C}$. The Hom-set itself is a set we use to describe $\mathcal{C}$. There is no general requirement that it be an object of $\mathcal{C}$ or carry algebraic operations. In linear algebra we are accustomed to adding linear maps. We will see precisely where that extra structure enters.
+
+## Composition of morphisms {#sec-cat-composition}
+
+### Composition is a family of operations {#sec-cat-composition-types}
+
+Given functions $f:A\to B$ and $g:B\to C$, we define a function $g\circ f:A\to C$ by $(g\circ f)(a)=g(f(a))$. There are two aspects to this construction. The matching of the middle object makes evaluation possible, and the result is again a function of the required type. For other kinds of maps, the second assertion can require proof.
+
+For instance, take linear maps $f:U\to V$ and $g:V\to W$. For $x,y\in U$ and $\alpha,\beta\in\mathbb{F}$,
+
+$$
+\begin{aligned}
+(g\circ f)(\alpha x+\beta y)
+  &=g\bigl(\alpha f(x)+\beta f(y)\bigr)\\
+  &=\alpha g(f(x))+\beta g(f(y))\\
+  &=\alpha(g\circ f)(x)+\beta(g\circ f)(y).
+\end{aligned}
+$$
+
+The first line uses linearity of $f$, the second linearity of $g$. Thus the result belongs to the collection of arrows we started with. This is **closure under composition**.
+
+The part we can retain without referring to elements is the following operation, one for each triple $A,B,C$ of objects of $\mathcal{C}$,
+
+$$
+\begin{aligned}
+\operatorname{Hom}_{\mathcal{C}}(B,C)
+ \times \operatorname{Hom}_{\mathcal{C}}(A,B)
+ &\longrightarrow \operatorname{Hom}_{\mathcal{C}}(A,C),\\
+(g,f)&\longmapsto g\circ f.
+\end{aligned}
+$$ {#eq-cat-composition}
+
+In a locally small category this is an ordinary function between sets. Each input is an ordered pair of arrows. The output is one specified arrow, even if there are many arrows $A\to C$ to choose from. Outside the locally small setting we understand the same display as a rule on collections.
+
+The order of the factors agrees with the written formula $g\circ f$. In the path
+
+$$
+A\xrightarrow{f}B\xrightarrow{g}C
+$$
+
+one travels from left to right, using $f$ first. To reconstruct this path from $g\circ f$, read the expression from right to left. The expression $f\circ g$ requires $C=A$ and may therefore be meaningless. Even when both composites exist they can have different endpoints.
+
+### Linear maps and matrix multiplication {#sec-cat-coordinate-composition}
+
+Choose bases for finite-dimensional spaces $U,V,W$ of dimensions $n,m,k$, respectively. Use column vectors and choose the same basis of $V$ for the output of $f$ and the input of $g$. If $M$ represents $f$ and $N$ represents $g$, then
+
+$$
+M\in\mathbb{F}^{m\times n},\qquad
+N\in\mathbb{F}^{k\times m},\qquad
+[g(f(x))]=N(M[x])=(NM)[x].
+$$
+
+Here brackets denote coordinates in the relevant basis. The middle dimension $m$ disappears from the shape of the product $NM$, which is $k\times n$. The intermediate *space* still matters. Two unrelated spaces of the same dimension do not become equal because their coordinates have the same length. Even for a single space $V$, using different bases at the middle step requires a change-of-coordinates matrix.
+
+In the bases $(1,t,t^2)$ and $(1,t)$ from our polynomial example, the differentiation and evaluation matrices give
+
+$$
+\underbrace{\begin{pmatrix}1&0\end{pmatrix}}_{[E_0]}
+\underbrace{\begin{pmatrix}0&1&0\\0&0&2\end{pmatrix}}_{[D]}
+=
+\underbrace{\begin{pmatrix}0&1&0\end{pmatrix}}_{[c_1]}.
+$$
+
+This is @eq-cat-coefficient written in coordinates. The equation of linear maps made sense before we chose any bases.
+
+### Associativity and paths {#sec-cat-associativity}
+
+Consider a path of three arrows
+
+$$
+A\xrightarrow{f}B\xrightarrow{g}C\xrightarrow{h}D.
+$$
+
+There are two ways to reduce it by composing adjacent arrows. The **associative law** is the assertion that they give the same arrow $A\to D$,
+
+$$
+h\circ(g\circ f)=(h\circ g)\circ f.
+$$ {#eq-cat-assoc}
+
+For functions, evaluating either side at $a\in A$ gives $h(g(f(a)))$. This proves the equation in $\mathbf{Set}$ and in any category of structure-preserving functions with ordinary composition and equality. For arrows without an evaluation rule, associativity must be established by other means when we construct the category.
+
+Associativity changes parentheses while leaving the order of the arrows fixed. To see the difference, take endomorphisms $f(x)=x+1$ and $g(x)=2x$ of $\mathbb{R}$ in $\mathbf{Set}$. Both orders are possible, but $(g\circ f)(0)=2$ and $(f\circ g)(0)=1$. Associativity places no requirement on these two values.
+
+::: {#lem-cat-path}
+### Independence of parentheses
+
+Suppose composition is associative. For any finite nonempty path of composable arrows $f_1,\ldots,f_n$ in travel order, every full parenthesization of $f_n\circ\cdots\circ f_1$ gives the same arrow.
+:::
+
+::: {.proof}
+For $n=1,2$ there is nothing to choose. Suppose the result holds for paths shorter than $n$. We show that every expression equals the one formed by first composing the initial $n-1$ arrows and then applying $f_n$.
+
+Look at the last operation in a given parenthesization. It joins a composite $P$ of the first $j$ arrows to a composite $Q$ of the remaining arrows, giving $Q\circ P$, where $1\le j<n$. If $j=n-1$, we already have the desired form by induction. Otherwise $Q$ has at least two factors and fewer than $n$. By induction we may write $Q=f_n\circ R$, where $R$ composes the arrows from $f_{j+1}$ through $f_{n-1}$. Then
+
+$$
+Q\circ P=(f_n\circ R)\circ P=f_n\circ(R\circ P).
+$$
+
+The inner expression on the right composes precisely the initial $n-1$ arrows. The induction hypothesis makes its value independent of all choices, which proves the assertion.
+:::
+
+With only objects, arrows and endpoints we would have a directed graph, possibly with loops and multiple arrows. Composition says what a path *does* as a single arrow. Associativity makes this independent of how we divide the path into stages. This is why a short calculation can be used inside a longer one.
+
+## Identity morphisms {#sec-cat-identities}
+
+A path may also have length zero. If we stay at $A$ without taking a step, we would like the resulting arrow to start and end at $A$ and to leave every adjoining path unchanged. This suggests specifying an arrow
+
+$$
+\operatorname{id}_A:A\longrightarrow A
+$$
+
+at each object. For every $f:A\to B$ the two **identity laws** are
+
+$$
+\underbrace{\operatorname{id}_B\circ f=f}_{\text{left identity}},
+\qquad
+\underbrace{f\circ\operatorname{id}_A=f}_{\text{right identity}}.
+$$ {#eq-cat-units}
+
+The names refer to the side on which the identity symbol occurs in the formula. The identity used on the left is at the object we reach *last*. Both equations follow for functions by evaluating them at an arbitrary input and using $\operatorname{id}_A(a)=a$.
+
+The identity matrix gives the same lesson in another form. If $M$ is an $m\times n$ matrix, then $I_mM=M=MI_n$. There is an identity of each size. In a monoid there is one neutral element because the multiplication is defined on every pair. In a category the neutral arrows are indexed by the objects at which they can be used.
+
+::: {#prp-cat-identity}
+### Uniqueness of the identity
+
+At a fixed object $A$, at most one endomorphism can act as an identity on all arrows entering and leaving $A$.
+:::
+
+::: {.proof}
+Let $e,e':A\to A$ both have this property. The composite $e\circ e'$ is defined. Since $e$ acts as a left identity on arrows entering $A$, we have $e\circ e'=e'$. Since $e'$ acts as a right identity on arrows leaving $A$, we have $e\circ e'=e$. Hence $e=e'$.
+:::
+
+The proof uses two evaluations of the *same composite*. It does not choose an element of $A$ or even assume such a choice would make sense. Also notice the logical distinction between existence and uniqueness. We will require the existence of an identity at each object. Its uniqueness then follows from the laws. In fact @prp-cat-identity did not require associativity.
+
+## The formal definition of a category {#sec-cat-formal}
+
+::: {#def-cat-category}
+### Category
+
+A **category** $\mathcal{C}$ consists of the following data.
+
+1. A collection $\operatorname{Ob}(\mathcal{C})$ of objects.
+2. A collection $\operatorname{Mor}(\mathcal{C})$ of morphisms, with assignments $\operatorname{dom},\operatorname{cod}:\operatorname{Mor}(\mathcal{C})\to\operatorname{Ob}(\mathcal{C})$ giving each morphism its source and target.
+3. For each object $A$, a distinguished arrow $\operatorname{id}_A:A\to A$.
+4. For each composable pair $f:A\to B$, $g:B\to C$, a specified composite $g\circ f:A\to C$, as in @eq-cat-composition.
+
+These data must satisfy two requirements.
+
+- **Associativity.** For every $f:A\to B$, $g:B\to C$ and $h:C\to D$,
+  $$
+  (h\circ g)\circ f=h\circ(g\circ f).
+  $$
+- **Identity laws.** For every $f:A\to B$,
+  $$
+  \operatorname{id}_B\circ f=f=f\circ\operatorname{id}_A.
+  $$
+:::
+
+There is an equivalent way to present the data. One may give the objects and, separately for each ordered pair $(A,B)$, the collection $\operatorname{Hom}_{\mathcal{C}}(A,B)$. The indices then supply the endpoints. If the same symbol or piece of data occurs in more than one such collection, we regard it as tagged with $(A,B)$ to obtain an arrow with unambiguous endpoints. This convention is useful for empty functions, zero matrices and arrows defined by relations.
+
+The objects specify where arrows may begin and end. The endpoint assignments determine which expressions can be formed. Composition replaces a two-step path by a single arrow, and identities do the same for paths of length zero. By @lem-cat-path and the identity laws we can now speak of **the composite of a finite path**, including an empty path at a specified object. Inserting a stay at an intermediate object never changes the answer.
+
+### What must be checked in a construction? {#sec-cat-check}
+
+A proposed category can fail in several logically different ways. Suppose we take all finite-dimensional vector spaces over $\mathbb{F}$ and only the nonzero linear maps between them. Even if we remove the zero space so that the usual identities are available, there is a problem. Take
+
+$$
+i:\mathbb{F}\to\mathbb{F}^2,\quad x\longmapsto(x,0),
+\qquad
+p:\mathbb{F}^2\to\mathbb{F},\quad (x,y)\longmapsto y.
+$$
+
+Both maps are nonzero, but $p\circ i$ is the zero map. Ordinary composition fails to land in the proposed Hom-set. The failure occurs before one can ask whether the operation is associative.
+
+For another example, positive integers with addition as composition at a single object have a closed associative operation. An identity $e$ would satisfy $e+1=1$, which rules out every positive integer. Closure and associativity alone do not supply identities. In @exr-cat-assoc we retain identities and closure and ask how few arrows are needed for associativity to fail.
+
+### What is extra structure? {#sec-cat-extra}
+
+In $\mathbf{Vect}_{\mathbb{F}}$ the Hom-set between $U$ and $V$ is itself a vector space. Given $f,g:U\to V$, the pointwise rule $(\alpha f+\beta g)(u)=\alpha f(u)+\beta g(u)$ gives another linear map, by distributivity and linearity. Composition with a fixed linear map on either side respects these linear combinations. For instance, for $h:V\to W$,
+
+$$
+h\circ(\alpha f+\beta g)=\alpha(h\circ f)+\beta(h\circ g).
+$$
+
+The expression makes sense because the arrows on each side of the addition sign are parallel and the relevant Hom-set carries addition. In $\mathbf{Set}$ the codomain of a function might be a set of colours with no addition defined. Even when the elements of the target can be multiplied, the analogous operation on arrows may fail.
+
+For example, let $G$ be a nonabelian group. Multiply the identity homomorphism $G\to G$ pointwise by itself. The result is the function $p(x)=x^2$. If this were an arrow of $\mathbf{Grp}$, we would have
+
+$$
+xyxy=p(xy)=p(x)p(y)=xxyy
+$$
+
+for every $x,y\in G$. Multiplying on the left by $x^{-1}$ and on the right by $y^{-1}$ gives $yx=xy$, contradicting the choice of $G$. Thus pointwise multiplication need not even produce another arrow. This example also distinguishes the operation in the target group from composition of arrows, under which $\operatorname{id}_G\circ\operatorname{id}_G=\operatorname{id}_G$.
+
+The distinction can be used as a practical test in a proof. Whenever a step uses addition of maps, a zero arrow, a basis, or evaluation at an element, identify the hypothesis that licenses that step. Regrouping a typed composite, inserting an identity and substituting one equal arrow for another work in every category.
+
+## Fundamental examples of categories {#sec-cat-examples}
+
+### Sets and structure-preserving functions {#sec-cat-structured}
+
+The first examples share enough of their proofs to justify isolating the common argument.
+
+::: {#lem-cat-functions}
+### Categories built from functions
+
+Suppose each proposed object $A$ has an underlying set $|A|$. For each $A,B$ choose a collection of functions $|A|\to|B|$ as arrows, tagged by $A,B$, with equality for fixed endpoints given by equality of functions. Suppose all underlying identity functions are allowed and the ordinary composite of allowed functions with matching objects is allowed. Then ordinary composition and these identities define a category.
+:::
+
+::: {.proof}
+The hypotheses give the required arrows of the correct types. For a path $A\xrightarrow{f}B\xrightarrow{g}C\xrightarrow{h}D$, the two triple composites both send $a\in|A|$ to $h(g(f(a)))$. Consequently they are equal as functions with endpoints $A,D$. The functions $\operatorname{id}_B\circ f$ and $f\circ\operatorname{id}_A$ both send $a$ to $f(a)$ and have the same endpoints as $f$. This proves both identity laws. These arguments also apply when the source has empty underlying set, since there is just one function from the empty set to each set.
+:::
+
+::: {#exm-cat-set}
+### Sets
+
+The objects of $\mathbf{Set}$ are sets. All functions $A\to B$ are allowed. The identity of $A$ is $a\mapsto a$ and composition is $(g\circ f)(a)=g(f(a))$. Both are permitted because they are functions with the designated endpoints. The axioms follow from @lem-cat-functions.
+
+For a nonempty set $A$, the set $\operatorname{Hom}_{\mathbf{Set}}(A,\varnothing)$ is empty. In the other direction the empty graph specifies a unique function $\varnothing\to A$. In particular, an object need not be reachable by an arrow from every other object.
+:::
+
+::: {#exm-cat-vect}
+### Vector spaces
+
+In $\mathbf{Vect}_{\mathbb{F}}$ the objects are all vector spaces over $\mathbb{F}$, of arbitrary dimension, and the arrows are linear transformations over that same field. We use ordinary composition and the identity map $v\mapsto v$. The identity preserves linear combinations, and the calculation in @sec-cat-composition-types proves closure. Now @lem-cat-functions applies.
+
+Restricting the objects to finite-dimensional spaces and retaining all linear maps between them also gives a category. The zero space is allowed. Its only endomorphism sends $0$ to $0$, so its identity coincides with its zero endomorphism.
+:::
+
+::: {#exm-cat-grp}
+### Groups
+
+The objects of $\mathbf{Grp}$ are groups. An arrow $f:G\to H$ is a group homomorphism. The identity function of a group preserves multiplication. If $g:H\to K$ is another homomorphism, then for $x,y\in G$,
+
+$$
+(g\circ f)(xy)=g(f(x)f(y))=g(f(x))g(f(y)).
+$$
+
+Thus ordinary function composition is closed, and @lem-cat-functions supplies the laws. The identity arrow $\operatorname{id}_G$ is a function on $G$. The identity element $1_G$ is a member of $G$. Confusing these two would give the wrong type of answer to the question of what serves as the identity in this category.
+:::
+
+::: {#exm-cat-ring}
+### Rings with identity
+
+We use $\mathbf{Ring}$ for associative rings with a multiplicative identity, allowing noncommutative rings and the zero ring. An arrow $f:R\to S$ preserves addition and multiplication and satisfies $f(1_R)=1_S$. These conventions matter. For example, the zero map $\mathbb{Z}\to\mathbb{Z}$ preserves both binary operations but is excluded by the unit requirement.
+
+The identity function preserves the two operations and $1$. Given $R\xrightarrow{f}S\xrightarrow{g}T$, for either operation $\star\in\{+,\cdot\}$ we have
+
+$$
+(g\circ f)(x\star y)=g(f(x)\star f(y))=g(f(x))\star g(f(y)).
+$$
+
+Also $(g\circ f)(1_R)=g(1_S)=1_T$. Hence ordinary composition is allowed and the axioms follow from @lem-cat-functions. Dropping the unit requirement on arrows would give a different category with the same objects.
+:::
+
+::: {#exm-cat-top}
+### Topological spaces
+
+The objects of $\mathbf{Top}$ are topological spaces and the arrows are continuous maps. A map is continuous exactly when the inverse image of each open set is open. The identity function has this property because $\operatorname{id}_X^{-1}(O)=O$. For continuous $X\xrightarrow{f}Y\xrightarrow{g}Z$ and open $O\subseteq Z$,
+
+$$
+(g\circ f)^{-1}(O)=f^{-1}\bigl(g^{-1}(O)\bigr).
+$$
+
+The inner inverse image is open in $Y$ and the outer inverse image is open in $X$. This proves closure under ordinary function composition. The remaining laws follow from @lem-cat-functions. Here $f^{-1}(O)$ denotes a subset obtained by taking an inverse image, a construction available for every function.
+:::
+
+What these examples have in common is a particular *method of verification*. Their arrow laws are inherited from functions once the proposed structure is preserved. We turn now to examples where different mathematical facts do the work.
+
+
+### An order relation as a category {#sec-cat-posets}
+
+Let $(P,\leq)$ be a partially ordered set. The implication
+
+$$
+x\leq y\quad\text{and}\quad y\leq z
+\quad\Longrightarrow\quad x\leq z
+$$
+
+has exactly the shape we need for composition. To make this precise, use the elements of $P$ as objects of a category $\mathcal{P}$ and put
+
+$$
+\operatorname{Hom}_{\mathcal{P}}(x,y)=
+\begin{cases}
+\{\iota_{xy}\} & \text{if }x\leq y,\\
+\varnothing & \text{otherwise}.
+\end{cases}
+$$
+
+The symbol $\iota_{xy}$ records a true comparison with its endpoints. There is only one possible definition for composition when both arrows exist,
+
+$$
+\iota_{yz}\circ\iota_{xy}=\iota_{xz}.
+$$
+
+Transitivity ensures that the arrow on the right exists. Reflexivity gives $\operatorname{id}_x=\iota_{xx}$. For $x\leq y\leq z\leq w$, both parenthesizations have source $x$ and target $w$, and there is only one arrow with those endpoints. Hence they agree. Likewise both identity composites with $\iota_{xy}$ have to be $\iota_{xy}$.
+
+Consider the subspaces of $\mathbb{F}^2$ ordered by inclusion. Let $L$ be the line spanned by $(1,0)$. There is one arrow $L\to\mathbb{F}^2$ in the order category. In $\mathbf{Vect}_{\mathbb{F}}$ there are many linear maps between these particular spaces, since the image of $(1,0)$ may be chosen arbitrarily. In the reverse direction there is no comparison arrow $\mathbb{F}^2\to L$, although there are linear maps in that direction, including the zero map. Choosing the arrows determines which relationships the category records.
+
+::: {#prp-cat-thin}
+### Categories with at most one arrow between each ordered pair
+
+Let $\mathcal{C}$ be a category with at most one arrow from $A$ to $B$ for each ordered pair of objects. Then any two paths with the same initial and final objects have equal composites. On the objects, the rule
+
+$$
+A\preceq B \quad\Longleftrightarrow\quad
+\operatorname{Hom}_{\mathcal{C}}(A,B)\ne\varnothing
+$$
+
+is reflexive and transitive.
+:::
+
+::: {.proof}
+A path from $A$ to $B$ gives an element of $\operatorname{Hom}_{\mathcal{C}}(A,B)$, including the identity when the path is empty. Any two such elements coincide by the size bound on this collection. The identity on $A$ witnesses $A\preceq A$. If arrows $A\to B$ and $B\to C$ exist, their composite witnesses $A\preceq C$.
+:::
+
+Such a category is called **thin**. A reflexive, transitive relation is a **preorder**. On a set of objects it gives a thin category by the preceding construction. Antisymmetry was never used. For instance, on the two-element set $\{a,b\}$ declare every comparison true. The resulting category has one arrow for every ordered pair, including $a\to b$ and $b\to a$, even though $a\ne b$. Requiring that arrows in both directions force equality of objects is an additional condition that recovers a partial order in this setting.
+
+### Monoids and groups as one-object categories {#sec-cat-monoids}
+
+A monoid $(M,\cdot,1_M)$ is a set with an associative binary operation and a two-sided identity. Compare the typing of multiplication $M\times M\to M$ with @eq-cat-composition. If there is exactly one object, all three Hom-sets in that display are the same.
+
+::: {#prp-cat-monoid}
+### The one-object construction
+
+Every monoid $M$ determines a category $\mathcal{B}M$ with one object $*$ and
+
+$$
+\operatorname{Hom}_{\mathcal{B}M}(*,*)=M,\qquad
+b\circ a=b\cdot a,\qquad
+\operatorname{id}_*=1_M.
+$$
+
+Conversely, the arrows of any locally small one-object category form a monoid under composition.
+:::
+
+::: {.proof}
+Every pair of arrows in $\mathcal{B}M$ is composable. The monoid law gives
+
+$$
+(c\circ b)\circ a=(c\cdot b)\cdot a
+=c\cdot(b\cdot a)=c\circ(b\circ a).
+$$
+
+The equations $1_M\cdot a=a=a\cdot 1_M$ are the identity laws. Conversely, in a one-object category every arrow belongs to $\operatorname{Hom}_{\mathcal{C}}(*,*)$, which is a set by local smallness. Defining $b\cdot a=b\circ a$ gives a binary operation on that set. Associativity and the unit law for $\operatorname{id}_*$ are exactly the category axioms.
+:::
+
+In the one-object category of $(\mathbb{N}_0,+,0)$ there is an arrow for every nonnegative integer. The path consisting of $2$ followed by $5$ has composite $5+2=7$. The arrow $0$ represents the empty path. A single object thus allows arbitrarily many distinct arrows. This is quite different from the one-object poset.
+
+Order matters for the convention in @prp-cat-monoid. If the monoid consists of words with ordinary concatenation, following the arrow labelled $a$ by the arrow labelled $b$ gives the word $ba$ under our convention. Writing the factors in travel order would define a different multiplication rule in general.
+
+A group $G$ is in particular a monoid. In $\mathcal{B}G$ the objects, arrows, composition and identity are as above, and every arrow $a$ has an arrow $a^{-1}$ satisfying $a^{-1}\circ a=1_G=a\circ a^{-1}$. These extra equations use the group axioms. The category axioms alone allow, for example, the arrow $2$ in the additive monoid above, for which there is no nonnegative integer $n$ satisfying $n+2=0$.
+
+It is useful to hold two appearances of a group side by side. In $\mathbf{Grp}$, $G$ is one object among many and an arrow $G\to G$ is a homomorphism. In $\mathcal{B}G$, the group elements themselves are the arrows of the unique object. For the two-element group written additively, the arrow $1$ in the second description satisfies $1\circ 1=0$. The identity in this description is the group element $0$.
+
+The same reasoning applies locally inside any locally small category. Fix an object $A$. All endomorphisms of $A$ are mutually composable, so
+
+$$
+\operatorname{End}_{\mathcal{C}}(A)
+:=\operatorname{Hom}_{\mathcal{C}}(A,A)
+$$
+
+is a monoid under composition, with unit $\operatorname{id}_A$. In particular, square matrices of a fixed size form a monoid. Allowing rectangular matrices of varying sizes will bring back the role of endpoints.
+
+### Discrete, empty and terminal categories {#sec-cat-discrete}
+
+The **discrete category** on a set $S$, denoted $\operatorname{Disc}(S)$, has the elements of $S$ as objects and just the identities as arrows. Thus $\operatorname{Hom}_{\operatorname{Disc}(S)}(x,y)$ is empty for $x\ne y$ and has the single member $\operatorname{id}_x$ for $x=y$. The only composites to define are $\operatorname{id}_x\circ\operatorname{id}_x=\operatorname{id}_x$. The identity laws follow at once, and both ways of composing any triple give the same identity. This is the order category for equality on $S$.
+
+Two cases are important enough to name.
+
+- The **empty category** $\mathbf{0}=\operatorname{Disc}(\varnothing)$ has no objects and no arrows. There are no objects for which an identity is required and no composable pairs or triples. Each axiom holds vacuously.
+- The **terminal category** $\mathbf{1}=\operatorname{Disc}(\{*\})$ has one object and one arrow, its identity. Its composition is forced. The reason for the name will become clear once we have defined maps between categories.
+
+Distinguish $\mathbf{0}$ from the category consisting of the empty set and all functions from it to itself. The latter has one object, namely $\varnothing$, and one arrow, the empty function. Counting elements *of* an object and counting objects *of* a category are different operations.
+
+### Rectangular matrices as arrows {#sec-cat-matrices}
+
+::: {#exm-cat-matrices}
+### The matrix category
+
+The objects of $\mathbf{Mat}_{\mathbb{F}}$ are the nonnegative integers. An arrow $M:n\to m$ is an $m\times n$ matrix over $\mathbb{F}$. We put
+
+$$
+\operatorname{Hom}_{\mathbf{Mat}_{\mathbb{F}}}(n,m)=\mathbb{F}^{m\times n},
+\qquad N\circ M=NM,\qquad \operatorname{id}_n=I_n.
+$$
+
+An arrow has as many columns as its source and as many rows as its target. For $M:n\to m$ and $N:m\to k$, the product is $k\times n$ and hence has the required type.
+:::
+
+To verify associativity, take also $L:k\to\ell$. For $1\le i\le\ell$ and $1\le j\le n$, finite distributivity gives
+
+$$
+\begin{aligned}
+((LN)M)_{ij}
+&=\sum_{r=1}^{m}\left(\sum_{s=1}^{k}L_{is}N_{sr}\right)M_{rj}\\
+&=\sum_{s=1}^{k}L_{is}\left(\sum_{r=1}^{m}N_{sr}M_{rj}\right)
+=(L(NM))_{ij}.
+\end{aligned}
+$$
+
+We distributed the products, interchanged two finite sums and regrouped the scalar factors. This proves associativity. The entries of $I_m$ are $1$ on the diagonal and $0$ elsewhere, so $(I_mM)_{ij}=M_{ij}$ and similarly $(MI_n)_{ij}=M_{ij}$.
+
+What happens at $0$? An $m\times 0$ matrix has no columns, so there is exactly one such matrix for each $m$. The corresponding statement holds for $0\times n$ matrices. We retain the shape even when there are no entries. Composing $n\to 0\to m$ produces the $m\times n$ zero matrix because each entry is an empty sum. The unique $0\times 0$ matrix serves as $I_0$. The calculations above hold with these conventions, with equality of matrices of the same empty shape automatic.
+
+The arrow $M:n\to m$ determines a linear map $\mathbb{F}^n\to\mathbb{F}^m$ by $x\mapsto Mx$. Conversely, the images of the standard basis vectors are the columns that recover $M$ from this linear map. For $n=0$, the empty list of columns gives the unique map from the zero space. We have therefore identified each matrix Hom-set with a set of linear maps in a way that respects identities and composition. We will return to this compatibility in the next chapter.
+
+
+## Commutative diagrams {#sec-cat-diagrams}
+
+### Diagrams as equations between paths {#sec-cat-paths}
+
+An equation such as $E_0\circ D=c_1$ says that two routes from one object to another lead to the same arrow. Writing the shared objects only once makes the choices of route visible. We obtain the following triangle.
+
+$$
+\begin{array}{ccc}
+P_2 & \xrightarrow{\ D\ } & P_1\\
+ & {\scriptstyle c_1}\,\searrow & \phantom{\scriptstyle E_0}\,\big\downarrow\,{\scriptstyle E_0}\\
+ & & \mathbb{F}
+\end{array}
+$$ {#eq-cat-poly-triangle}
+
+A **diagram** displays a selection of objects at its vertices and a specified morphism on each directed edge. A **directed path** follows consecutive edges in their indicated directions. Its value is the composite in travel order, with the convention that a path of length zero at $A$ has value $\operatorname{id}_A$.
+
+::: {#def-cat-commute}
+### Commutativity
+
+A diagram **commutes** if, for every two directed paths in the diagram with the same starting vertex and the same ending vertex, their composites are equal.
+:::
+
+Here the endpoints are vertices of the drawing. Different vertices can carry the same object. When we intend only particular regions of a larger drawing to commute, we will specify the corresponding path equations.
+
+For a triangle with edges $A\xrightarrow{f}B$, $B\xrightarrow{g}C$ and $A\xrightarrow{h}C$, the only comparison between distinct paths is $g\circ f=h$. In @eq-cat-poly-triangle this is exactly the equation we proved by differentiation. To check a diagram, first write down the competing paths and their types, then decide what will prove equality in the given category. Drawing arrows by itself proves no equation.
+
+### Commutative squares {#sec-cat-squares}
+
+A square has two routes along its boundary from the upper left to the lower right. Its commutativity is expressed by the equation alongside it.
+
+$$
+\begin{array}{ccc}
+A & \xrightarrow{\quad f\quad} & B\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} & & \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v}\\
+C & \xrightarrow{\quad g\quad} & D
+\end{array}
+\qquad\qquad
+v\circ f=g\circ u.
+$$ {#eq-cat-square}
+
+Both expressions belong to $\operatorname{Hom}_{\mathcal{C}}(A,D)$. The equation is meaningful even when $B$ and $C$ are entirely different objects. It says that moving across and then down has the same effect as moving down and then across. Nothing here licenses travelling backwards along an edge.
+
+::: {#exm-cat-coordinate-square}
+### Differentiation in two descriptions
+
+Let $K_2:P_2\to\mathbb{F}^3$ and $K_1:P_1\to\mathbb{F}^2$ send polynomials to their coefficient columns, in increasing order of degree. Write the columns as tuples for readability. Define $\delta(a,b,c)=(b,2c)$. In $\mathbf{Vect}_{\mathbb{F}}$ consider
+
+$$
+\begin{array}{ccc}
+P_2 & \xrightarrow{\quad D\quad} & P_1\\
+{\scriptstyle K_2}\,\big\downarrow\,\phantom{\scriptstyle K_2} & & \phantom{\scriptstyle K_1}\,\big\downarrow\,{\scriptstyle K_1}\\
+\mathbb{F}^3 & \xrightarrow{\quad \delta\quad} & \mathbb{F}^2 .
+\end{array}
+$$
+
+For every $p=a+bt+ct^2$ we have
+
+$$
+(K_1\circ D)(p)=K_1(b+2ct)=(b,2c)=(\delta\circ K_2)(p).
+$$
+
+The square commutes. It expresses precisely what it means here for the calculation in coordinates to implement differentiation.
+:::
+
+::: {#exm-cat-bad-square}
+### A square that fails to commute
+
+Keep the three other arrows and replace the bottom arrow by $\delta'(a,b,c)=(b,c)$. This map is linear and has the correct endpoints. The resulting square is
+
+$$
+\begin{array}{ccc}
+P_2 & \xrightarrow{\quad D\quad} & P_1\\
+{\scriptstyle K_2}\,\big\downarrow\,\phantom{\scriptstyle K_2} & & \phantom{\scriptstyle K_1}\,\big\downarrow\,{\scriptstyle K_1}\\
+\mathbb{F}^3 & \xrightarrow{\quad \delta'\quad} & \mathbb{F}^2 .
+\end{array}
+$$
+
+At $p=t^2$ the upper route gives $(0,2)$ and the lower route gives $(0,1)$. These differ over every field, including fields of characteristic two, where $2=0$. Testing only $1$ and $t$ would have missed the error.
+:::
+
+In an order category the situation is simpler. Suppose $U,V,W,X$ are subspaces of one vector space and $U\subseteq V\subseteq X$ and $U\subseteq W\subseteq X$. The square with these four inclusions commutes by @prp-cat-thin. Both routes give the unique comparison $U\to X$. The work here consists in checking that the arrows exist. No calculation on vectors remains.
+
+### Using one diagram inside another {#sec-cat-pasting}
+
+Suppose the two small squares in the following diagram commute.
+
+$$
+\begin{array}{ccccc}
+A & \xrightarrow{\quad f\quad} & B & \xrightarrow{\quad g\quad} & C\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} & & \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v} & & \phantom{\scriptstyle w}\,\big\downarrow\,{\scriptstyle w}\\
+A' & \xrightarrow{\quad f'\quad} & B' & \xrightarrow{\quad g'\quad} & C'
+\end{array}
+$$ {#eq-cat-paste}
+
+::: {#prp-cat-paste}
+### Pasting two squares
+
+In @eq-cat-paste, commutativity of the left and right squares implies commutativity of the outer rectangle.
+:::
+
+::: {.proof}
+The hypotheses are $v\circ f=f'\circ u$ and $w\circ g=g'\circ v$. We need an equation of arrows $A\to C'$. Starting along the top row, we obtain
+
+$$
+\begin{aligned}
+w\circ(g\circ f)
+ &= (w\circ g)\circ f &&\text{by associativity}\\
+ &= (g'\circ v)\circ f &&\text{by the right square}\\
+ &= g'\circ(v\circ f) &&\text{by associativity}\\
+ &= g'\circ(f'\circ u) &&\text{by the left square}\\
+ &= (g'\circ f')\circ u &&\text{by associativity}.
+\end{aligned}
+$$
+
+The final expression is the other route around the rectangle.
+:::
+
+The common middle edge $v$ was essential to the proof, although it has disappeared from the conclusion. One cannot generally reverse the argument. For a concrete test, take every vertex to carry the set $\{0,1\}$. Let $f,g,u,w,f',g'$ all be the identity and let $v$ exchange $0$ and $1$. The outer paths are both identities, whereas each small square compares the exchange map with the identity. Both small squares fail to commute.
+
+The idea behind pasting is the same one used in the opening calculation with $T$. To replace equal subpaths inside a longer path, group the factors so that the subpath is a single expression, substitute its equal, and then regroup. @lem-cat-path justifies suppressing the intermediate parentheses once this procedure is familiar.
+
+## Small and locally small categories {#sec-cat-size}
+
+The notation $\operatorname{Hom}_{\mathbf{Set}}(A,B)$ raises two different size questions. Can we form the set of all functions between *these two* sets? Can we form a set of *all* sets so as to obtain the objects of $\mathbf{Set}$? We answered the first question affirmatively in @sec-cat-hom. The second answer is negative in the usual set-theoretic setting.
+
+Indeed, suppose that a set $S$ contained every set. By forming a subset we could define
+
+$$
+R=\{x\in S\mid x\notin x\}.
+$$
+
+Since $R$ would itself be a set, $R\in S$. The defining condition would then say $R\in R$ exactly when $R\notin R$, a contradiction. Thus the phrase “all sets” describes a collection that cannot itself be a set. Such a collection is called a **proper class**. We use *collection* when we do not need to decide between a set and a proper class.
+
+::: {#def-cat-size}
+### Size conventions
+
+A category $\mathcal{C}$ is **small** if both $\operatorname{Ob}(\mathcal{C})$ and $\operatorname{Mor}(\mathcal{C})$ are sets. It is **locally small** if $\operatorname{Hom}_{\mathcal{C}}(A,B)$ is a set for every fixed pair of objects $A,B$. We call a category **large** if it is not small.
+:::
+
+Under this convention, “large” and “locally small” are compatible. Local smallness bounds each individual collection of parallel arrows. It gives no single set in which all objects have to lie.
+
+::: {#prp-cat-size}
+### From local to global size
+
+Every small category is locally small. A locally small category whose objects form a set is small.
+:::
+
+::: {.proof}
+In a small category each Hom-collection is a subset of the set of all morphisms. For the other assertion, put $S=\operatorname{Ob}(\mathcal{C})$. If $S$ is a set then $S\times S$ is a set. For each $(A,B)$ in this indexing set, local smallness supplies the set $\operatorname{Hom}_{\mathcal{C}}(A,B)$. The union
+
+$$
+\bigcup_{(A,B)\in S\times S}\operatorname{Hom}_{\mathcal{C}}(A,B)
+$$
+
+is a set because it is a set-indexed union of sets. With endpoints attached to arrows as in @def-cat-category, this is precisely the collection of all morphisms.
+:::
+
+In particular, $\mathbf{Set}$ is large because its objects form a proper class, and locally small because functions with fixed endpoints can be collected into a set. Similarly, for two specified groups, homomorphisms form a subset of the set of functions between their underlying sets. The same subset argument works for linear maps, ring homomorphisms and continuous maps. These familiar categories are all locally small.
+
+The matrix category $\mathbf{Mat}_{\mathbb{F}}$ is small. Its objects form the set $\mathbb{N}_0$, and each matrix of a fixed shape is a function from a finite index set to the fixed set $\mathbb{F}$. Apply @prp-cat-size. The category of a set-sized poset and the one-object category of a monoid are also small. Thus *small* permits infinitely many objects and infinitely many arrows, even between a single pair of objects.
+
+The size distinction has a concrete use in what follows. It permits us to fix an object $X$ in a category as large as $\mathbf{Set}$ and still perform ordinary set-theoretic constructions with the arrows $X\to A$ for each chosen $A$.
+
+
+## The relational perspective {#sec-cat-perspective}
+
+Suppose we want to express the assertion $f(a)=b$ in a language that only permits objects, arrows, identities, composition and equality. At first this looks impossible. The expression $a$ stands for an element, and the formal definition of a category has no variable for an element of an object. In $\mathbf{Set}$ there is a way to turn the whole statement into an equation between arrows.
+
+### An element as a choice of one value {#sec-cat-elements}
+
+Fix a singleton $S=\{*\}$. To give a function $S\to A$ we must choose the value at $*$. This is all the information the function can contain. The proposed correspondence is
+
+$$
+a\in A\quad\longleftrightarrow\quad
+g_a:\{*\}\longrightarrow A,\qquad g_a(*)=a.
+$$
+
+::: {#prp-cat-points}
+### Elements of a set
+
+For every set $A$ the following two maps are inverse to each other.
+
+$$
+\begin{aligned}
+\eta_A:A&\longrightarrow\operatorname{Hom}_{\mathbf{Set}}(S,A),
+ &a&\longmapsto g_a,\\
+\varepsilon_A:\operatorname{Hom}_{\mathbf{Set}}(S,A)&\longrightarrow A,
+ &g&\longmapsto g(*).
+\end{aligned}
+$$
+:::
+
+::: {.proof}
+For $a\in A$ one has $\varepsilon_A(\eta_A(a))=g_a(*)=a$. In the other direction, given $g:S\to A$, the function $\eta_A(\varepsilon_A(g))=g_{g(*)}$ sends $*$ to $g(*)$. Since $*$ is the only element of the domain, $g_{g(*)}=g$. These are the two inverse equations. For $A=\varnothing$ there are no elements and no functions $S\to A$, so the same equations hold for the two empty sets.
+:::
+
+A bijection would already tell us that these two sets have the same size. This particular bijection tells us more. If $f:A\to B$ is any function, then
+
+$$
+f\circ g_a=g_{f(a)}.
+$$ {#eq-cat-elements}
+
+Indeed, both sides send $*$ to $f(a)$. Consequently $f(a)=b$ is equivalent to $f\circ g_a=g_b$. One implication uses the displayed equation. The converse follows by evaluating the equality at $*$. Here is the full translation.
+
+$$
+\begin{array}{ccc}
+S & \xrightarrow{\ g_a\ } & A\\
+ & {\scriptstyle g_b}\,\searrow & \phantom{\scriptstyle f}\,\big\downarrow\,{\scriptstyle f}\\
+ & & B
+\end{array}
+\qquad\text{commutes exactly when}\qquad f(a)=b.
+$$
+
+Thus we can apply a function to an element by composing two arrows. Once we have translated the statement, we can reason with the triangle using only the laws of a category.
+
+### A vector as the image of one scalar {#sec-cat-vectors}
+
+Try to repeat the construction for a vector space $V$. A one-element vector space has only the zero vector, which every linear map must send to zero. There is exactly one linear map from that space to $V$, regardless of how many vectors $V$ contains. The set-theoretic singleton has lost its ability to record an arbitrary choice.
+
+The relevant feature of the singleton was that giving a map out of it amounts to making one unrestricted choice. In linear algebra a map can be specified by choosing the images of basis vectors freely. We therefore want a vector space with **one basis vector**. The field $\mathbb{F}$, considered as a vector space over itself, comes with a distinguished basis $(1)$.
+
+::: {#prp-cat-vectors}
+### Vectors and maps from the ground field
+
+For every $\mathbb{F}$-vector space $V$ there is a canonical bijection between the underlying set $|V|$ and $\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V)$. It sends $v$ to the linear map
+
+$$
+S_v:\mathbb{F}\longrightarrow V,\qquad S_v(\lambda)=\lambda v.
+$$
+
+The inverse sends a linear map $S:\mathbb{F}\to V$ to $S(1)$.
+:::
+
+::: {.proof}
+First the formula really defines an arrow. For $\alpha,\beta,\lambda,\mu\in\mathbb{F}$,
+
+$$
+\begin{aligned}
+S_v(\alpha\lambda+\beta\mu)
+&=(\alpha\lambda+\beta\mu)v\\
+&=\alpha S_v(\lambda)+\beta S_v(\mu).
+\end{aligned}
+$$
+
+Evaluating at $1$ yields $S_v(1)=v$, so we recover the vector from the arrow. Conversely, for any linear $S:\mathbb{F}\to V$ and any $\lambda\in\mathbb{F}$,
+
+$$
+S_{S(1)}(\lambda)=\lambda S(1)=S(\lambda\cdot 1)=S(\lambda).
+$$
+
+Thus the arrow reconstructed from $S(1)$ is $S$ itself. Both inverse equations hold.
+:::
+
+The bijection is *canonical* in the following sense. It uses the distinguished scalar $1$ in the source and requires no choice of basis in $V$. If instead we chose an abstract one-dimensional space $L$, evaluation at a chosen nonzero $e\in L$ would still give a bijection. Replacing $e$ by $\alpha e$ for $\alpha\ne 0$ rescales the output according to $S\mapsto\alpha S(e)$. The role of the specified vector in the source deserves attention.
+
+There is even a linear statement available. Using the vector space operations on the Hom-set, we have
+
+$$
+S_{\alpha v+\beta w}(\lambda)
+=\lambda(\alpha v+\beta w)
+=(\alpha S_v+\beta S_w)(\lambda).
+$$
+
+Hence $v\mapsto S_v$ is linear. With this additional structure the bijection gives the familiar vector space isomorphism
+
+$$
+V\cong\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V).
+$$
+
+Here $\cong$ has its ordinary linear algebra meaning. The assertion of linearity uses the extra structure singled out in @sec-cat-extra.
+
+### Applying a transformation by composition {#sec-cat-apply}
+
+For $T:V\to W$ linear we have an equality of arrows $\mathbb{F}\to W$,
+
+$$
+T\circ S_v=S_{T(v)}.
+$$ {#eq-cat-vectors}
+
+In fact $(T\circ S_v)(\lambda)=T(\lambda v)=\lambda T(v)$. The form of this equation is exactly that of @eq-cat-elements. The argument now uses linearity at a specific step.
+
+To see the full extent of the compatibility, abbreviate the set $\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V)$ by $H_V$ for this discussion, and let $\sigma_V(v)=S_v$. Define the ordinary function $T_*:H_V\to H_W$ by $S\mapsto T\circ S$. The square below lives in $\mathbf{Set}$, where $|T|$ denotes the underlying function of $T$.
+
+$$
+\begin{array}{ccc}
+|V| & \xrightarrow{\quad |T|\quad} & |W|\\
+{\scriptstyle \sigma_V}\,\big\downarrow\,\phantom{\scriptstyle \sigma_V} & & \phantom{\scriptstyle \sigma_W}\,\big\downarrow\,{\scriptstyle \sigma_W}\\
+H_V & \xrightarrow{\quad T_*\quad} & H_W
+\end{array}
+$$ {#eq-cat-probe-square}
+
+Following the upper route sends $v$ to $S_{T(v)}$. Following the lower route sends it to $T\circ S_v$. Thus @eq-cat-vectors proves commutativity for every $T$. Translating vectors into arrows works coherently with the transformations we want to study.
+
+For example, take $V=P_2$ and $p=a+bt+ct^2$. The arrow $S_p$ sends $\lambda$ to $\lambda p$. By composing @eq-cat-coefficient with this arrow and using @eq-cat-vectors twice, we find
+
+$$
+E_0\circ D\circ S_p
+=E_0\circ S_{p'}
+=S_{p'(0)}
+=S_b
+=c_1\circ S_p.
+$$
+
+The element calculation from the beginning of the chapter has become an equation of linear maps $\mathbb{F}\to\mathbb{F}$. Evaluating at $1$ recovers the original equality of scalars.
+
+### Which incoming arrows suffice to detect equality? {#sec-cat-detect}
+
+We have seen how to turn a vector into an arrow. We can now use a family of such arrows to answer a question about two maps.
+
+::: {#cor-cat-detection}
+### Testing equality from one source
+
+For linear maps $T,U:V\to W$ we have
+
+$$
+T=U
+\quad\Longleftrightarrow\quad
+T\circ S=U\circ S
+\quad\text{for every linear }S:\mathbb{F}\to V.
+$$
+
+For functions $f,h:A\to B$ the corresponding statement holds with a singleton as the source of the test arrows.
+:::
+
+::: {.proof}
+If the two arrows agree, then composing with the same arrow preserves equality. Conversely, given $v\in V$, take $S=S_v$. Evaluating $T\circ S_v=U\circ S_v$ at $1$ gives $T(v)=U(v)$. This holds for every $v$, so $T=U$. For the assertion about sets, take $g_a:\{*\}\to A$ from @prp-cat-points for each $a\in A$ and evaluate $f\circ g_a=h\circ g_a$ at $*$. This gives $f(a)=h(a)$ for all $a$, hence $f=h$.
+:::
+
+One fixed source can supply many test arrows. How many are actually needed? Suppose $V$ has a finite basis $(b_1,\ldots,b_n)$. It suffices to test $T\circ S_{b_i}=U\circ S_{b_i}$ for $1\le i\le n$. Indeed, evaluating at $1$ gives $T(b_i)=U(b_i)$, and for $v=\sum_i\lambda_i b_i$ we obtain
+
+$$
+T(v)=\sum_i\lambda_i T(b_i)
+    =\sum_i\lambda_i U(b_i)=U(v).
+$$
+
+If $W$ is finite-dimensional as well, choose a basis for it. In these coordinates $S_{b_i}$ is the $i$th standard column vector, so composing with it selects the $i$th column of the transformation matrix. The familiar procedure of checking matrices column by column is a test by incoming arrows.
+
+The source is crucial. For the zero space $Z$, every pair $T,U:V\to W$ agrees after composition with every arrow $Z\to V$. All these composites are the unique linear map $Z\to W$. Taking $V=W=\mathbb{F}$, the identity and the zero map are distinct yet pass this test. Showing that one choice of source suffices requires information about the category.
+
+What if we allow the source to vary? In any category, suppose $f,g:A\to B$ satisfy $f\circ x=g\circ x$ for every object $X$ and every arrow $x:X\to A$. Choose $X=A$ and $x=\operatorname{id}_A$. The identity laws give $f=g$. Conversely, equal arrows pass all such tests. The freedom to use $A$ itself makes this proof possible. Finding one source that works for *every* $A$ is a stronger demand, as @exr-cat-no-source will show.
+
+Later we will study arrows $X\to A$ as **generalized elements** of $A$. We have already seen how choosing an element, applying a map and comparing outputs can all be expressed using arrows and composition.
+
+## Central synthesis {#sec-cat-synthesis}
+
+The opening calculation separated two kinds of reasoning. We used polynomial arithmetic to prove $E_0\circ D=c_1$. We then obtained the same equality after any change of input by using only associativity and substitution. The first step gave the equation its mathematical content. The second made it usable anywhere the types fit.
+
+This division of labour occurs throughout the examples. Transitivity supplies composition for an order, monoid multiplication supplies it for a one-object category, and matrix multiplication supplies it for coordinate spaces. Once the laws are verified, each setting supports the same arguments about paths. The actual equations that hold between different paths can vary considerably. In a thin category parallel paths agree automatically. In a matrix category that assertion would identify every two matrices of the same shape.
+
+Finally, by choosing a suitable source we were able to express familiar elementwise calculations within this language. The structural question suggested by @eq-cat-probe-square is how an assignment on objects, such as $V\mapsto H_V$, should act on the arrows between them. The next chapter will make that question precise.
+
+### Reference table {#sec-cat-reference}
+
+| Notion | Meaning or test |
+|:--------------------|:-----------------------------------------------------|
+| Arrow $f:A\to B$ | The source is $A$ and the target is $B$. |
+| Parallel arrows | Same source and same target. Equality requires both. |
+| Composable pair | For $g\circ f$ we need $\operatorname{cod}(f)=\operatorname{dom}(g)$. |
+| Hom-set | The set $\operatorname{Hom}_{\mathcal{C}}(A,B)$ of all arrows $A\to B$ in $\mathcal{C}$. |
+| Associativity | $(h\circ g)\circ f=h\circ(g\circ f)$ for each composable triple. |
+| Identity laws | $\operatorname{id}_B\circ f=f=f\circ\operatorname{id}_A$ for every $f:A\to B$. |
+| Commuting diagram | Paths with the same endpoints have equal composites. |
+| Thin category | At most one arrow per ordered pair of objects. |
+| One-object category | In the locally small case its arrows form a monoid. |
+| Small or large | Small if the objects and the arrows each form a set. Otherwise large. |
+| Locally small | Each Hom-collection is a set. |
+| Elements as arrows | In sets use $g_a(*)=a$. In vector spaces use $S_v(\lambda)=\lambda v$. |
+
+## Exercises {#sec-cat-exercises}
+
+The first group tests the definition one clause at a time. In the second group, use each example to decide what arrows can record. The final group asks you to construct categories. The last two problems are the most challenging. In each proof, keep track of the endpoints before manipulating a composite.
+
+### Types and laws {#sec-cat-ex-laws}
+
+::: {#exr-cat-types}
+### A rule with two possible targets
+
+Let $A=\mathbb{R}$ and $B=[0,\infty)$. In $\mathbf{Set}$ let $s:A\to A$ and $s_+:A\to B$ both have rule $x\mapsto x^2$, and let $r:B\to A$ have rule $y\mapsto\sqrt{y}$. For each of
+
+$$
+r\circ s_+,\qquad s_+\circ r,\qquad
+r\circ s,\qquad s\circ r,\qquad s\circ s_+
+$$
+
+decide whether the composite is defined with the stated endpoints. For each defined composite, give its source, target and action. Which are identities? Are any of the defined composites different arrows with the same rule on the same domain?
+:::
+
+::: {#exr-cat-units}
+### Two one-sided identities
+
+Suppose an object $A$ in a system of arrows with composition has endomorphisms $\ell,r:A\to A$ such that $\ell\circ f=f$ for every $f:X\to A$ and $g\circ r=g$ for every $g:A\to Y$. Prove that $A$ has a unique two-sided identity. Which hypotheses about associativity did you use?
+
+Now take one object and two distinct arrows $a,b$ with operation $x\circ y=y$ for every pair. Check associativity and decide which of the two one-sided hypotheses hold.
+:::
+
+::: {#exr-cat-assoc}
+### The smallest failure of associativity
+
+Consider one object with three arrows $e,a,b$. Declare $e$ a two-sided identity and set
+
+$$
+a\circ a=b,\quad a\circ b=e,\quad
+b\circ a=a,\quad b\circ b=b.
+$$
+
+Exhibit a path whose value depends on the parentheses. Prove that a one-object system with a two-sided identity and fewer than three arrows cannot fail associativity.
+:::
+
+::: {#exr-cat-divisors}
+### Divisibility and missing composites
+
+Order $P=\{1,2,3,6\}$ by divisibility. List the arrows in its order category and count them. How many different directed paths from $1$ to $6$ use only nonidentity arrows? How many different composites do they give? Explain what goes wrong if we retain the identities and only the four arrows $1\to2$, $1\to3$, $2\to6$, $3\to6$.
+:::
+
+::: {#exr-cat-monoids}
+### The same arrows with two multiplications
+
+Take one object and exactly two arrows $e,x$, with $e$ the identity. Show that there are precisely two possible composition laws, both associative. In which case do the arrows form a group? In which case does a triangle with all three edges labelled $x$ commute? Use three distinct vertices, all carrying the unique object.
+:::
+
+### Concrete calculations and choices of source {#sec-cat-ex-concrete}
+
+::: {#exr-cat-mat}
+### Rectangular matrices in both orders
+
+In $\mathbf{Mat}_{\mathbb{F}}$ take
+
+$$
+M=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix},
+\qquad
+N=\begin{pmatrix}1&0&0\\0&1&0\end{pmatrix}.
+$$
+
+Determine the types of $M$ and $N$, and compute $N\circ M$ and $M\circ N$. Set $P=M\circ N$. Prove $P\circ P=P$ using associativity and your result for $N\circ M$. Explain geometrically what $P$ does on $\mathbb{F}^3$. Why does the equation $P\circ P=P$ fail to characterize the identity?
+:::
+
+::: {#exr-cat-count}
+### Counting the cost of linearity
+
+Let $\mathbb{F}_q$ be a field of $q$ elements and put $V=\mathbb{F}_q^n$, $W=\mathbb{F}_q^m$. Count the linear maps $V\to W$ and all functions $|V|\to|W|$. Evaluate the two counts for $q=2$, $n=2$, $m=1$. Explain both counts when $n=0$, including why a zero-dimensional vector space and an empty set behave differently.
+:::
+
+::: {#exr-cat-complete}
+### Completing a square
+
+Consider the following square in $\mathbf{Vect}_{\mathbb{F}}$.
+
+$$
+\begin{array}{ccc}
+\mathbb{F}^2 & \xrightarrow{\quad j\quad} & \mathbb{F}^3\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} & & \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v}\\
+\mathbb{F} & \xrightarrow{\quad \operatorname{id}_{\mathbb{F}}\quad} & \mathbb{F}
+\end{array}
+$$
+
+Here $j(x,y)=(x,x+y,y)$ and $u(x,y)=x-y$. Find all linear maps $v$ for which the square commutes. Why does the equation leave some freedom? Exhibit a vector on which different solutions give different values.
+:::
+
+::: {#exr-cat-group-points}
+### Choosing an element of a group
+
+Let $G$ be a group written multiplicatively. Show that evaluation at $1$ gives a bijection from $\operatorname{Hom}_{\mathbf{Grp}}((\mathbb{Z},+),G)$ to the underlying set of $G$. For a homomorphism $h:G\to K$, express the effect of $h$ on a chosen element by composition with its representing arrow.
+
+What happens if the source is the one-element group? What can the value at $1$ be for an arrow $\mathbb{Z}\to R$ in the category of rings from @exm-cat-ring?
+:::
+
+::: {#exr-cat-addition}
+### Expressing addition with arrows
+
+For $v,w\in V$ define $i_1,i_2,d:\mathbb{F}\to\mathbb{F}^2$ by
+
+$$
+i_1(\lambda)=(\lambda,0),\qquad
+i_2(\lambda)=(0,\lambda),\qquad
+d(\lambda)=(\lambda,\lambda).
+$$
+
+Construct the unique linear $L:\mathbb{F}^2\to V$ satisfying $L\circ i_1=S_v$ and $L\circ i_2=S_w$. Prove that $L\circ d=S_{v+w}$. For $\alpha\in\mathbb{F}$, find an arrow $m_\alpha:\mathbb{F}\to\mathbb{F}$ such that $S_v\circ m_\alpha=S_{\alpha v}$ for every $v$. Identify the linear algebra facts used in the construction.
+:::
+
+### Constructing and comparing categories {#sec-cat-ex-challenges}
+
+::: {#exr-cat-relations}
+### Relations as arrows
+
+Let the objects be sets, and let an arrow $R:A\to B$ be any relation $R\subseteq A\times B$ with these specified endpoints. For $S:B\to C$ define
+
+$$
+(a,c)\in S\circ R
+\quad\Longleftrightarrow\quad
+\text{there exists }b\in B\text{ with }(a,b)\in R,\ (b,c)\in S.
+$$
+
+Find identities and prove that these data form a category $\mathbf{Rel}$. Describe $\operatorname{Hom}_{\mathbf{Rel}}(\{*\},A)$ in familiar set-theoretic terms. How do you recognize the relations in this Hom-set that are graphs of functions?
+:::
+
+::: {#exr-cat-paths}
+### Two routes with the same endpoints
+
+Take four vertices $A,B,C,D$ and edges $f:A\to B$, $g:B\to D$, $u:A\to C$, $v:C\to D$. Use the vertices as objects and **finite directed paths themselves** as arrows, including a separate empty path at each vertex. Define composition by concatenating paths in travel order.
+
+Prove the category axioms, count all arrows and decide whether the square commutes. Now order the same four vertices by reachability, allowing paths of length zero. Verify that this is a partial order. How does the corresponding order category change the answer about commutativity?
+:::
+
+::: {#exr-cat-no-source}
+### Can one source always suffice?
+
+Construct a finite category $\mathcal{C}$ such that for every object $X$ there are objects $A,B$ and distinct arrows $f,g:A\to B$ satisfying
+
+$$
+f\circ x=g\circ x\qquad\text{for every }x:X\to A.
+$$
+
+Your category should have at least one object. First find an example where the test can fail because no $x$ exists. Then strengthen the construction so that for each $X$ the chosen $A$ admits at least one arrow $X\to A$.
+:::
+
+::: {#exr-cat-squares}
+### A category whose objects are arrows
+
+Let $\mathcal{C}$ be a category. Take as new objects the arrows $f:A\to B$ of $\mathcal{C}$. An arrow from $f:A\to B$ to $g:C\to D$ in the proposed category is a pair $(u,v)$ making the following square commute.
+
+$$
+\begin{array}{ccc}
+A & \xrightarrow{\quad f\quad} & B\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} & & \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v}\\
+C & \xrightarrow{\quad g\quad} & D
+\end{array}
+$$
+
+The pair is tagged with its source $f$ and target $g$. Derive a composition law by placing two such squares one above the other. Prove that it gives a category. If $\mathcal{C}$ is locally small, must the new category be locally small?
+:::
+
+
+{{< pagebreak >}}
+
+## Solutions {#sec-cat-solutions}
+
+### Types and laws {#sec-cat-sol-laws}
+
+::: {.solution}
+### @exr-cat-types
+
+Follow the rightmost arrow first. For $r\circ s_+:A\to A$ the value at $x$ is $\sqrt{x^2}=|x|$. This differs from $x$ at $x=-1$. The other order $s_+\circ r:B\to B$ sends $y$ to $(\sqrt y)^2=y$, so it is $\operatorname{id}_B$.
+
+The target of $s$ is $A$, whereas the source of $r$ is $B$. Therefore $r\circ s$ is undefined with these types, even though all values of $s$ happen to lie in $B$. The composite $s\circ r:B\to A$ is defined and sends $y$ to $y$. This is the inclusion of $B$ into $A$. It has the same rule and domain as $s_+\circ r$ but a different target, so the two arrows are distinct. Finally $s\circ s_+$ is undefined because $s_+$ ends at $B$ and $s$ starts at $A$. The only identity among these composites is $s_+\circ r$.
+:::
+
+::: {.solution}
+### @exr-cat-units
+
+The arrow $r$ enters $A$, so $\ell\circ r=r$. The arrow $\ell$ leaves $A$, so $\ell\circ r=\ell$. Hence $\ell=r$. This common arrow satisfies both laws by hypothesis. Any other two-sided identity must agree with it by @prp-cat-identity. No use was made of associativity.
+
+For the specified operation on $\{a,b\}$, both $(x\circ y)\circ z$ and $x\circ(y\circ z)$ evaluate to $z$. Thus it is associative. Every candidate $\ell$ has $\ell\circ f=f$. If $r$ were a right identity, we would have $g=g\circ r=r$ for both $g=a$ and $g=b$, which would force $a=b$. There is no right identity. A left identity by itself need not even be unique.
+:::
+
+::: {.solution}
+### @exr-cat-assoc
+
+Use three consecutive copies of $a$. We have
+
+$$
+(a\circ a)\circ a=b\circ a=a,\qquad
+a\circ(a\circ a)=a\circ b=e.
+$$
+
+These differ. In a one-object system with a two-sided identity $e$, at least one arrow exists. Every triple involving $e$ satisfies associativity because deleting that occurrence of $e$ reduces both sides to the same composite of the two remaining arrows. With just one further arrow $x$, the only triple left is $(x,x,x)$. If $x\circ x=e$, both parenthesizations give $x$. If $x\circ x=x$, both give $x$ again. These exhaust the choices for the product. Three arrows are therefore necessary and sufficient for such a failure.
+:::
+
+::: {.solution}
+### @exr-cat-divisors
+
+There are four identities. The nonidentity arrows are
+
+$$
+1\to2,\quad 1\to3,\quad 1\to6,\quad 2\to6,\quad 3\to6.
+$$
+
+This gives nine arrows. From $1$ to $6$, the direct path and the paths through $2$ and through $3$ give three different paths without identity steps. There is only one possible composite because there is exactly one arrow $1\to6$. If we omit that arrow, the pairs through $2$ and $3$ still have matching endpoints, but their composites have nowhere to lie. The proposed system fails closure. A drawing that omits an implied comparison can still describe the poset provided we remember to include the transitive comparisons when forming the category.
+:::
+
+::: {.solution}
+### @exr-cat-monoids
+
+The identity laws fix $e\circ e=e$, $e\circ x=x$ and $x\circ e=x$. Only $x\circ x$ is undetermined. Its two possible values $e$ and $x$ both give associative operations by the two-arrow argument in @exr-cat-assoc.
+
+If $x\circ x=e$, then $x$ and $e$ are each their own inverses, and we have a group. If $x\circ x=x$, then neither $e$ nor $x$ multiplied with $x$ gives $e$, so this is not a group. The all-$x$ triangle commutes precisely when $x\circ x=x$, which is the second case. The same objects, arrows and identity can give different answers to a diagram question once the composition law changes.
+:::
+
+### Concrete calculations and choices of source {#sec-cat-sol-concrete}
+
+::: {.solution}
+### @exr-cat-mat
+
+The types are $M:2\to3$ and $N:3\to2$. Direct multiplication gives
+
+$$
+N\circ M=NM=\begin{pmatrix}1&0\\0&1\end{pmatrix}=I_2,
+\qquad
+M\circ N=MN=\begin{pmatrix}1&0&0\\0&1&0\\1&1&0\end{pmatrix}=P.
+$$
+
+These have different types. In the monoid of endomorphisms of $3$ we obtain
+
+$$
+P\circ P=M\circ(N\circ M)\circ N
+=M\circ I_2\circ N=M\circ N=P.
+$$
+
+In coordinates, $P(x,y,z)=(x,y,x+y)$. Thus it projects onto the plane $z=x+y$ along the third coordinate direction. It fixes every point of the plane and sends $(0,0,1)$ to zero. An arrow satisfying $P\circ P=P$ is called **idempotent**. Every identity is idempotent. This $P$ moves $(0,0,1)$, proving that idempotence alone does not force the identity laws.
+:::
+
+::: {.solution}
+### @exr-cat-count
+
+Each of the $n$ standard basis vectors can be sent independently to any of the $q^m$ vectors of $W$. Every choice extends in exactly one way by linearity. Thus there are $(q^m)^n=q^{mn}$ linear maps. For arbitrary functions there are $q^n$ independent inputs, so there are $(q^m)^{q^n}=q^{m q^n}$ functions. The specified example gives $2^2=4$ linear maps and $2^4=16$ functions.
+
+When $n=0$, the empty basis gives one linear map. The underlying set of $V$ consists of the single vector $0$, so arbitrary functions have $q^m$ choices for its image. Exactly one of them sends it to zero. By contrast, a function from the empty set has no value to choose and is unique for any target.
+:::
+
+::: {.solution}
+### @exr-cat-complete
+
+Write $v(a,b,c)=\alpha a+\beta b+\gamma c$. This describes every linear functional on $\mathbb{F}^3$, with coefficients given by the images of the standard basis vectors. Commutativity says $v\circ j=u$. Substituting gives
+
+$$
+(\alpha+\beta)x+(\beta+\gamma)y=x-y
+\quad\text{for all }x,y.
+$$
+
+Testing $(1,0)$ and $(0,1)$ gives $\alpha+\beta=1$ and $\beta+\gamma=-1$. These equations are also sufficient by the displayed formula. Setting $\beta=t$, all solutions are
+
+$$
+v_t(a,b,c)=(1-t)a+tb+(-1-t)c
+          =a-c+t(b-a-c),\qquad t\in\mathbb{F}.
+$$
+
+The image of $j$ is precisely the plane $b=a+c$. On that plane the final term vanishes. The square places no further constraint on the coefficient of $b-a-c$. At $(0,1,0)$ the value is $t$, distinguishing all the solutions. The derivation remains valid in characteristic two.
+:::
+
+::: {.solution}
+### @exr-cat-group-points
+
+Given $a\in G$, put $\phi_a(n)=a^n$ for $n\in\mathbb{Z}$. The laws of integer powers give $\phi_a(m+n)=\phi_a(m)\phi_a(n)$, so $\phi_a$ is a homomorphism, and $\phi_a(1)=a$. Conversely, if $\phi:(\mathbb{Z},+)\to G$ is a homomorphism, then $\phi(0)=1_G$. Repeated addition gives $\phi(n)=\phi(1)^n$ for positive $n$, and $\phi(-n)=\phi(n)^{-1}$ gives the same formula for negative $n$. Thus $\phi=\phi_{\phi(1)}$, proving both inverse equations. Commutativity of $G$ is unnecessary since all powers here are of a single element at a time.
+
+For $h:G\to K$ a homomorphism, $(h\circ\phi_a)(n)=h(a^n)=h(a)^n$, giving $h\circ\phi_a=\phi_{h(a)}$. From the one-element group the only homomorphism picks out $1_G$.
+
+A ring arrow $\psi:\mathbb{Z}\to R$ must send $1$ to $1_R$. Additivity forces $\psi(n)=n1_R$, where negative multiples use additive inverses. This formula preserves multiplication since $(m1_R)(n1_R)=(mn)1_R$ by distributivity, and it preserves the unit. It therefore gives exactly one ring arrow. The same source set $\mathbb{Z}$ records very different choices under the two notions of morphism.
+:::
+
+::: {.solution}
+### @exr-cat-addition
+
+The first two equations evaluated at $1$ force $L(1,0)=v$ and $L(0,1)=w$. Because these inputs form a basis, linearity forces $L(x,y)=xv+yw$. This formula defines a linear map by the vector space laws. At $(\lambda,0)$ it gives $\lambda v$, and at $(0,\lambda)$ it gives $\lambda w$, so both prescribed equations hold. Next,
+
+$$
+(L\circ d)(\lambda)=\lambda v+\lambda w=\lambda(v+w)=S_{v+w}(\lambda).
+$$
+
+Take $m_\alpha(\lambda)=\alpha\lambda$, which is linear over $\mathbb{F}$. Then $(S_v\circ m_\alpha)(\lambda)=(\alpha\lambda)v=\lambda(\alpha v)$, giving the required equality. The argument uses the basis of $\mathbb{F}^2$, extension by linearity, distributivity and the scalar multiplication laws over a field. Composition expresses the final formulas, while these linear algebra facts supply the specific arrows that make the formulas work.
+:::
+
+
+### Constructing and comparing categories {#sec-cat-sol-challenges}
+
+::: {.solution}
+### @exr-cat-relations
+
+Composition is closed since $S\circ R$ is a subset of $A\times C$. At $A$ take the diagonal relation $\Delta_A=\{(a,a)\mid a\in A\}$. In $\Delta_B\circ R$ the intermediate value in $B$ has to equal the final value, so $(a,b)\in\Delta_B\circ R$ exactly when $(a,b)\in R$. In $R\circ\Delta_A$ the intermediate value in $A$ has to equal the initial value, giving the same equivalence. These are both identity laws.
+
+For a third relation $T:C\to D$, membership of $(a,d)$ in $T\circ(S\circ R)$ means that some $c\in C$ satisfies $(c,d)\in T$ and $(a,c)\in S\circ R$. Expanding the latter condition, we obtain
+
+$$
+\exists b\in B\ \exists c\in C:\quad
+(a,b)\in R,\quad (b,c)\in S,\quad (c,d)\in T.
+$$
+
+Expanding membership in $(T\circ S)\circ R$ gives exactly the same simultaneous conditions on $b$ and $c$. The two relations have the same endpoints and the same members, so they are equal.
+
+Finally a relation $R:\{*\}\to A$ specifies the subset $\{a\in A\mid (*,a)\in R\}$. The inverse rule sends a subset $U\subseteq A$ to $\{*\}\times U$. Thus the Hom-set corresponds bijectively to $\mathcal{P}(A)$. Such a relation is a function graph exactly when the subset has one element. Even for the same objects as in $\mathbf{Set}$, changing the arrows changes what a map out of a singleton can describe.
+:::
+
+::: {.solution}
+### @exr-cat-paths
+
+For a path $p$ ending where $q$ starts, $q\circ p$ lists the edges of $p$ followed by the edges of $q$. It has the required endpoints. Concatenating three paths in either grouping lists the same edges in the same order, with the same initial and final vertices. Concatenating the appropriate empty path at either end changes nothing. This proves associativity and the unit laws.
+
+There are four empty paths, four paths of length one and two of length two, with no longer paths. This gives ten arrows. The two paths from $A$ to $D$ are the edge sequences $(f,g)$ and $(u,v)$. They are different arrows, so $g\circ f\ne v\circ u$.
+
+Reachability is reflexive by the empty paths and transitive by concatenation. Assign heights $0,1,1,2$ to $A,B,C,D$ respectively. Every nonempty path strictly increases height. Distinct vertices therefore cannot reach one another in both directions, proving antisymmetry. In the order category there is exactly one arrow $A\to D$, so the square commutes. There are now nine arrows. The difference is precisely whether we retain the path taken or record only that a path exists.
+:::
+
+::: {.solution}
+### @exr-cat-no-source
+
+Take two objects $P,Q$. At each object $A$ give two distinct endomorphisms $\operatorname{id}_A$ and $z_A$, with $z_A\circ z_A=z_A$ and the usual unit laws. Initially give no arrows between the two objects. The calculation in @exr-cat-monoids proves the category laws at each object, and every composable path stays at one object. Given $X$, choose $A$ to be the other object and put $B=A$, $f=\operatorname{id}_A$, $g=z_A$. There are no $x:X\to A$, so the required equality holds vacuously.
+
+For the strengthened example keep both identities and put exactly one further arrow $0_{AB}:A\to B$ for each ordered pair of objects, including $0_{AA}=z_A$. Compose with identities by the identity laws and define
+
+$$
+0_{BC}\circ 0_{AB}=0_{AC}.
+$$
+
+The result of a triple composite containing a zero arrow is the zero arrow with the exterior endpoints, in either grouping. A triple of identities gives an identity in both groupings. This proves associativity, and the prescribed identity rule gives both unit laws.
+
+Again choose $A$ different from $X$, and compare $\operatorname{id}_A$ with $0_{AA}$. There is now exactly one $x:X\to A$, namely $0_{XA}$. Both composites are $0_{XA}$, although the two endomorphisms of $A$ differ. Consequently no object of this category suffices as a fixed source to distinguish all parallel arrows.
+:::
+
+::: {.solution}
+### @exr-cat-squares
+
+Take consecutive arrows $(u,v):f\to g$ and $(s,t):g\to h$, where $h:E\to F$ is the third object in the new category. The squares say
+
+$$
+v\circ f=g\circ u,\qquad t\circ g=h\circ s.
+$$
+
+The outside edges suggest the composite $(s\circ u,t\circ v)$. They have types $A\to E$ and $B\to F$, and
+
+$$
+\begin{aligned}
+(t\circ v)\circ f
+ &=t\circ(v\circ f)=t\circ(g\circ u)\\
+ &=(t\circ g)\circ u=(h\circ s)\circ u
+ =h\circ(s\circ u).
+\end{aligned}
+$$
+
+This proves the required commutativity and hence closure. At $f:A\to B$ the pair $(\operatorname{id}_A,\operatorname{id}_B)$ is allowed because $\operatorname{id}_B\circ f=f=f\circ\operatorname{id}_A$. Composing $(u,v)$ on the right with this pair gives $(u\circ\operatorname{id}_A,v\circ\operatorname{id}_B)=(u,v)$. Composing it on the left with the identity pair at $g$ gives $(\operatorname{id}_C\circ u,\operatorname{id}_D\circ v)=(u,v)$. For three composable pairs the two parenthesizations agree in the first component by associativity in $\mathcal{C}$, and for the same reason agree in the second. Equality of both components gives equality of the pairs with the specified source and target.
+
+Finally, the collection of arrows from $f$ to $g$ is the subset of
+
+$$
+\operatorname{Hom}_{\mathcal{C}}(A,C)\times
+\operatorname{Hom}_{\mathcal{C}}(B,D)
+$$
+
+cut out by the equation $v\circ f=g\circ u$. When $\mathcal{C}$ is locally small this product is a set, and so is the subset. Thus the new category, often called the **arrow category** of $\mathcal{C}$, is locally small as well.
+:::
+
+## Mastery checklist and outlook {#sec-cat-outlook}
+
+### Mastery checklist {#sec-cat-mastery}
+
+Work from memory and identify which steps use only the category axioms.
+
+- [ ] State all the data and laws of a category, including the endpoints of every composite.
+- [ ] Distinguish an image from a codomain, parallel arrows from composable arrows, and an arrow from an element of its target.
+- [ ] Prove uniqueness of identities and explain why it does not prove existence.
+- [ ] Prove that a finite path has a well-defined composite and account for paths of length zero.
+- [ ] Verify a proposed category of functions and exhibit separate failures of closure, associativity and the identity laws.
+- [ ] Construct categories from a poset and a monoid. Explain which order axioms are needed and why a group can occur in two different roles.
+- [ ] Interpret rectangular matrices as arrows, including the cases with a zero dimension.
+- [ ] Translate a diagram into typed equations, prove the pasting rule and give a counterexample to its converse.
+- [ ] Distinguish smallness from local smallness and justify both size claims for $\mathbf{Set}$.
+- [ ] Construct both directions of the singleton and ground-field bijections and prove their compatibility with composition.
+- [ ] Explain why one fixed source detects equality in the two main examples and why this can fail in other categories.
+
+### What should a map between categories preserve? {#sec-cat-next}
+
+The matrix example suggests a way to translate between categories. Send each object $n$ of $\mathbf{Mat}_{\mathbb{F}}$ to $\mathbb{F}^n$ and each matrix $M:n\to m$ to $T_M:x\mapsto Mx$. The endpoints match, and we have
+
+$$
+T_{I_n}=\operatorname{id}_{\mathbb{F}^n},
+\qquad
+T_{NM}=T_N\circ T_M.
+$$
+
+The first equation follows from $I_nx=x$ and the second from $(NM)x=N(Mx)$. Thus translating a path one step at a time agrees with translating its composite, even for an empty path.
+
+This is the starting point for the next chapter on **functors and their axioms**. As preparation, return to @eq-cat-probe-square and ask what the corresponding two equations should be for the assignment $V\mapsto H_V$, $T\mapsto T_*$. One of the answers is an identity law in disguise. The other is associativity.
