@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; Categories, Objects and Morphisms – Category Theory Study Notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../references.html" rel="next">
+<link href="../index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-bf132de45b538d253cd2e2da5fec6016.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-categories.html">Module I — Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/01-categories.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Categories, Objects and Morphisms</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Category Theory Study Notes</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/igor-dimi/category-theory-notes" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Module I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-categories.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Categories, Objects and Morphisms</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-cat-motivation" id="toc-sec-cat-motivation" class="nav-link active" data-scroll-target="#sec-cat-motivation"><span class="header-section-number">1.1</span> Motivation: Why category theory?</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-pattern" id="toc-sec-cat-pattern" class="nav-link" data-scroll-target="#sec-cat-pattern"><span class="header-section-number">1.1.1</span> A pattern across different subjects</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-objects" id="toc-sec-cat-objects" class="nav-link" data-scroll-target="#sec-cat-objects"><span class="header-section-number">1.2</span> Objects and morphisms</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-endpoints" id="toc-sec-cat-endpoints" class="nav-link" data-scroll-target="#sec-cat-endpoints"><span class="header-section-number">1.2.1</span> An arrow has two endpoints</a></li>
+  <li><a href="#sec-cat-parallel" id="toc-sec-cat-parallel" class="nav-link" data-scroll-target="#sec-cat-parallel"><span class="header-section-number">1.2.2</span> Parallel arrows, composable arrows and equality</a></li>
+  <li><a href="#sec-cat-hom" id="toc-sec-cat-hom" class="nav-link" data-scroll-target="#sec-cat-hom"><span class="header-section-number">1.2.3</span> Hom-collections and Hom-sets</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-composition" id="toc-sec-cat-composition" class="nav-link" data-scroll-target="#sec-cat-composition"><span class="header-section-number">1.3</span> Composition of morphisms</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-composition-types" id="toc-sec-cat-composition-types" class="nav-link" data-scroll-target="#sec-cat-composition-types"><span class="header-section-number">1.3.1</span> Composition is a family of operations</a></li>
+  <li><a href="#sec-cat-coordinate-composition" id="toc-sec-cat-coordinate-composition" class="nav-link" data-scroll-target="#sec-cat-coordinate-composition"><span class="header-section-number">1.3.2</span> Linear maps and matrix multiplication</a></li>
+  <li><a href="#sec-cat-associativity" id="toc-sec-cat-associativity" class="nav-link" data-scroll-target="#sec-cat-associativity"><span class="header-section-number">1.3.3</span> Associativity and paths</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-identities" id="toc-sec-cat-identities" class="nav-link" data-scroll-target="#sec-cat-identities"><span class="header-section-number">1.4</span> Identity morphisms</a></li>
+  <li><a href="#sec-cat-formal" id="toc-sec-cat-formal" class="nav-link" data-scroll-target="#sec-cat-formal"><span class="header-section-number">1.5</span> The formal definition of a category</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-check" id="toc-sec-cat-check" class="nav-link" data-scroll-target="#sec-cat-check"><span class="header-section-number">1.5.1</span> What must be checked in a construction?</a></li>
+  <li><a href="#sec-cat-extra" id="toc-sec-cat-extra" class="nav-link" data-scroll-target="#sec-cat-extra"><span class="header-section-number">1.5.2</span> What is extra structure?</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-examples" id="toc-sec-cat-examples" class="nav-link" data-scroll-target="#sec-cat-examples"><span class="header-section-number">1.6</span> Fundamental examples of categories</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-structured" id="toc-sec-cat-structured" class="nav-link" data-scroll-target="#sec-cat-structured"><span class="header-section-number">1.6.1</span> Sets and structure-preserving functions</a></li>
+  <li><a href="#sec-cat-posets" id="toc-sec-cat-posets" class="nav-link" data-scroll-target="#sec-cat-posets"><span class="header-section-number">1.6.2</span> An order relation as a category</a></li>
+  <li><a href="#sec-cat-monoids" id="toc-sec-cat-monoids" class="nav-link" data-scroll-target="#sec-cat-monoids"><span class="header-section-number">1.6.3</span> Monoids and groups as one-object categories</a></li>
+  <li><a href="#sec-cat-discrete" id="toc-sec-cat-discrete" class="nav-link" data-scroll-target="#sec-cat-discrete"><span class="header-section-number">1.6.4</span> Discrete, empty and terminal categories</a></li>
+  <li><a href="#sec-cat-matrices" id="toc-sec-cat-matrices" class="nav-link" data-scroll-target="#sec-cat-matrices"><span class="header-section-number">1.6.5</span> Rectangular matrices as arrows</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-diagrams" id="toc-sec-cat-diagrams" class="nav-link" data-scroll-target="#sec-cat-diagrams"><span class="header-section-number">1.7</span> Commutative diagrams</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-paths" id="toc-sec-cat-paths" class="nav-link" data-scroll-target="#sec-cat-paths"><span class="header-section-number">1.7.1</span> Diagrams as equations between paths</a></li>
+  <li><a href="#sec-cat-squares" id="toc-sec-cat-squares" class="nav-link" data-scroll-target="#sec-cat-squares"><span class="header-section-number">1.7.2</span> Commutative squares</a></li>
+  <li><a href="#sec-cat-pasting" id="toc-sec-cat-pasting" class="nav-link" data-scroll-target="#sec-cat-pasting"><span class="header-section-number">1.7.3</span> Using one diagram inside another</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-size" id="toc-sec-cat-size" class="nav-link" data-scroll-target="#sec-cat-size"><span class="header-section-number">1.8</span> Small and locally small categories</a></li>
+  <li><a href="#sec-cat-perspective" id="toc-sec-cat-perspective" class="nav-link" data-scroll-target="#sec-cat-perspective"><span class="header-section-number">1.9</span> The relational perspective</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-elements" id="toc-sec-cat-elements" class="nav-link" data-scroll-target="#sec-cat-elements"><span class="header-section-number">1.9.1</span> An element as a choice of one value</a></li>
+  <li><a href="#sec-cat-vectors" id="toc-sec-cat-vectors" class="nav-link" data-scroll-target="#sec-cat-vectors"><span class="header-section-number">1.9.2</span> A vector as the image of one scalar</a></li>
+  <li><a href="#sec-cat-apply" id="toc-sec-cat-apply" class="nav-link" data-scroll-target="#sec-cat-apply"><span class="header-section-number">1.9.3</span> Applying a transformation by composition</a></li>
+  <li><a href="#sec-cat-detect" id="toc-sec-cat-detect" class="nav-link" data-scroll-target="#sec-cat-detect"><span class="header-section-number">1.9.4</span> Which incoming arrows suffice to detect equality?</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-synthesis" id="toc-sec-cat-synthesis" class="nav-link" data-scroll-target="#sec-cat-synthesis"><span class="header-section-number">1.10</span> Central synthesis</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-reference" id="toc-sec-cat-reference" class="nav-link" data-scroll-target="#sec-cat-reference"><span class="header-section-number">1.10.1</span> Reference table</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-exercises" id="toc-sec-cat-exercises" class="nav-link" data-scroll-target="#sec-cat-exercises"><span class="header-section-number">1.11</span> Exercises</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-ex-laws" id="toc-sec-cat-ex-laws" class="nav-link" data-scroll-target="#sec-cat-ex-laws"><span class="header-section-number">1.11.1</span> Types and laws</a></li>
+  <li><a href="#sec-cat-ex-concrete" id="toc-sec-cat-ex-concrete" class="nav-link" data-scroll-target="#sec-cat-ex-concrete"><span class="header-section-number">1.11.2</span> Concrete calculations and choices of source</a></li>
+  <li><a href="#sec-cat-ex-challenges" id="toc-sec-cat-ex-challenges" class="nav-link" data-scroll-target="#sec-cat-ex-challenges"><span class="header-section-number">1.11.3</span> Constructing and comparing categories</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-solutions" id="toc-sec-cat-solutions" class="nav-link" data-scroll-target="#sec-cat-solutions"><span class="header-section-number">1.12</span> Solutions</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-sol-laws" id="toc-sec-cat-sol-laws" class="nav-link" data-scroll-target="#sec-cat-sol-laws"><span class="header-section-number">1.12.1</span> Types and laws</a></li>
+  <li><a href="#sec-cat-sol-concrete" id="toc-sec-cat-sol-concrete" class="nav-link" data-scroll-target="#sec-cat-sol-concrete"><span class="header-section-number">1.12.2</span> Concrete calculations and choices of source</a></li>
+  <li><a href="#sec-cat-sol-challenges" id="toc-sec-cat-sol-challenges" class="nav-link" data-scroll-target="#sec-cat-sol-challenges"><span class="header-section-number">1.12.3</span> Constructing and comparing categories</a></li>
+  </ul></li>
+  <li><a href="#sec-cat-outlook" id="toc-sec-cat-outlook" class="nav-link" data-scroll-target="#sec-cat-outlook"><span class="header-section-number">1.13</span> Mastery checklist and outlook</a>
+  <ul class="collapse">
+  <li><a href="#sec-cat-mastery" id="toc-sec-cat-mastery" class="nav-link" data-scroll-target="#sec-cat-mastery"><span class="header-section-number">1.13.1</span> Mastery checklist</a></li>
+  <li><a href="#sec-cat-next" id="toc-sec-cat-next" class="nav-link" data-scroll-target="#sec-cat-next"><span class="header-section-number">1.13.2</span> What should a map between categories preserve?</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/igor-dimi/category-theory-notes/edit/main/chapters/01-categories.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/igor-dimi/category-theory-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-categories.html">Module I — Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/01-categories.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Categories, Objects and Morphisms</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-cat-foundations" class="quarto-section-identifier"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Categories, Objects and Morphisms</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-cat-motivation" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="sec-cat-motivation"><span class="header-section-number">1.1</span> Motivation: Why category theory?</h2>
+<p>There are two easy ways to extract the coefficient of <span class="math inline">\(t\)</span> from a polynomial of degree at most two. One can read it off. One can also differentiate the polynomial and evaluate the result at zero. What kind of mathematical fact is it that these procedures agree?</p>
+<p>Fix a field <span class="math inline">\(\mathbb{F}\)</span> and write <span class="math inline">\(P_n\)</span> for the vector space of formal polynomials over <span class="math inline">\(\mathbb{F}\)</span> of degree at most <span class="math inline">\(n\)</span>, including the zero polynomial. Consider the linear maps</p>
+<p><span class="math display">\[
+\begin{aligned}
+D &amp;: P_2 \longrightarrow P_1, &amp; p &amp;\longmapsto p',\\
+E_0 &amp;: P_1 \longrightarrow \mathbb{F}, &amp; q &amp;\longmapsto q(0),\\
+c_1 &amp;: P_2 \longrightarrow \mathbb{F}, &amp; a+bt+ct^2 &amp;\longmapsto b.
+\end{aligned}
+\]</span></p>
+<p>For <span class="math inline">\(p=a+bt+ct^2\)</span> we have <span class="math inline">\(p'=b+2ct\)</span>, so <span class="math inline">\(E_0(D(p))=b=c_1(p)\)</span>. Since <span class="math inline">\(p\)</span> was arbitrary, we have proved an equality of linear maps,</p>
+<p><span id="eq-cat-coefficient"><span class="math display">\[
+E_0\circ D=c_1.
+\tag{1.1}\]</span></span></p>
+<p>The calculation used specific facts about polynomials. Now suppose that the polynomial itself is the output of a linear map <span class="math inline">\(T:U\to P_2\)</span>. We might know very little about <span class="math inline">\(U\)</span> or how <span class="math inline">\(T\)</span> is defined. Nevertheless,</p>
+<p><span class="math display">\[
+E_0\circ(D\circ T)=(E_0\circ D)\circ T=c_1\circ T.
+\]</span></p>
+<p>In this second argument, the role of a polynomial has disappeared. We regrouped a composite and substituted equal maps. We did not even use linearity.</p>
+<p>The distinction between the two arguments is worth keeping in view. The first establishes a particular fact by inspecting what the maps do to elements. The second explains how that fact can be used in a larger system of maps. A theory of such systems should tell us exactly what the second argument requires.</p>
+<section id="sec-cat-pattern" class="level3" data-number="1.1.1">
+<h3 data-number="1.1.1" class="anchored" data-anchor-id="sec-cat-pattern"><span class="header-section-number">1.1.1</span> A pattern across different subjects</h3>
+<p>If <span class="math inline">\(U,V,W\)</span> are vector spaces, the composite of linear maps <span class="math inline">\(U\to V\to W\)</span> is linear. A parallel statement holds for groups and homomorphisms. In set theory we can dispense with the algebraic structure altogether and compose arbitrary functions. Each subject supplies its own answer to the question of which maps are allowed. Once that question has been answered, the same rules govern the combination of allowed maps.</p>
+<p>For instance, take the additive groups <span class="math inline">\(\mathbb{Z}\)</span>, <span class="math inline">\(\mathbb{Z}/6\mathbb{Z}\)</span> and <span class="math inline">\(\mathbb{Z}/3\mathbb{Z}\)</span>. Write <span class="math inline">\(q_m(n)=[n]_m\)</span>. The rule <span class="math inline">\(r([n]_6)=[n]_3\)</span> makes sense because divisibility by <span class="math inline">\(6\)</span> implies divisibility by <span class="math inline">\(3\)</span>. It preserves addition. Reducing an integer modulo <span class="math inline">\(6\)</span> and then applying <span class="math inline">\(r\)</span> gives exactly the same result as reducing modulo <span class="math inline">\(3\)</span> directly. Thus</p>
+<p><span class="math display">\[
+r\circ q_6=q_3.
+\]</span></p>
+<p>This equation and <a href="#eq-cat-coefficient" class="quarto-xref">Equation&nbsp;<span>1.1</span></a> have the same form. In both cases, a map that was defined directly can also be performed in two stages through a specified intermediate object. In both cases we can carry the equation into a longer calculation by composing on either side with suitably chosen maps.</p>
+<p>There is a further reason to study a whole system of maps. A vector space <span class="math inline">\(V\)</span> can be studied by choosing a basis and writing down coordinates. We can also ask which linear maps enter <span class="math inline">\(V\)</span> from a fixed space, and how these maps change when we apply a linear transformation to <span class="math inline">\(V\)</span>. If the fixed space is <span class="math inline">\(\mathbb{F}\)</span> itself, this question recovers precisely the vectors of <span class="math inline">\(V\)</span>. We will prove this in <a href="#sec-cat-perspective" class="quarto-xref"><span>Section 1.9</span></a>. First we need a language in which the sources and targets of maps matter as much as the maps themselves.</p>
+</section>
+</section>
+<section id="sec-cat-objects" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="sec-cat-objects"><span class="header-section-number">1.2</span> Objects and morphisms</h2>
+<section id="sec-cat-endpoints" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="sec-cat-endpoints"><span class="header-section-number">1.2.1</span> An arrow has two endpoints</h3>
+<p>A <strong>category</strong> <span class="math inline">\(\mathcal{C}\)</span> has a collection of <strong>objects</strong> and a collection of <strong>morphisms</strong>, also called <strong>arrows</strong>. We build up the definition in stages. For now the essential piece of information is that each arrow <span class="math inline">\(f\)</span> has a specified <strong>source</strong> (or <strong>domain</strong>) <span class="math inline">\(A\)</span> and <strong>target</strong> (or <strong>codomain</strong>) <span class="math inline">\(B\)</span>. We write</p>
+<p><span class="math display">\[
+f:A\longrightarrow B,
+\qquad
+\operatorname{dom}(f)=A,
+\qquad
+\operatorname{cod}(f)=B.
+\]</span></p>
+<p>We sometimes write <span class="math inline">\(A\xrightarrow{f}B\)</span> to keep the endpoints visible. We write <span class="math inline">\(\operatorname{Ob}(\mathcal{C})\)</span> for the collection of objects and <span class="math inline">\(\operatorname{Mor}(\mathcal{C})\)</span> for the collection of all arrows.</p>
+<p>In <span class="math inline">\(\mathbf{Set}\)</span> the objects are sets and the arrows are functions. In <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> the objects are vector spaces over the fixed field <span class="math inline">\(\mathbb{F}\)</span> and the arrows are <span class="math inline">\(\mathbb{F}\)</span>-linear maps. A function between the underlying sets of two vector spaces may fail to define an arrow in the latter category. For example, <span class="math inline">\(x\mapsto x+1\)</span> on <span class="math inline">\(\mathbb{F}\)</span> fails to preserve zero.</p>
+<p>Even when the arrows are functions, specifying the rule of evaluation may leave the arrow undetermined. Consider</p>
+<p><span class="math display">\[
+\begin{aligned}
+s &amp;: \mathbb{R}\longrightarrow\mathbb{R}, &amp; x&amp;\longmapsto x^2,\\
+s_+ &amp;: \mathbb{R}\longrightarrow[0,\infty), &amp; x&amp;\longmapsto x^2.
+\end{aligned}
+\]</span></p>
+<p>Their images coincide. Their codomains differ. With the convention that a function carries its specified domain and codomain, these are different arrows of <span class="math inline">\(\mathbf{Set}\)</span>. The distinction has consequences. The square-root function <span class="math inline">\(r:[0,\infty)\to\mathbb{R}\)</span> can immediately follow <span class="math inline">\(s_+\)</span>. To put it after <span class="math inline">\(s\)</span> we must first change the stated target of <span class="math inline">\(s\)</span> or make a different choice of arrow defined on all of <span class="math inline">\(\mathbb{R}\)</span>.</p>
+</section>
+<section id="sec-cat-parallel" class="level3" data-number="1.2.2">
+<h3 data-number="1.2.2" class="anchored" data-anchor-id="sec-cat-parallel"><span class="header-section-number">1.2.2</span> Parallel arrows, composable arrows and equality</h3>
+<p>Arrows <span class="math inline">\(f\)</span> and <span class="math inline">\(g\)</span> are <strong>parallel</strong> if their sources agree and their targets agree. We write <span class="math inline">\(f,g:A\to B\)</span>. Equality of arrows implies that they are parallel. How to establish equality for a particular parallel pair depends on the category. For functions it is enough to check equality at each argument. For linear maps one can often do less, since agreement on a basis implies agreement everywhere.</p>
+<p>Arrows <span class="math inline">\(f:A\to B\)</span> and <span class="math inline">\(g:B\to C\)</span> are <strong>composable in this order</strong> because the target of <span class="math inline">\(f\)</span> is the source of <span class="math inline">\(g\)</span>. Here we ask whether one arrow can follow the other. For parallel arrows we ask whether they can be compared as maps with the same endpoints. The two conditions are independent. Parallel arrows <span class="math inline">\(A\to B\)</span> with <span class="math inline">\(A\ne B\)</span> cannot follow each other. In a path <span class="math inline">\(A\to B\to C\)</span> with three distinct objects, the arrows are composable but fail to be parallel. Two arrows <span class="math inline">\(A\to A\)</span> satisfy both conditions. An arrow from an object to itself is called an <strong>endomorphism</strong> of that object.</p>
+<p>An arrow need not admit an expression <span class="math inline">\(f(a)\)</span>. For instance, for two subspaces <span class="math inline">\(U,W\)</span> of a fixed vector space we can record the fact <span class="math inline">\(U\subseteq W\)</span> by a single arrow <span class="math inline">\(U\to W\)</span>, and give no arrow when the inclusion fails. The entire information in this arrow is the comparison between its endpoints. Later we will take the objects to be nonnegative integers and let appropriately sized matrices serve as arrows. Nothing in the meaning of the word <em>object</em> requires a set of elements on which the arrows act.</p>
+</section>
+<section id="sec-cat-hom" class="level3" data-number="1.2.3">
+<h3 data-number="1.2.3" class="anchored" data-anchor-id="sec-cat-hom"><span class="header-section-number">1.2.3</span> Hom-collections and Hom-sets</h3>
+<p>For fixed objects <span class="math inline">\(A,B\)</span> we collect together all the arrows of the indicated type,</p>
+<p><span class="math display">\[
+\operatorname{Hom}_{\mathcal{C}}(A,B)
+=
+\{f\in\operatorname{Mor}(\mathcal{C})\mid
+  \operatorname{dom}(f)=A,\ \operatorname{cod}(f)=B\}.
+\]</span></p>
+<p>Thus <span class="math inline">\(f:A\to B\)</span> and <span class="math inline">\(f\in\operatorname{Hom}_{\mathcal{C}}(A,B)\)</span> express the same typing information when <span class="math inline">\(\mathcal{C}\)</span> is understood. The notation makes sense for a collection. If every such collection is a set, we call <span class="math inline">\(\mathcal{C}\)</span> <strong>locally small</strong> and speak of <strong>Hom-sets</strong>. We return to the size question in <a href="#sec-cat-size" class="quarto-xref"><span>Section 1.8</span></a>.</p>
+<p>Why should a set have functions as its elements? In elementary set theory a function from <span class="math inline">\(A\)</span> to <span class="math inline">\(B\)</span> can be specified, once its endpoints are fixed, by its graph. This graph is a subset of <span class="math inline">\(A\times B\)</span>. The graphs that contain exactly one pair <span class="math inline">\((a,b)\)</span> for each <span class="math inline">\(a\in A\)</span> form a subset of the power set <span class="math inline">\(\mathcal{P}(A\times B)\)</span>. Each such graph specifies one whole function. In this way we obtain the set <span class="math inline">\(\operatorname{Hom}_{\mathbf{Set}}(A,B)\)</span>.</p>
+<p>For example, there are four elements of <span class="math inline">\(\operatorname{Hom}_{\mathbf{Set}}(\{0,1\},\{0,1\})\)</span>, since we independently choose two outputs. Regard the same two-element set as the field <span class="math inline">\(\mathbb{F}_2\)</span> and as a vector space over itself. Now <span class="math inline">\(\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}_2}}(\mathbb{F}_2,\mathbb{F}_2)\)</span> has two elements. A linear map must send <span class="math inline">\(0\)</span> to <span class="math inline">\(0\)</span>, and either choice of the image of <span class="math inline">\(1\)</span> determines a linear map. The subscript on <span class="math inline">\(\operatorname{Hom}\)</span> records a real mathematical restriction.</p>
+<p>An element of a Hom-set is an arrow of <span class="math inline">\(\mathcal{C}\)</span>. The Hom-set itself is a set we use to describe <span class="math inline">\(\mathcal{C}\)</span>. There is no general requirement that it be an object of <span class="math inline">\(\mathcal{C}\)</span> or carry algebraic operations. In linear algebra we are accustomed to adding linear maps. We will see precisely where that extra structure enters.</p>
+</section>
+</section>
+<section id="sec-cat-composition" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="sec-cat-composition"><span class="header-section-number">1.3</span> Composition of morphisms</h2>
+<section id="sec-cat-composition-types" class="level3" data-number="1.3.1">
+<h3 data-number="1.3.1" class="anchored" data-anchor-id="sec-cat-composition-types"><span class="header-section-number">1.3.1</span> Composition is a family of operations</h3>
+<p>Given functions <span class="math inline">\(f:A\to B\)</span> and <span class="math inline">\(g:B\to C\)</span>, we define a function <span class="math inline">\(g\circ f:A\to C\)</span> by <span class="math inline">\((g\circ f)(a)=g(f(a))\)</span>. There are two aspects to this construction. The matching of the middle object makes evaluation possible, and the result is again a function of the required type. For other kinds of maps, the second assertion can require proof.</p>
+<p>For instance, take linear maps <span class="math inline">\(f:U\to V\)</span> and <span class="math inline">\(g:V\to W\)</span>. For <span class="math inline">\(x,y\in U\)</span> and <span class="math inline">\(\alpha,\beta\in\mathbb{F}\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+(g\circ f)(\alpha x+\beta y)
+  &amp;=g\bigl(\alpha f(x)+\beta f(y)\bigr)\\
+  &amp;=\alpha g(f(x))+\beta g(f(y))\\
+  &amp;=\alpha(g\circ f)(x)+\beta(g\circ f)(y).
+\end{aligned}
+\]</span></p>
+<p>The first line uses linearity of <span class="math inline">\(f\)</span>, the second linearity of <span class="math inline">\(g\)</span>. Thus the result belongs to the collection of arrows we started with. This is <strong>closure under composition</strong>.</p>
+<p>The part we can retain without referring to elements is the following operation, one for each triple <span class="math inline">\(A,B,C\)</span> of objects of <span class="math inline">\(\mathcal{C}\)</span>,</p>
+<p><span id="eq-cat-composition"><span class="math display">\[
+\begin{aligned}
+\operatorname{Hom}_{\mathcal{C}}(B,C)
+\times \operatorname{Hom}_{\mathcal{C}}(A,B)
+&amp;\longrightarrow \operatorname{Hom}_{\mathcal{C}}(A,C),\\
+(g,f)&amp;\longmapsto g\circ f.
+\end{aligned}
+\tag{1.2}\]</span></span></p>
+<p>In a locally small category this is an ordinary function between sets. Each input is an ordered pair of arrows. The output is one specified arrow, even if there are many arrows <span class="math inline">\(A\to C\)</span> to choose from. Outside the locally small setting we understand the same display as a rule on collections.</p>
+<p>The order of the factors agrees with the written formula <span class="math inline">\(g\circ f\)</span>. In the path</p>
+<p><span class="math display">\[
+A\xrightarrow{f}B\xrightarrow{g}C
+\]</span></p>
+<p>one travels from left to right, using <span class="math inline">\(f\)</span> first. To reconstruct this path from <span class="math inline">\(g\circ f\)</span>, read the expression from right to left. The expression <span class="math inline">\(f\circ g\)</span> requires <span class="math inline">\(C=A\)</span> and may therefore be meaningless. Even when both composites exist they can have different endpoints.</p>
+</section>
+<section id="sec-cat-coordinate-composition" class="level3" data-number="1.3.2">
+<h3 data-number="1.3.2" class="anchored" data-anchor-id="sec-cat-coordinate-composition"><span class="header-section-number">1.3.2</span> Linear maps and matrix multiplication</h3>
+<p>Choose bases for finite-dimensional spaces <span class="math inline">\(U,V,W\)</span> of dimensions <span class="math inline">\(n,m,k\)</span>, respectively. Use column vectors and choose the same basis of <span class="math inline">\(V\)</span> for the output of <span class="math inline">\(f\)</span> and the input of <span class="math inline">\(g\)</span>. If <span class="math inline">\(M\)</span> represents <span class="math inline">\(f\)</span> and <span class="math inline">\(N\)</span> represents <span class="math inline">\(g\)</span>, then</p>
+<p><span class="math display">\[
+M\in\mathbb{F}^{m\times n},\qquad
+N\in\mathbb{F}^{k\times m},\qquad
+[g(f(x))]=N(M[x])=(NM)[x].
+\]</span></p>
+<p>Here brackets denote coordinates in the relevant basis. The middle dimension <span class="math inline">\(m\)</span> disappears from the shape of the product <span class="math inline">\(NM\)</span>, which is <span class="math inline">\(k\times n\)</span>. The intermediate <em>space</em> still matters. Two unrelated spaces of the same dimension do not become equal because their coordinates have the same length. Even for a single space <span class="math inline">\(V\)</span>, using different bases at the middle step requires a change-of-coordinates matrix.</p>
+<p>In the bases <span class="math inline">\((1,t,t^2)\)</span> and <span class="math inline">\((1,t)\)</span> from our polynomial example, the differentiation and evaluation matrices give</p>
+<p><span class="math display">\[
+\underbrace{\begin{pmatrix}1&amp;0\end{pmatrix}}_{[E_0]}
+\underbrace{\begin{pmatrix}0&amp;1&amp;0\\0&amp;0&amp;2\end{pmatrix}}_{[D]}
+=
+\underbrace{\begin{pmatrix}0&amp;1&amp;0\end{pmatrix}}_{[c_1]}.
+\]</span></p>
+<p>This is <a href="#eq-cat-coefficient" class="quarto-xref">Equation&nbsp;<span>1.1</span></a> written in coordinates. The equation of linear maps made sense before we chose any bases.</p>
+</section>
+<section id="sec-cat-associativity" class="level3" data-number="1.3.3">
+<h3 data-number="1.3.3" class="anchored" data-anchor-id="sec-cat-associativity"><span class="header-section-number">1.3.3</span> Associativity and paths</h3>
+<p>Consider a path of three arrows</p>
+<p><span class="math display">\[
+A\xrightarrow{f}B\xrightarrow{g}C\xrightarrow{h}D.
+\]</span></p>
+<p>There are two ways to reduce it by composing adjacent arrows. The <strong>associative law</strong> is the assertion that they give the same arrow <span class="math inline">\(A\to D\)</span>,</p>
+<p><span id="eq-cat-assoc"><span class="math display">\[
+h\circ(g\circ f)=(h\circ g)\circ f.
+\tag{1.3}\]</span></span></p>
+<p>For functions, evaluating either side at <span class="math inline">\(a\in A\)</span> gives <span class="math inline">\(h(g(f(a)))\)</span>. This proves the equation in <span class="math inline">\(\mathbf{Set}\)</span> and in any category of structure-preserving functions with ordinary composition and equality. For arrows without an evaluation rule, associativity must be established by other means when we construct the category.</p>
+<p>Associativity changes parentheses while leaving the order of the arrows fixed. To see the difference, take endomorphisms <span class="math inline">\(f(x)=x+1\)</span> and <span class="math inline">\(g(x)=2x\)</span> of <span class="math inline">\(\mathbb{R}\)</span> in <span class="math inline">\(\mathbf{Set}\)</span>. Both orders are possible, but <span class="math inline">\((g\circ f)(0)=2\)</span> and <span class="math inline">\((f\circ g)(0)=1\)</span>. Associativity places no requirement on these two values.</p>
+<div id="lem-cat-path" class="theorem lemma">
+<p><span class="theorem-title"><strong>Lemma 1.1 (Independence of parentheses)</strong></span> Suppose composition is associative. For any finite nonempty path of composable arrows <span class="math inline">\(f_1,\ldots,f_n\)</span> in travel order, every full parenthesization of <span class="math inline">\(f_n\circ\cdots\circ f_1\)</span> gives the same arrow.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>For <span class="math inline">\(n=1,2\)</span> there is nothing to choose. Suppose the result holds for paths shorter than <span class="math inline">\(n\)</span>. We show that every expression equals the one formed by first composing the initial <span class="math inline">\(n-1\)</span> arrows and then applying <span class="math inline">\(f_n\)</span>.</p>
+<p>Look at the last operation in a given parenthesization. It joins a composite <span class="math inline">\(P\)</span> of the first <span class="math inline">\(j\)</span> arrows to a composite <span class="math inline">\(Q\)</span> of the remaining arrows, giving <span class="math inline">\(Q\circ P\)</span>, where <span class="math inline">\(1\le j&lt;n\)</span>. If <span class="math inline">\(j=n-1\)</span>, we already have the desired form by induction. Otherwise <span class="math inline">\(Q\)</span> has at least two factors and fewer than <span class="math inline">\(n\)</span>. By induction we may write <span class="math inline">\(Q=f_n\circ R\)</span>, where <span class="math inline">\(R\)</span> composes the arrows from <span class="math inline">\(f_{j+1}\)</span> through <span class="math inline">\(f_{n-1}\)</span>. Then</p>
+<p><span class="math display">\[
+Q\circ P=(f_n\circ R)\circ P=f_n\circ(R\circ P).
+\]</span></p>
+<p>The inner expression on the right composes precisely the initial <span class="math inline">\(n-1\)</span> arrows. The induction hypothesis makes its value independent of all choices, which proves the assertion.</p>
+</div>
+<p>With only objects, arrows and endpoints we would have a directed graph, possibly with loops and multiple arrows. Composition says what a path <em>does</em> as a single arrow. Associativity makes this independent of how we divide the path into stages. This is why a short calculation can be used inside a longer one.</p>
+</section>
+</section>
+<section id="sec-cat-identities" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="sec-cat-identities"><span class="header-section-number">1.4</span> Identity morphisms</h2>
+<p>A path may also have length zero. If we stay at <span class="math inline">\(A\)</span> without taking a step, we would like the resulting arrow to start and end at <span class="math inline">\(A\)</span> and to leave every adjoining path unchanged. This suggests specifying an arrow</p>
+<p><span class="math display">\[
+\operatorname{id}_A:A\longrightarrow A
+\]</span></p>
+<p>at each object. For every <span class="math inline">\(f:A\to B\)</span> the two <strong>identity laws</strong> are</p>
+<p><span id="eq-cat-units"><span class="math display">\[
+\underbrace{\operatorname{id}_B\circ f=f}_{\text{left identity}},
+\qquad
+\underbrace{f\circ\operatorname{id}_A=f}_{\text{right identity}}.
+\tag{1.4}\]</span></span></p>
+<p>The names refer to the side on which the identity symbol occurs in the formula. The identity used on the left is at the object we reach <em>last</em>. Both equations follow for functions by evaluating them at an arbitrary input and using <span class="math inline">\(\operatorname{id}_A(a)=a\)</span>.</p>
+<p>The identity matrix gives the same lesson in another form. If <span class="math inline">\(M\)</span> is an <span class="math inline">\(m\times n\)</span> matrix, then <span class="math inline">\(I_mM=M=MI_n\)</span>. There is an identity of each size. In a monoid there is one neutral element because the multiplication is defined on every pair. In a category the neutral arrows are indexed by the objects at which they can be used.</p>
+<div id="prp-cat-identity" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1.1 (Uniqueness of the identity)</strong></span> At a fixed object <span class="math inline">\(A\)</span>, at most one endomorphism can act as an identity on all arrows entering and leaving <span class="math inline">\(A\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Let <span class="math inline">\(e,e':A\to A\)</span> both have this property. The composite <span class="math inline">\(e\circ e'\)</span> is defined. Since <span class="math inline">\(e\)</span> acts as a left identity on arrows entering <span class="math inline">\(A\)</span>, we have <span class="math inline">\(e\circ e'=e'\)</span>. Since <span class="math inline">\(e'\)</span> acts as a right identity on arrows leaving <span class="math inline">\(A\)</span>, we have <span class="math inline">\(e\circ e'=e\)</span>. Hence <span class="math inline">\(e=e'\)</span>.</p>
+</div>
+<p>The proof uses two evaluations of the <em>same composite</em>. It does not choose an element of <span class="math inline">\(A\)</span> or even assume such a choice would make sense. Also notice the logical distinction between existence and uniqueness. We will require the existence of an identity at each object. Its uniqueness then follows from the laws. In fact <a href="#prp-cat-identity" class="quarto-xref">Proposition&nbsp;<span>1.1</span></a> did not require associativity.</p>
+</section>
+<section id="sec-cat-formal" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="sec-cat-formal"><span class="header-section-number">1.5</span> The formal definition of a category</h2>
+<div id="def-cat-category" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 1.1 (Category)</strong></span> A <strong>category</strong> <span class="math inline">\(\mathcal{C}\)</span> consists of the following data.</p>
+<ol type="1">
+<li>A collection <span class="math inline">\(\operatorname{Ob}(\mathcal{C})\)</span> of objects.</li>
+<li>A collection <span class="math inline">\(\operatorname{Mor}(\mathcal{C})\)</span> of morphisms, with assignments <span class="math inline">\(\operatorname{dom},\operatorname{cod}:\operatorname{Mor}(\mathcal{C})\to\operatorname{Ob}(\mathcal{C})\)</span> giving each morphism its source and target.</li>
+<li>For each object <span class="math inline">\(A\)</span>, a distinguished arrow <span class="math inline">\(\operatorname{id}_A:A\to A\)</span>.</li>
+<li>For each composable pair <span class="math inline">\(f:A\to B\)</span>, <span class="math inline">\(g:B\to C\)</span>, a specified composite <span class="math inline">\(g\circ f:A\to C\)</span>, as in <a href="#eq-cat-composition" class="quarto-xref">Equation&nbsp;<span>1.2</span></a>.</li>
+</ol>
+<p>These data must satisfy two requirements.</p>
+<ul>
+<li><strong>Associativity.</strong> For every <span class="math inline">\(f:A\to B\)</span>, <span class="math inline">\(g:B\to C\)</span> and <span class="math inline">\(h:C\to D\)</span>, <span class="math display">\[
+(h\circ g)\circ f=h\circ(g\circ f).
+\]</span></li>
+<li><strong>Identity laws.</strong> For every <span class="math inline">\(f:A\to B\)</span>, <span class="math display">\[
+\operatorname{id}_B\circ f=f=f\circ\operatorname{id}_A.
+\]</span></li>
+</ul>
+</div>
+<p>There is an equivalent way to present the data. One may give the objects and, separately for each ordered pair <span class="math inline">\((A,B)\)</span>, the collection <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(A,B)\)</span>. The indices then supply the endpoints. If the same symbol or piece of data occurs in more than one such collection, we regard it as tagged with <span class="math inline">\((A,B)\)</span> to obtain an arrow with unambiguous endpoints. This convention is useful for empty functions, zero matrices and arrows defined by relations.</p>
+<p>The objects specify where arrows may begin and end. The endpoint assignments determine which expressions can be formed. Composition replaces a two-step path by a single arrow, and identities do the same for paths of length zero. By <a href="#lem-cat-path" class="quarto-xref">Lemma&nbsp;<span>1.1</span></a> and the identity laws we can now speak of <strong>the composite of a finite path</strong>, including an empty path at a specified object. Inserting a stay at an intermediate object never changes the answer.</p>
+<section id="sec-cat-check" class="level3" data-number="1.5.1">
+<h3 data-number="1.5.1" class="anchored" data-anchor-id="sec-cat-check"><span class="header-section-number">1.5.1</span> What must be checked in a construction?</h3>
+<p>A proposed category can fail in several logically different ways. Suppose we take all finite-dimensional vector spaces over <span class="math inline">\(\mathbb{F}\)</span> and only the nonzero linear maps between them. Even if we remove the zero space so that the usual identities are available, there is a problem. Take</p>
+<p><span class="math display">\[
+i:\mathbb{F}\to\mathbb{F}^2,\quad x\longmapsto(x,0),
+\qquad
+p:\mathbb{F}^2\to\mathbb{F},\quad (x,y)\longmapsto y.
+\]</span></p>
+<p>Both maps are nonzero, but <span class="math inline">\(p\circ i\)</span> is the zero map. Ordinary composition fails to land in the proposed Hom-set. The failure occurs before one can ask whether the operation is associative.</p>
+<p>For another example, positive integers with addition as composition at a single object have a closed associative operation. An identity <span class="math inline">\(e\)</span> would satisfy <span class="math inline">\(e+1=1\)</span>, which rules out every positive integer. Closure and associativity alone do not supply identities. In <a href="#exr-cat-assoc" class="quarto-xref">Exercise&nbsp;<span>1.3</span></a> we retain identities and closure and ask how few arrows are needed for associativity to fail.</p>
+</section>
+<section id="sec-cat-extra" class="level3" data-number="1.5.2">
+<h3 data-number="1.5.2" class="anchored" data-anchor-id="sec-cat-extra"><span class="header-section-number">1.5.2</span> What is extra structure?</h3>
+<p>In <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> the Hom-set between <span class="math inline">\(U\)</span> and <span class="math inline">\(V\)</span> is itself a vector space. Given <span class="math inline">\(f,g:U\to V\)</span>, the pointwise rule <span class="math inline">\((\alpha f+\beta g)(u)=\alpha f(u)+\beta g(u)\)</span> gives another linear map, by distributivity and linearity. Composition with a fixed linear map on either side respects these linear combinations. For instance, for <span class="math inline">\(h:V\to W\)</span>,</p>
+<p><span class="math display">\[
+h\circ(\alpha f+\beta g)=\alpha(h\circ f)+\beta(h\circ g).
+\]</span></p>
+<p>The expression makes sense because the arrows on each side of the addition sign are parallel and the relevant Hom-set carries addition. In <span class="math inline">\(\mathbf{Set}\)</span> the codomain of a function might be a set of colours with no addition defined. Even when the elements of the target can be multiplied, the analogous operation on arrows may fail.</p>
+<p>For example, let <span class="math inline">\(G\)</span> be a nonabelian group. Multiply the identity homomorphism <span class="math inline">\(G\to G\)</span> pointwise by itself. The result is the function <span class="math inline">\(p(x)=x^2\)</span>. If this were an arrow of <span class="math inline">\(\mathbf{Grp}\)</span>, we would have</p>
+<p><span class="math display">\[
+xyxy=p(xy)=p(x)p(y)=xxyy
+\]</span></p>
+<p>for every <span class="math inline">\(x,y\in G\)</span>. Multiplying on the left by <span class="math inline">\(x^{-1}\)</span> and on the right by <span class="math inline">\(y^{-1}\)</span> gives <span class="math inline">\(yx=xy\)</span>, contradicting the choice of <span class="math inline">\(G\)</span>. Thus pointwise multiplication need not even produce another arrow. This example also distinguishes the operation in the target group from composition of arrows, under which <span class="math inline">\(\operatorname{id}_G\circ\operatorname{id}_G=\operatorname{id}_G\)</span>.</p>
+<p>The distinction can be used as a practical test in a proof. Whenever a step uses addition of maps, a zero arrow, a basis, or evaluation at an element, identify the hypothesis that licenses that step. Regrouping a typed composite, inserting an identity and substituting one equal arrow for another work in every category.</p>
+</section>
+</section>
+<section id="sec-cat-examples" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="sec-cat-examples"><span class="header-section-number">1.6</span> Fundamental examples of categories</h2>
+<section id="sec-cat-structured" class="level3" data-number="1.6.1">
+<h3 data-number="1.6.1" class="anchored" data-anchor-id="sec-cat-structured"><span class="header-section-number">1.6.1</span> Sets and structure-preserving functions</h3>
+<p>The first examples share enough of their proofs to justify isolating the common argument.</p>
+<div id="lem-cat-functions" class="theorem lemma">
+<p><span class="theorem-title"><strong>Lemma 1.2 (Categories built from functions)</strong></span> Suppose each proposed object <span class="math inline">\(A\)</span> has an underlying set <span class="math inline">\(|A|\)</span>. For each <span class="math inline">\(A,B\)</span> choose a collection of functions <span class="math inline">\(|A|\to|B|\)</span> as arrows, tagged by <span class="math inline">\(A,B\)</span>, with equality for fixed endpoints given by equality of functions. Suppose all underlying identity functions are allowed and the ordinary composite of allowed functions with matching objects is allowed. Then ordinary composition and these identities define a category.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>The hypotheses give the required arrows of the correct types. For a path <span class="math inline">\(A\xrightarrow{f}B\xrightarrow{g}C\xrightarrow{h}D\)</span>, the two triple composites both send <span class="math inline">\(a\in|A|\)</span> to <span class="math inline">\(h(g(f(a)))\)</span>. Consequently they are equal as functions with endpoints <span class="math inline">\(A,D\)</span>. The functions <span class="math inline">\(\operatorname{id}_B\circ f\)</span> and <span class="math inline">\(f\circ\operatorname{id}_A\)</span> both send <span class="math inline">\(a\)</span> to <span class="math inline">\(f(a)\)</span> and have the same endpoints as <span class="math inline">\(f\)</span>. This proves both identity laws. These arguments also apply when the source has empty underlying set, since there is just one function from the empty set to each set.</p>
+</div>
+<div id="exm-cat-set" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.1 (Sets)</strong></span> The objects of <span class="math inline">\(\mathbf{Set}\)</span> are sets. All functions <span class="math inline">\(A\to B\)</span> are allowed. The identity of <span class="math inline">\(A\)</span> is <span class="math inline">\(a\mapsto a\)</span> and composition is <span class="math inline">\((g\circ f)(a)=g(f(a))\)</span>. Both are permitted because they are functions with the designated endpoints. The axioms follow from <a href="#lem-cat-functions" class="quarto-xref">Lemma&nbsp;<span>1.2</span></a>.</p>
+<p>For a nonempty set <span class="math inline">\(A\)</span>, the set <span class="math inline">\(\operatorname{Hom}_{\mathbf{Set}}(A,\varnothing)\)</span> is empty. In the other direction the empty graph specifies a unique function <span class="math inline">\(\varnothing\to A\)</span>. In particular, an object need not be reachable by an arrow from every other object.</p>
+</div>
+<div id="exm-cat-vect" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.2 (Vector spaces)</strong></span> In <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> the objects are all vector spaces over <span class="math inline">\(\mathbb{F}\)</span>, of arbitrary dimension, and the arrows are linear transformations over that same field. We use ordinary composition and the identity map <span class="math inline">\(v\mapsto v\)</span>. The identity preserves linear combinations, and the calculation in <a href="#sec-cat-composition-types" class="quarto-xref"><span>Section 1.3.1</span></a> proves closure. Now <a href="#lem-cat-functions" class="quarto-xref">Lemma&nbsp;<span>1.2</span></a> applies.</p>
+<p>Restricting the objects to finite-dimensional spaces and retaining all linear maps between them also gives a category. The zero space is allowed. Its only endomorphism sends <span class="math inline">\(0\)</span> to <span class="math inline">\(0\)</span>, so its identity coincides with its zero endomorphism.</p>
+</div>
+<div id="exm-cat-grp" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.3 (Groups)</strong></span> The objects of <span class="math inline">\(\mathbf{Grp}\)</span> are groups. An arrow <span class="math inline">\(f:G\to H\)</span> is a group homomorphism. The identity function of a group preserves multiplication. If <span class="math inline">\(g:H\to K\)</span> is another homomorphism, then for <span class="math inline">\(x,y\in G\)</span>,</p>
+<p><span class="math display">\[
+(g\circ f)(xy)=g(f(x)f(y))=g(f(x))g(f(y)).
+\]</span></p>
+<p>Thus ordinary function composition is closed, and <a href="#lem-cat-functions" class="quarto-xref">Lemma&nbsp;<span>1.2</span></a> supplies the laws. The identity arrow <span class="math inline">\(\operatorname{id}_G\)</span> is a function on <span class="math inline">\(G\)</span>. The identity element <span class="math inline">\(1_G\)</span> is a member of <span class="math inline">\(G\)</span>. Confusing these two would give the wrong type of answer to the question of what serves as the identity in this category.</p>
+</div>
+<div id="exm-cat-ring" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.4 (Rings with identity)</strong></span> We use <span class="math inline">\(\mathbf{Ring}\)</span> for associative rings with a multiplicative identity, allowing noncommutative rings and the zero ring. An arrow <span class="math inline">\(f:R\to S\)</span> preserves addition and multiplication and satisfies <span class="math inline">\(f(1_R)=1_S\)</span>. These conventions matter. For example, the zero map <span class="math inline">\(\mathbb{Z}\to\mathbb{Z}\)</span> preserves both binary operations but is excluded by the unit requirement.</p>
+<p>The identity function preserves the two operations and <span class="math inline">\(1\)</span>. Given <span class="math inline">\(R\xrightarrow{f}S\xrightarrow{g}T\)</span>, for either operation <span class="math inline">\(\star\in\{+,\cdot\}\)</span> we have</p>
+<p><span class="math display">\[
+(g\circ f)(x\star y)=g(f(x)\star f(y))=g(f(x))\star g(f(y)).
+\]</span></p>
+<p>Also <span class="math inline">\((g\circ f)(1_R)=g(1_S)=1_T\)</span>. Hence ordinary composition is allowed and the axioms follow from <a href="#lem-cat-functions" class="quarto-xref">Lemma&nbsp;<span>1.2</span></a>. Dropping the unit requirement on arrows would give a different category with the same objects.</p>
+</div>
+<div id="exm-cat-top" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.5 (Topological spaces)</strong></span> The objects of <span class="math inline">\(\mathbf{Top}\)</span> are topological spaces and the arrows are continuous maps. A map is continuous exactly when the inverse image of each open set is open. The identity function has this property because <span class="math inline">\(\operatorname{id}_X^{-1}(O)=O\)</span>. For continuous <span class="math inline">\(X\xrightarrow{f}Y\xrightarrow{g}Z\)</span> and open <span class="math inline">\(O\subseteq Z\)</span>,</p>
+<p><span class="math display">\[
+(g\circ f)^{-1}(O)=f^{-1}\bigl(g^{-1}(O)\bigr).
+\]</span></p>
+<p>The inner inverse image is open in <span class="math inline">\(Y\)</span> and the outer inverse image is open in <span class="math inline">\(X\)</span>. This proves closure under ordinary function composition. The remaining laws follow from <a href="#lem-cat-functions" class="quarto-xref">Lemma&nbsp;<span>1.2</span></a>. Here <span class="math inline">\(f^{-1}(O)\)</span> denotes a subset obtained by taking an inverse image, a construction available for every function.</p>
+</div>
+<p>What these examples have in common is a particular <em>method of verification</em>. Their arrow laws are inherited from functions once the proposed structure is preserved. We turn now to examples where different mathematical facts do the work.</p>
+</section>
+<section id="sec-cat-posets" class="level3" data-number="1.6.2">
+<h3 data-number="1.6.2" class="anchored" data-anchor-id="sec-cat-posets"><span class="header-section-number">1.6.2</span> An order relation as a category</h3>
+<p>Let <span class="math inline">\((P,\leq)\)</span> be a partially ordered set. The implication</p>
+<p><span class="math display">\[
+x\leq y\quad\text{and}\quad y\leq z
+\quad\Longrightarrow\quad x\leq z
+\]</span></p>
+<p>has exactly the shape we need for composition. To make this precise, use the elements of <span class="math inline">\(P\)</span> as objects of a category <span class="math inline">\(\mathcal{P}\)</span> and put</p>
+<p><span class="math display">\[
+\operatorname{Hom}_{\mathcal{P}}(x,y)=
+\begin{cases}
+\{\iota_{xy}\} &amp; \text{if }x\leq y,\\
+\varnothing &amp; \text{otherwise}.
+\end{cases}
+\]</span></p>
+<p>The symbol <span class="math inline">\(\iota_{xy}\)</span> records a true comparison with its endpoints. There is only one possible definition for composition when both arrows exist,</p>
+<p><span class="math display">\[
+\iota_{yz}\circ\iota_{xy}=\iota_{xz}.
+\]</span></p>
+<p>Transitivity ensures that the arrow on the right exists. Reflexivity gives <span class="math inline">\(\operatorname{id}_x=\iota_{xx}\)</span>. For <span class="math inline">\(x\leq y\leq z\leq w\)</span>, both parenthesizations have source <span class="math inline">\(x\)</span> and target <span class="math inline">\(w\)</span>, and there is only one arrow with those endpoints. Hence they agree. Likewise both identity composites with <span class="math inline">\(\iota_{xy}\)</span> have to be <span class="math inline">\(\iota_{xy}\)</span>.</p>
+<p>Consider the subspaces of <span class="math inline">\(\mathbb{F}^2\)</span> ordered by inclusion. Let <span class="math inline">\(L\)</span> be the line spanned by <span class="math inline">\((1,0)\)</span>. There is one arrow <span class="math inline">\(L\to\mathbb{F}^2\)</span> in the order category. In <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> there are many linear maps between these particular spaces, since the image of <span class="math inline">\((1,0)\)</span> may be chosen arbitrarily. In the reverse direction there is no comparison arrow <span class="math inline">\(\mathbb{F}^2\to L\)</span>, although there are linear maps in that direction, including the zero map. Choosing the arrows determines which relationships the category records.</p>
+<div id="prp-cat-thin" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1.2 (Categories with at most one arrow between each ordered pair)</strong></span> Let <span class="math inline">\(\mathcal{C}\)</span> be a category with at most one arrow from <span class="math inline">\(A\)</span> to <span class="math inline">\(B\)</span> for each ordered pair of objects. Then any two paths with the same initial and final objects have equal composites. On the objects, the rule</p>
+<p><span class="math display">\[
+A\preceq B \quad\Longleftrightarrow\quad
+\operatorname{Hom}_{\mathcal{C}}(A,B)\ne\varnothing
+\]</span></p>
+<p>is reflexive and transitive.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>A path from <span class="math inline">\(A\)</span> to <span class="math inline">\(B\)</span> gives an element of <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(A,B)\)</span>, including the identity when the path is empty. Any two such elements coincide by the size bound on this collection. The identity on <span class="math inline">\(A\)</span> witnesses <span class="math inline">\(A\preceq A\)</span>. If arrows <span class="math inline">\(A\to B\)</span> and <span class="math inline">\(B\to C\)</span> exist, their composite witnesses <span class="math inline">\(A\preceq C\)</span>.</p>
+</div>
+<p>Such a category is called <strong>thin</strong>. A reflexive, transitive relation is a <strong>preorder</strong>. On a set of objects it gives a thin category by the preceding construction. Antisymmetry was never used. For instance, on the two-element set <span class="math inline">\(\{a,b\}\)</span> declare every comparison true. The resulting category has one arrow for every ordered pair, including <span class="math inline">\(a\to b\)</span> and <span class="math inline">\(b\to a\)</span>, even though <span class="math inline">\(a\ne b\)</span>. Requiring that arrows in both directions force equality of objects is an additional condition that recovers a partial order in this setting.</p>
+</section>
+<section id="sec-cat-monoids" class="level3" data-number="1.6.3">
+<h3 data-number="1.6.3" class="anchored" data-anchor-id="sec-cat-monoids"><span class="header-section-number">1.6.3</span> Monoids and groups as one-object categories</h3>
+<p>A monoid <span class="math inline">\((M,\cdot,1_M)\)</span> is a set with an associative binary operation and a two-sided identity. Compare the typing of multiplication <span class="math inline">\(M\times M\to M\)</span> with <a href="#eq-cat-composition" class="quarto-xref">Equation&nbsp;<span>1.2</span></a>. If there is exactly one object, all three Hom-sets in that display are the same.</p>
+<div id="prp-cat-monoid" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1.3 (The one-object construction)</strong></span> Every monoid <span class="math inline">\(M\)</span> determines a category <span class="math inline">\(\mathcal{B}M\)</span> with one object <span class="math inline">\(*\)</span> and</p>
+<p><span class="math display">\[
+\operatorname{Hom}_{\mathcal{B}M}(*,*)=M,\qquad
+b\circ a=b\cdot a,\qquad
+\operatorname{id}_*=1_M.
+\]</span></p>
+<p>Conversely, the arrows of any locally small one-object category form a monoid under composition.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Every pair of arrows in <span class="math inline">\(\mathcal{B}M\)</span> is composable. The monoid law gives</p>
+<p><span class="math display">\[
+(c\circ b)\circ a=(c\cdot b)\cdot a
+=c\cdot(b\cdot a)=c\circ(b\circ a).
+\]</span></p>
+<p>The equations <span class="math inline">\(1_M\cdot a=a=a\cdot 1_M\)</span> are the identity laws. Conversely, in a one-object category every arrow belongs to <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(*,*)\)</span>, which is a set by local smallness. Defining <span class="math inline">\(b\cdot a=b\circ a\)</span> gives a binary operation on that set. Associativity and the unit law for <span class="math inline">\(\operatorname{id}_*\)</span> are exactly the category axioms.</p>
+</div>
+<p>In the one-object category of <span class="math inline">\((\mathbb{N}_0,+,0)\)</span> there is an arrow for every nonnegative integer. The path consisting of <span class="math inline">\(2\)</span> followed by <span class="math inline">\(5\)</span> has composite <span class="math inline">\(5+2=7\)</span>. The arrow <span class="math inline">\(0\)</span> represents the empty path. A single object thus allows arbitrarily many distinct arrows. This is quite different from the one-object poset.</p>
+<p>Order matters for the convention in <a href="#prp-cat-monoid" class="quarto-xref">Proposition&nbsp;<span>1.3</span></a>. If the monoid consists of words with ordinary concatenation, following the arrow labelled <span class="math inline">\(a\)</span> by the arrow labelled <span class="math inline">\(b\)</span> gives the word <span class="math inline">\(ba\)</span> under our convention. Writing the factors in travel order would define a different multiplication rule in general.</p>
+<p>A group <span class="math inline">\(G\)</span> is in particular a monoid. In <span class="math inline">\(\mathcal{B}G\)</span> the objects, arrows, composition and identity are as above, and every arrow <span class="math inline">\(a\)</span> has an arrow <span class="math inline">\(a^{-1}\)</span> satisfying <span class="math inline">\(a^{-1}\circ a=1_G=a\circ a^{-1}\)</span>. These extra equations use the group axioms. The category axioms alone allow, for example, the arrow <span class="math inline">\(2\)</span> in the additive monoid above, for which there is no nonnegative integer <span class="math inline">\(n\)</span> satisfying <span class="math inline">\(n+2=0\)</span>.</p>
+<p>It is useful to hold two appearances of a group side by side. In <span class="math inline">\(\mathbf{Grp}\)</span>, <span class="math inline">\(G\)</span> is one object among many and an arrow <span class="math inline">\(G\to G\)</span> is a homomorphism. In <span class="math inline">\(\mathcal{B}G\)</span>, the group elements themselves are the arrows of the unique object. For the two-element group written additively, the arrow <span class="math inline">\(1\)</span> in the second description satisfies <span class="math inline">\(1\circ 1=0\)</span>. The identity in this description is the group element <span class="math inline">\(0\)</span>.</p>
+<p>The same reasoning applies locally inside any locally small category. Fix an object <span class="math inline">\(A\)</span>. All endomorphisms of <span class="math inline">\(A\)</span> are mutually composable, so</p>
+<p><span class="math display">\[
+\operatorname{End}_{\mathcal{C}}(A)
+:=\operatorname{Hom}_{\mathcal{C}}(A,A)
+\]</span></p>
+<p>is a monoid under composition, with unit <span class="math inline">\(\operatorname{id}_A\)</span>. In particular, square matrices of a fixed size form a monoid. Allowing rectangular matrices of varying sizes will bring back the role of endpoints.</p>
+</section>
+<section id="sec-cat-discrete" class="level3" data-number="1.6.4">
+<h3 data-number="1.6.4" class="anchored" data-anchor-id="sec-cat-discrete"><span class="header-section-number">1.6.4</span> Discrete, empty and terminal categories</h3>
+<p>The <strong>discrete category</strong> on a set <span class="math inline">\(S\)</span>, denoted <span class="math inline">\(\operatorname{Disc}(S)\)</span>, has the elements of <span class="math inline">\(S\)</span> as objects and just the identities as arrows. Thus <span class="math inline">\(\operatorname{Hom}_{\operatorname{Disc}(S)}(x,y)\)</span> is empty for <span class="math inline">\(x\ne y\)</span> and has the single member <span class="math inline">\(\operatorname{id}_x\)</span> for <span class="math inline">\(x=y\)</span>. The only composites to define are <span class="math inline">\(\operatorname{id}_x\circ\operatorname{id}_x=\operatorname{id}_x\)</span>. The identity laws follow at once, and both ways of composing any triple give the same identity. This is the order category for equality on <span class="math inline">\(S\)</span>.</p>
+<p>Two cases are important enough to name.</p>
+<ul>
+<li>The <strong>empty category</strong> <span class="math inline">\(\mathbf{0}=\operatorname{Disc}(\varnothing)\)</span> has no objects and no arrows. There are no objects for which an identity is required and no composable pairs or triples. Each axiom holds vacuously.</li>
+<li>The <strong>terminal category</strong> <span class="math inline">\(\mathbf{1}=\operatorname{Disc}(\{*\})\)</span> has one object and one arrow, its identity. Its composition is forced. The reason for the name will become clear once we have defined maps between categories.</li>
+</ul>
+<p>Distinguish <span class="math inline">\(\mathbf{0}\)</span> from the category consisting of the empty set and all functions from it to itself. The latter has one object, namely <span class="math inline">\(\varnothing\)</span>, and one arrow, the empty function. Counting elements <em>of</em> an object and counting objects <em>of</em> a category are different operations.</p>
+</section>
+<section id="sec-cat-matrices" class="level3" data-number="1.6.5">
+<h3 data-number="1.6.5" class="anchored" data-anchor-id="sec-cat-matrices"><span class="header-section-number">1.6.5</span> Rectangular matrices as arrows</h3>
+<div id="exm-cat-matrices" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.6 (The matrix category)</strong></span> The objects of <span class="math inline">\(\mathbf{Mat}_{\mathbb{F}}\)</span> are the nonnegative integers. An arrow <span class="math inline">\(M:n\to m\)</span> is an <span class="math inline">\(m\times n\)</span> matrix over <span class="math inline">\(\mathbb{F}\)</span>. We put</p>
+<p><span class="math display">\[
+\operatorname{Hom}_{\mathbf{Mat}_{\mathbb{F}}}(n,m)=\mathbb{F}^{m\times n},
+\qquad N\circ M=NM,\qquad \operatorname{id}_n=I_n.
+\]</span></p>
+<p>An arrow has as many columns as its source and as many rows as its target. For <span class="math inline">\(M:n\to m\)</span> and <span class="math inline">\(N:m\to k\)</span>, the product is <span class="math inline">\(k\times n\)</span> and hence has the required type.</p>
+</div>
+<p>To verify associativity, take also <span class="math inline">\(L:k\to\ell\)</span>. For <span class="math inline">\(1\le i\le\ell\)</span> and <span class="math inline">\(1\le j\le n\)</span>, finite distributivity gives</p>
+<p><span class="math display">\[
+\begin{aligned}
+((LN)M)_{ij}
+&amp;=\sum_{r=1}^{m}\left(\sum_{s=1}^{k}L_{is}N_{sr}\right)M_{rj}\\
+&amp;=\sum_{s=1}^{k}L_{is}\left(\sum_{r=1}^{m}N_{sr}M_{rj}\right)
+=(L(NM))_{ij}.
+\end{aligned}
+\]</span></p>
+<p>We distributed the products, interchanged two finite sums and regrouped the scalar factors. This proves associativity. The entries of <span class="math inline">\(I_m\)</span> are <span class="math inline">\(1\)</span> on the diagonal and <span class="math inline">\(0\)</span> elsewhere, so <span class="math inline">\((I_mM)_{ij}=M_{ij}\)</span> and similarly <span class="math inline">\((MI_n)_{ij}=M_{ij}\)</span>.</p>
+<p>What happens at <span class="math inline">\(0\)</span>? An <span class="math inline">\(m\times 0\)</span> matrix has no columns, so there is exactly one such matrix for each <span class="math inline">\(m\)</span>. The corresponding statement holds for <span class="math inline">\(0\times n\)</span> matrices. We retain the shape even when there are no entries. Composing <span class="math inline">\(n\to 0\to m\)</span> produces the <span class="math inline">\(m\times n\)</span> zero matrix because each entry is an empty sum. The unique <span class="math inline">\(0\times 0\)</span> matrix serves as <span class="math inline">\(I_0\)</span>. The calculations above hold with these conventions, with equality of matrices of the same empty shape automatic.</p>
+<p>The arrow <span class="math inline">\(M:n\to m\)</span> determines a linear map <span class="math inline">\(\mathbb{F}^n\to\mathbb{F}^m\)</span> by <span class="math inline">\(x\mapsto Mx\)</span>. Conversely, the images of the standard basis vectors are the columns that recover <span class="math inline">\(M\)</span> from this linear map. For <span class="math inline">\(n=0\)</span>, the empty list of columns gives the unique map from the zero space. We have therefore identified each matrix Hom-set with a set of linear maps in a way that respects identities and composition. We will return to this compatibility in the next chapter.</p>
+</section>
+</section>
+<section id="sec-cat-diagrams" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="sec-cat-diagrams"><span class="header-section-number">1.7</span> Commutative diagrams</h2>
+<section id="sec-cat-paths" class="level3" data-number="1.7.1">
+<h3 data-number="1.7.1" class="anchored" data-anchor-id="sec-cat-paths"><span class="header-section-number">1.7.1</span> Diagrams as equations between paths</h3>
+<p>An equation such as <span class="math inline">\(E_0\circ D=c_1\)</span> says that two routes from one object to another lead to the same arrow. Writing the shared objects only once makes the choices of route visible. We obtain the following triangle.</p>
+<p><span id="eq-cat-poly-triangle"><span class="math display">\[
+\begin{array}{ccc}
+P_2 &amp; \xrightarrow{\ D\ } &amp; P_1\\
+&amp; {\scriptstyle c_1}\,\searrow &amp; \phantom{\scriptstyle E_0}\,\big\downarrow\,{\scriptstyle E_0}\\
+&amp; &amp; \mathbb{F}
+\end{array}
+\tag{1.5}\]</span></span></p>
+<p>A <strong>diagram</strong> displays a selection of objects at its vertices and a specified morphism on each directed edge. A <strong>directed path</strong> follows consecutive edges in their indicated directions. Its value is the composite in travel order, with the convention that a path of length zero at <span class="math inline">\(A\)</span> has value <span class="math inline">\(\operatorname{id}_A\)</span>.</p>
+<div id="def-cat-commute" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 1.2 (Commutativity)</strong></span> A diagram <strong>commutes</strong> if, for every two directed paths in the diagram with the same starting vertex and the same ending vertex, their composites are equal.</p>
+</div>
+<p>Here the endpoints are vertices of the drawing. Different vertices can carry the same object. When we intend only particular regions of a larger drawing to commute, we will specify the corresponding path equations.</p>
+<p>For a triangle with edges <span class="math inline">\(A\xrightarrow{f}B\)</span>, <span class="math inline">\(B\xrightarrow{g}C\)</span> and <span class="math inline">\(A\xrightarrow{h}C\)</span>, the only comparison between distinct paths is <span class="math inline">\(g\circ f=h\)</span>. In <a href="#eq-cat-poly-triangle" class="quarto-xref">Equation&nbsp;<span>1.5</span></a> this is exactly the equation we proved by differentiation. To check a diagram, first write down the competing paths and their types, then decide what will prove equality in the given category. Drawing arrows by itself proves no equation.</p>
+</section>
+<section id="sec-cat-squares" class="level3" data-number="1.7.2">
+<h3 data-number="1.7.2" class="anchored" data-anchor-id="sec-cat-squares"><span class="header-section-number">1.7.2</span> Commutative squares</h3>
+<p>A square has two routes along its boundary from the upper left to the lower right. Its commutativity is expressed by the equation alongside it.</p>
+<p><span id="eq-cat-square"><span class="math display">\[
+\begin{array}{ccc}
+A &amp; \xrightarrow{\quad f\quad} &amp; B\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} &amp; &amp; \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v}\\
+C &amp; \xrightarrow{\quad g\quad} &amp; D
+\end{array}
+\qquad\qquad
+v\circ f=g\circ u.
+\tag{1.6}\]</span></span></p>
+<p>Both expressions belong to <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(A,D)\)</span>. The equation is meaningful even when <span class="math inline">\(B\)</span> and <span class="math inline">\(C\)</span> are entirely different objects. It says that moving across and then down has the same effect as moving down and then across. Nothing here licenses travelling backwards along an edge.</p>
+<div id="exm-cat-coordinate-square" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.7 (Differentiation in two descriptions)</strong></span> Let <span class="math inline">\(K_2:P_2\to\mathbb{F}^3\)</span> and <span class="math inline">\(K_1:P_1\to\mathbb{F}^2\)</span> send polynomials to their coefficient columns, in increasing order of degree. Write the columns as tuples for readability. Define <span class="math inline">\(\delta(a,b,c)=(b,2c)\)</span>. In <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> consider</p>
+<p><span class="math display">\[
+\begin{array}{ccc}
+P_2 &amp; \xrightarrow{\quad D\quad} &amp; P_1\\
+{\scriptstyle K_2}\,\big\downarrow\,\phantom{\scriptstyle K_2} &amp; &amp; \phantom{\scriptstyle K_1}\,\big\downarrow\,{\scriptstyle K_1}\\
+\mathbb{F}^3 &amp; \xrightarrow{\quad \delta\quad} &amp; \mathbb{F}^2 .
+\end{array}
+\]</span></p>
+<p>For every <span class="math inline">\(p=a+bt+ct^2\)</span> we have</p>
+<p><span class="math display">\[
+(K_1\circ D)(p)=K_1(b+2ct)=(b,2c)=(\delta\circ K_2)(p).
+\]</span></p>
+<p>The square commutes. It expresses precisely what it means here for the calculation in coordinates to implement differentiation.</p>
+</div>
+<div id="exm-cat-bad-square" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1.8 (A square that fails to commute)</strong></span> Keep the three other arrows and replace the bottom arrow by <span class="math inline">\(\delta'(a,b,c)=(b,c)\)</span>. This map is linear and has the correct endpoints. The resulting square is</p>
+<p><span class="math display">\[
+\begin{array}{ccc}
+P_2 &amp; \xrightarrow{\quad D\quad} &amp; P_1\\
+{\scriptstyle K_2}\,\big\downarrow\,\phantom{\scriptstyle K_2} &amp; &amp; \phantom{\scriptstyle K_1}\,\big\downarrow\,{\scriptstyle K_1}\\
+\mathbb{F}^3 &amp; \xrightarrow{\quad \delta'\quad} &amp; \mathbb{F}^2 .
+\end{array}
+\]</span></p>
+<p>At <span class="math inline">\(p=t^2\)</span> the upper route gives <span class="math inline">\((0,2)\)</span> and the lower route gives <span class="math inline">\((0,1)\)</span>. These differ over every field, including fields of characteristic two, where <span class="math inline">\(2=0\)</span>. Testing only <span class="math inline">\(1\)</span> and <span class="math inline">\(t\)</span> would have missed the error.</p>
+</div>
+<p>In an order category the situation is simpler. Suppose <span class="math inline">\(U,V,W,X\)</span> are subspaces of one vector space and <span class="math inline">\(U\subseteq V\subseteq X\)</span> and <span class="math inline">\(U\subseteq W\subseteq X\)</span>. The square with these four inclusions commutes by <a href="#prp-cat-thin" class="quarto-xref">Proposition&nbsp;<span>1.2</span></a>. Both routes give the unique comparison <span class="math inline">\(U\to X\)</span>. The work here consists in checking that the arrows exist. No calculation on vectors remains.</p>
+</section>
+<section id="sec-cat-pasting" class="level3" data-number="1.7.3">
+<h3 data-number="1.7.3" class="anchored" data-anchor-id="sec-cat-pasting"><span class="header-section-number">1.7.3</span> Using one diagram inside another</h3>
+<p>Suppose the two small squares in the following diagram commute.</p>
+<p><span id="eq-cat-paste"><span class="math display">\[
+\begin{array}{ccccc}
+A &amp; \xrightarrow{\quad f\quad} &amp; B &amp; \xrightarrow{\quad g\quad} &amp; C\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} &amp; &amp; \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v} &amp; &amp; \phantom{\scriptstyle w}\,\big\downarrow\,{\scriptstyle w}\\
+A' &amp; \xrightarrow{\quad f'\quad} &amp; B' &amp; \xrightarrow{\quad g'\quad} &amp; C'
+\end{array}
+\tag{1.7}\]</span></span></p>
+<div id="prp-cat-paste" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1.4 (Pasting two squares)</strong></span> In <a href="#eq-cat-paste" class="quarto-xref">Equation&nbsp;<span>1.7</span></a>, commutativity of the left and right squares implies commutativity of the outer rectangle.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>The hypotheses are <span class="math inline">\(v\circ f=f'\circ u\)</span> and <span class="math inline">\(w\circ g=g'\circ v\)</span>. We need an equation of arrows <span class="math inline">\(A\to C'\)</span>. Starting along the top row, we obtain</p>
+<p><span class="math display">\[
+\begin{aligned}
+w\circ(g\circ f)
+&amp;= (w\circ g)\circ f &amp;&amp;\text{by associativity}\\
+&amp;= (g'\circ v)\circ f &amp;&amp;\text{by the right square}\\
+&amp;= g'\circ(v\circ f) &amp;&amp;\text{by associativity}\\
+&amp;= g'\circ(f'\circ u) &amp;&amp;\text{by the left square}\\
+&amp;= (g'\circ f')\circ u &amp;&amp;\text{by associativity}.
+\end{aligned}
+\]</span></p>
+<p>The final expression is the other route around the rectangle.</p>
+</div>
+<p>The common middle edge <span class="math inline">\(v\)</span> was essential to the proof, although it has disappeared from the conclusion. One cannot generally reverse the argument. For a concrete test, take every vertex to carry the set <span class="math inline">\(\{0,1\}\)</span>. Let <span class="math inline">\(f,g,u,w,f',g'\)</span> all be the identity and let <span class="math inline">\(v\)</span> exchange <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>. The outer paths are both identities, whereas each small square compares the exchange map with the identity. Both small squares fail to commute.</p>
+<p>The idea behind pasting is the same one used in the opening calculation with <span class="math inline">\(T\)</span>. To replace equal subpaths inside a longer path, group the factors so that the subpath is a single expression, substitute its equal, and then regroup. <a href="#lem-cat-path" class="quarto-xref">Lemma&nbsp;<span>1.1</span></a> justifies suppressing the intermediate parentheses once this procedure is familiar.</p>
+</section>
+</section>
+<section id="sec-cat-size" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="sec-cat-size"><span class="header-section-number">1.8</span> Small and locally small categories</h2>
+<p>The notation <span class="math inline">\(\operatorname{Hom}_{\mathbf{Set}}(A,B)\)</span> raises two different size questions. Can we form the set of all functions between <em>these two</em> sets? Can we form a set of <em>all</em> sets so as to obtain the objects of <span class="math inline">\(\mathbf{Set}\)</span>? We answered the first question affirmatively in <a href="#sec-cat-hom" class="quarto-xref"><span>Section 1.2.3</span></a>. The second answer is negative in the usual set-theoretic setting.</p>
+<p>Indeed, suppose that a set <span class="math inline">\(S\)</span> contained every set. By forming a subset we could define</p>
+<p><span class="math display">\[
+R=\{x\in S\mid x\notin x\}.
+\]</span></p>
+<p>Since <span class="math inline">\(R\)</span> would itself be a set, <span class="math inline">\(R\in S\)</span>. The defining condition would then say <span class="math inline">\(R\in R\)</span> exactly when <span class="math inline">\(R\notin R\)</span>, a contradiction. Thus the phrase “all sets” describes a collection that cannot itself be a set. Such a collection is called a <strong>proper class</strong>. We use <em>collection</em> when we do not need to decide between a set and a proper class.</p>
+<div id="def-cat-size" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 1.3 (Size conventions)</strong></span> A category <span class="math inline">\(\mathcal{C}\)</span> is <strong>small</strong> if both <span class="math inline">\(\operatorname{Ob}(\mathcal{C})\)</span> and <span class="math inline">\(\operatorname{Mor}(\mathcal{C})\)</span> are sets. It is <strong>locally small</strong> if <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(A,B)\)</span> is a set for every fixed pair of objects <span class="math inline">\(A,B\)</span>. We call a category <strong>large</strong> if it is not small.</p>
+</div>
+<p>Under this convention, “large” and “locally small” are compatible. Local smallness bounds each individual collection of parallel arrows. It gives no single set in which all objects have to lie.</p>
+<div id="prp-cat-size" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1.5 (From local to global size)</strong></span> Every small category is locally small. A locally small category whose objects form a set is small.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>In a small category each Hom-collection is a subset of the set of all morphisms. For the other assertion, put <span class="math inline">\(S=\operatorname{Ob}(\mathcal{C})\)</span>. If <span class="math inline">\(S\)</span> is a set then <span class="math inline">\(S\times S\)</span> is a set. For each <span class="math inline">\((A,B)\)</span> in this indexing set, local smallness supplies the set <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(A,B)\)</span>. The union</p>
+<p><span class="math display">\[
+\bigcup_{(A,B)\in S\times S}\operatorname{Hom}_{\mathcal{C}}(A,B)
+\]</span></p>
+<p>is a set because it is a set-indexed union of sets. With endpoints attached to arrows as in <a href="#def-cat-category" class="quarto-xref">Definition&nbsp;<span>1.1</span></a>, this is precisely the collection of all morphisms.</p>
+</div>
+<p>In particular, <span class="math inline">\(\mathbf{Set}\)</span> is large because its objects form a proper class, and locally small because functions with fixed endpoints can be collected into a set. Similarly, for two specified groups, homomorphisms form a subset of the set of functions between their underlying sets. The same subset argument works for linear maps, ring homomorphisms and continuous maps. These familiar categories are all locally small.</p>
+<p>The matrix category <span class="math inline">\(\mathbf{Mat}_{\mathbb{F}}\)</span> is small. Its objects form the set <span class="math inline">\(\mathbb{N}_0\)</span>, and each matrix of a fixed shape is a function from a finite index set to the fixed set <span class="math inline">\(\mathbb{F}\)</span>. Apply <a href="#prp-cat-size" class="quarto-xref">Proposition&nbsp;<span>1.5</span></a>. The category of a set-sized poset and the one-object category of a monoid are also small. Thus <em>small</em> permits infinitely many objects and infinitely many arrows, even between a single pair of objects.</p>
+<p>The size distinction has a concrete use in what follows. It permits us to fix an object <span class="math inline">\(X\)</span> in a category as large as <span class="math inline">\(\mathbf{Set}\)</span> and still perform ordinary set-theoretic constructions with the arrows <span class="math inline">\(X\to A\)</span> for each chosen <span class="math inline">\(A\)</span>.</p>
+</section>
+<section id="sec-cat-perspective" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="sec-cat-perspective"><span class="header-section-number">1.9</span> The relational perspective</h2>
+<p>Suppose we want to express the assertion <span class="math inline">\(f(a)=b\)</span> in a language that only permits objects, arrows, identities, composition and equality. At first this looks impossible. The expression <span class="math inline">\(a\)</span> stands for an element, and the formal definition of a category has no variable for an element of an object. In <span class="math inline">\(\mathbf{Set}\)</span> there is a way to turn the whole statement into an equation between arrows.</p>
+<section id="sec-cat-elements" class="level3" data-number="1.9.1">
+<h3 data-number="1.9.1" class="anchored" data-anchor-id="sec-cat-elements"><span class="header-section-number">1.9.1</span> An element as a choice of one value</h3>
+<p>Fix a singleton <span class="math inline">\(S=\{*\}\)</span>. To give a function <span class="math inline">\(S\to A\)</span> we must choose the value at <span class="math inline">\(*\)</span>. This is all the information the function can contain. The proposed correspondence is</p>
+<p><span class="math display">\[
+a\in A\quad\longleftrightarrow\quad
+g_a:\{*\}\longrightarrow A,\qquad g_a(*)=a.
+\]</span></p>
+<div id="prp-cat-points" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1.6 (Elements of a set)</strong></span> For every set <span class="math inline">\(A\)</span> the following two maps are inverse to each other.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\eta_A:A&amp;\longrightarrow\operatorname{Hom}_{\mathbf{Set}}(S,A),
+&amp;a&amp;\longmapsto g_a,\\
+\varepsilon_A:\operatorname{Hom}_{\mathbf{Set}}(S,A)&amp;\longrightarrow A,
+&amp;g&amp;\longmapsto g(*).
+\end{aligned}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>For <span class="math inline">\(a\in A\)</span> one has <span class="math inline">\(\varepsilon_A(\eta_A(a))=g_a(*)=a\)</span>. In the other direction, given <span class="math inline">\(g:S\to A\)</span>, the function <span class="math inline">\(\eta_A(\varepsilon_A(g))=g_{g(*)}\)</span> sends <span class="math inline">\(*\)</span> to <span class="math inline">\(g(*)\)</span>. Since <span class="math inline">\(*\)</span> is the only element of the domain, <span class="math inline">\(g_{g(*)}=g\)</span>. These are the two inverse equations. For <span class="math inline">\(A=\varnothing\)</span> there are no elements and no functions <span class="math inline">\(S\to A\)</span>, so the same equations hold for the two empty sets.</p>
+</div>
+<p>A bijection would already tell us that these two sets have the same size. This particular bijection tells us more. If <span class="math inline">\(f:A\to B\)</span> is any function, then</p>
+<p><span id="eq-cat-elements"><span class="math display">\[
+f\circ g_a=g_{f(a)}.
+\tag{1.8}\]</span></span></p>
+<p>Indeed, both sides send <span class="math inline">\(*\)</span> to <span class="math inline">\(f(a)\)</span>. Consequently <span class="math inline">\(f(a)=b\)</span> is equivalent to <span class="math inline">\(f\circ g_a=g_b\)</span>. One implication uses the displayed equation. The converse follows by evaluating the equality at <span class="math inline">\(*\)</span>. Here is the full translation.</p>
+<p><span class="math display">\[
+\begin{array}{ccc}
+S &amp; \xrightarrow{\ g_a\ } &amp; A\\
+&amp; {\scriptstyle g_b}\,\searrow &amp; \phantom{\scriptstyle f}\,\big\downarrow\,{\scriptstyle f}\\
+&amp; &amp; B
+\end{array}
+\qquad\text{commutes exactly when}\qquad f(a)=b.
+\]</span></p>
+<p>Thus we can apply a function to an element by composing two arrows. Once we have translated the statement, we can reason with the triangle using only the laws of a category.</p>
+</section>
+<section id="sec-cat-vectors" class="level3" data-number="1.9.2">
+<h3 data-number="1.9.2" class="anchored" data-anchor-id="sec-cat-vectors"><span class="header-section-number">1.9.2</span> A vector as the image of one scalar</h3>
+<p>Try to repeat the construction for a vector space <span class="math inline">\(V\)</span>. A one-element vector space has only the zero vector, which every linear map must send to zero. There is exactly one linear map from that space to <span class="math inline">\(V\)</span>, regardless of how many vectors <span class="math inline">\(V\)</span> contains. The set-theoretic singleton has lost its ability to record an arbitrary choice.</p>
+<p>The relevant feature of the singleton was that giving a map out of it amounts to making one unrestricted choice. In linear algebra a map can be specified by choosing the images of basis vectors freely. We therefore want a vector space with <strong>one basis vector</strong>. The field <span class="math inline">\(\mathbb{F}\)</span>, considered as a vector space over itself, comes with a distinguished basis <span class="math inline">\((1)\)</span>.</p>
+<div id="prp-cat-vectors" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1.7 (Vectors and maps from the ground field)</strong></span> For every <span class="math inline">\(\mathbb{F}\)</span>-vector space <span class="math inline">\(V\)</span> there is a canonical bijection between the underlying set <span class="math inline">\(|V|\)</span> and <span class="math inline">\(\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V)\)</span>. It sends <span class="math inline">\(v\)</span> to the linear map</p>
+<p><span class="math display">\[
+S_v:\mathbb{F}\longrightarrow V,\qquad S_v(\lambda)=\lambda v.
+\]</span></p>
+<p>The inverse sends a linear map <span class="math inline">\(S:\mathbb{F}\to V\)</span> to <span class="math inline">\(S(1)\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>First the formula really defines an arrow. For <span class="math inline">\(\alpha,\beta,\lambda,\mu\in\mathbb{F}\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+S_v(\alpha\lambda+\beta\mu)
+&amp;=(\alpha\lambda+\beta\mu)v\\
+&amp;=\alpha S_v(\lambda)+\beta S_v(\mu).
+\end{aligned}
+\]</span></p>
+<p>Evaluating at <span class="math inline">\(1\)</span> yields <span class="math inline">\(S_v(1)=v\)</span>, so we recover the vector from the arrow. Conversely, for any linear <span class="math inline">\(S:\mathbb{F}\to V\)</span> and any <span class="math inline">\(\lambda\in\mathbb{F}\)</span>,</p>
+<p><span class="math display">\[
+S_{S(1)}(\lambda)=\lambda S(1)=S(\lambda\cdot 1)=S(\lambda).
+\]</span></p>
+<p>Thus the arrow reconstructed from <span class="math inline">\(S(1)\)</span> is <span class="math inline">\(S\)</span> itself. Both inverse equations hold.</p>
+</div>
+<p>The bijection is <em>canonical</em> in the following sense. It uses the distinguished scalar <span class="math inline">\(1\)</span> in the source and requires no choice of basis in <span class="math inline">\(V\)</span>. If instead we chose an abstract one-dimensional space <span class="math inline">\(L\)</span>, evaluation at a chosen nonzero <span class="math inline">\(e\in L\)</span> would still give a bijection. Replacing <span class="math inline">\(e\)</span> by <span class="math inline">\(\alpha e\)</span> for <span class="math inline">\(\alpha\ne 0\)</span> rescales the output according to <span class="math inline">\(S\mapsto\alpha S(e)\)</span>. The role of the specified vector in the source deserves attention.</p>
+<p>There is even a linear statement available. Using the vector space operations on the Hom-set, we have</p>
+<p><span class="math display">\[
+S_{\alpha v+\beta w}(\lambda)
+=\lambda(\alpha v+\beta w)
+=(\alpha S_v+\beta S_w)(\lambda).
+\]</span></p>
+<p>Hence <span class="math inline">\(v\mapsto S_v\)</span> is linear. With this additional structure the bijection gives the familiar vector space isomorphism</p>
+<p><span class="math display">\[
+V\cong\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V).
+\]</span></p>
+<p>Here <span class="math inline">\(\cong\)</span> has its ordinary linear algebra meaning. The assertion of linearity uses the extra structure singled out in <a href="#sec-cat-extra" class="quarto-xref"><span>Section 1.5.2</span></a>.</p>
+</section>
+<section id="sec-cat-apply" class="level3" data-number="1.9.3">
+<h3 data-number="1.9.3" class="anchored" data-anchor-id="sec-cat-apply"><span class="header-section-number">1.9.3</span> Applying a transformation by composition</h3>
+<p>For <span class="math inline">\(T:V\to W\)</span> linear we have an equality of arrows <span class="math inline">\(\mathbb{F}\to W\)</span>,</p>
+<p><span id="eq-cat-vectors"><span class="math display">\[
+T\circ S_v=S_{T(v)}.
+\tag{1.9}\]</span></span></p>
+<p>In fact <span class="math inline">\((T\circ S_v)(\lambda)=T(\lambda v)=\lambda T(v)\)</span>. The form of this equation is exactly that of <a href="#eq-cat-elements" class="quarto-xref">Equation&nbsp;<span>1.8</span></a>. The argument now uses linearity at a specific step.</p>
+<p>To see the full extent of the compatibility, abbreviate the set <span class="math inline">\(\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V)\)</span> by <span class="math inline">\(H_V\)</span> for this discussion, and let <span class="math inline">\(\sigma_V(v)=S_v\)</span>. Define the ordinary function <span class="math inline">\(T_*:H_V\to H_W\)</span> by <span class="math inline">\(S\mapsto T\circ S\)</span>. The square below lives in <span class="math inline">\(\mathbf{Set}\)</span>, where <span class="math inline">\(|T|\)</span> denotes the underlying function of <span class="math inline">\(T\)</span>.</p>
+<p><span id="eq-cat-probe-square"><span class="math display">\[
+\begin{array}{ccc}
+|V| &amp; \xrightarrow{\quad |T|\quad} &amp; |W|\\
+{\scriptstyle \sigma_V}\,\big\downarrow\,\phantom{\scriptstyle \sigma_V} &amp; &amp; \phantom{\scriptstyle \sigma_W}\,\big\downarrow\,{\scriptstyle \sigma_W}\\
+H_V &amp; \xrightarrow{\quad T_*\quad} &amp; H_W
+\end{array}
+\tag{1.10}\]</span></span></p>
+<p>Following the upper route sends <span class="math inline">\(v\)</span> to <span class="math inline">\(S_{T(v)}\)</span>. Following the lower route sends it to <span class="math inline">\(T\circ S_v\)</span>. Thus <a href="#eq-cat-vectors" class="quarto-xref">Equation&nbsp;<span>1.9</span></a> proves commutativity for every <span class="math inline">\(T\)</span>. Translating vectors into arrows works coherently with the transformations we want to study.</p>
+<p>For example, take <span class="math inline">\(V=P_2\)</span> and <span class="math inline">\(p=a+bt+ct^2\)</span>. The arrow <span class="math inline">\(S_p\)</span> sends <span class="math inline">\(\lambda\)</span> to <span class="math inline">\(\lambda p\)</span>. By composing <a href="#eq-cat-coefficient" class="quarto-xref">Equation&nbsp;<span>1.1</span></a> with this arrow and using <a href="#eq-cat-vectors" class="quarto-xref">Equation&nbsp;<span>1.9</span></a> twice, we find</p>
+<p><span class="math display">\[
+E_0\circ D\circ S_p
+=E_0\circ S_{p'}
+=S_{p'(0)}
+=S_b
+=c_1\circ S_p.
+\]</span></p>
+<p>The element calculation from the beginning of the chapter has become an equation of linear maps <span class="math inline">\(\mathbb{F}\to\mathbb{F}\)</span>. Evaluating at <span class="math inline">\(1\)</span> recovers the original equality of scalars.</p>
+</section>
+<section id="sec-cat-detect" class="level3" data-number="1.9.4">
+<h3 data-number="1.9.4" class="anchored" data-anchor-id="sec-cat-detect"><span class="header-section-number">1.9.4</span> Which incoming arrows suffice to detect equality?</h3>
+<p>We have seen how to turn a vector into an arrow. We can now use a family of such arrows to answer a question about two maps.</p>
+<div id="cor-cat-detection" class="theorem corollary">
+<p><span class="theorem-title"><strong>Corollary 1.1 (Testing equality from one source)</strong></span> For linear maps <span class="math inline">\(T,U:V\to W\)</span> we have</p>
+<p><span class="math display">\[
+T=U
+\quad\Longleftrightarrow\quad
+T\circ S=U\circ S
+\quad\text{for every linear }S:\mathbb{F}\to V.
+\]</span></p>
+<p>For functions <span class="math inline">\(f,h:A\to B\)</span> the corresponding statement holds with a singleton as the source of the test arrows.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>If the two arrows agree, then composing with the same arrow preserves equality. Conversely, given <span class="math inline">\(v\in V\)</span>, take <span class="math inline">\(S=S_v\)</span>. Evaluating <span class="math inline">\(T\circ S_v=U\circ S_v\)</span> at <span class="math inline">\(1\)</span> gives <span class="math inline">\(T(v)=U(v)\)</span>. This holds for every <span class="math inline">\(v\)</span>, so <span class="math inline">\(T=U\)</span>. For the assertion about sets, take <span class="math inline">\(g_a:\{*\}\to A\)</span> from <a href="#prp-cat-points" class="quarto-xref">Proposition&nbsp;<span>1.6</span></a> for each <span class="math inline">\(a\in A\)</span> and evaluate <span class="math inline">\(f\circ g_a=h\circ g_a\)</span> at <span class="math inline">\(*\)</span>. This gives <span class="math inline">\(f(a)=h(a)\)</span> for all <span class="math inline">\(a\)</span>, hence <span class="math inline">\(f=h\)</span>.</p>
+</div>
+<p>One fixed source can supply many test arrows. How many are actually needed? Suppose <span class="math inline">\(V\)</span> has a finite basis <span class="math inline">\((b_1,\ldots,b_n)\)</span>. It suffices to test <span class="math inline">\(T\circ S_{b_i}=U\circ S_{b_i}\)</span> for <span class="math inline">\(1\le i\le n\)</span>. Indeed, evaluating at <span class="math inline">\(1\)</span> gives <span class="math inline">\(T(b_i)=U(b_i)\)</span>, and for <span class="math inline">\(v=\sum_i\lambda_i b_i\)</span> we obtain</p>
+<p><span class="math display">\[
+T(v)=\sum_i\lambda_i T(b_i)
+    =\sum_i\lambda_i U(b_i)=U(v).
+\]</span></p>
+<p>If <span class="math inline">\(W\)</span> is finite-dimensional as well, choose a basis for it. In these coordinates <span class="math inline">\(S_{b_i}\)</span> is the <span class="math inline">\(i\)</span>th standard column vector, so composing with it selects the <span class="math inline">\(i\)</span>th column of the transformation matrix. The familiar procedure of checking matrices column by column is a test by incoming arrows.</p>
+<p>The source is crucial. For the zero space <span class="math inline">\(Z\)</span>, every pair <span class="math inline">\(T,U:V\to W\)</span> agrees after composition with every arrow <span class="math inline">\(Z\to V\)</span>. All these composites are the unique linear map <span class="math inline">\(Z\to W\)</span>. Taking <span class="math inline">\(V=W=\mathbb{F}\)</span>, the identity and the zero map are distinct yet pass this test. Showing that one choice of source suffices requires information about the category.</p>
+<p>What if we allow the source to vary? In any category, suppose <span class="math inline">\(f,g:A\to B\)</span> satisfy <span class="math inline">\(f\circ x=g\circ x\)</span> for every object <span class="math inline">\(X\)</span> and every arrow <span class="math inline">\(x:X\to A\)</span>. Choose <span class="math inline">\(X=A\)</span> and <span class="math inline">\(x=\operatorname{id}_A\)</span>. The identity laws give <span class="math inline">\(f=g\)</span>. Conversely, equal arrows pass all such tests. The freedom to use <span class="math inline">\(A\)</span> itself makes this proof possible. Finding one source that works for <em>every</em> <span class="math inline">\(A\)</span> is a stronger demand, as <a href="#exr-cat-no-source" class="quarto-xref">Exercise&nbsp;<span>1.13</span></a> will show.</p>
+<p>Later we will study arrows <span class="math inline">\(X\to A\)</span> as <strong>generalized elements</strong> of <span class="math inline">\(A\)</span>. We have already seen how choosing an element, applying a map and comparing outputs can all be expressed using arrows and composition.</p>
+</section>
+</section>
+<section id="sec-cat-synthesis" class="level2" data-number="1.10">
+<h2 data-number="1.10" class="anchored" data-anchor-id="sec-cat-synthesis"><span class="header-section-number">1.10</span> Central synthesis</h2>
+<p>The opening calculation separated two kinds of reasoning. We used polynomial arithmetic to prove <span class="math inline">\(E_0\circ D=c_1\)</span>. We then obtained the same equality after any change of input by using only associativity and substitution. The first step gave the equation its mathematical content. The second made it usable anywhere the types fit.</p>
+<p>This division of labour occurs throughout the examples. Transitivity supplies composition for an order, monoid multiplication supplies it for a one-object category, and matrix multiplication supplies it for coordinate spaces. Once the laws are verified, each setting supports the same arguments about paths. The actual equations that hold between different paths can vary considerably. In a thin category parallel paths agree automatically. In a matrix category that assertion would identify every two matrices of the same shape.</p>
+<p>Finally, by choosing a suitable source we were able to express familiar elementwise calculations within this language. The structural question suggested by <a href="#eq-cat-probe-square" class="quarto-xref">Equation&nbsp;<span>1.10</span></a> is how an assignment on objects, such as <span class="math inline">\(V\mapsto H_V\)</span>, should act on the arrows between them. The next chapter will make that question precise.</p>
+<section id="sec-cat-reference" class="level3" data-number="1.10.1">
+<h3 data-number="1.10.1" class="anchored" data-anchor-id="sec-cat-reference"><span class="header-section-number">1.10.1</span> Reference table</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 72%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Notion</th>
+<th style="text-align: left;">Meaning or test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Arrow <span class="math inline">\(f:A\to B\)</span></td>
+<td style="text-align: left;">The source is <span class="math inline">\(A\)</span> and the target is <span class="math inline">\(B\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Parallel arrows</td>
+<td style="text-align: left;">Same source and same target. Equality requires both.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Composable pair</td>
+<td style="text-align: left;">For <span class="math inline">\(g\circ f\)</span> we need <span class="math inline">\(\operatorname{cod}(f)=\operatorname{dom}(g)\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hom-set</td>
+<td style="text-align: left;">The set <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(A,B)\)</span> of all arrows <span class="math inline">\(A\to B\)</span> in <span class="math inline">\(\mathcal{C}\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Associativity</td>
+<td style="text-align: left;"><span class="math inline">\((h\circ g)\circ f=h\circ(g\circ f)\)</span> for each composable triple.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Identity laws</td>
+<td style="text-align: left;"><span class="math inline">\(\operatorname{id}_B\circ f=f=f\circ\operatorname{id}_A\)</span> for every <span class="math inline">\(f:A\to B\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Commuting diagram</td>
+<td style="text-align: left;">Paths with the same endpoints have equal composites.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Thin category</td>
+<td style="text-align: left;">At most one arrow per ordered pair of objects.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">One-object category</td>
+<td style="text-align: left;">In the locally small case its arrows form a monoid.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Small or large</td>
+<td style="text-align: left;">Small if the objects and the arrows each form a set. Otherwise large.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Locally small</td>
+<td style="text-align: left;">Each Hom-collection is a set.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Elements as arrows</td>
+<td style="text-align: left;">In sets use <span class="math inline">\(g_a(*)=a\)</span>. In vector spaces use <span class="math inline">\(S_v(\lambda)=\lambda v\)</span>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="sec-cat-exercises" class="level2" data-number="1.11">
+<h2 data-number="1.11" class="anchored" data-anchor-id="sec-cat-exercises"><span class="header-section-number">1.11</span> Exercises</h2>
+<p>The first group tests the definition one clause at a time. In the second group, use each example to decide what arrows can record. The final group asks you to construct categories. The last two problems are the most challenging. In each proof, keep track of the endpoints before manipulating a composite.</p>
+<section id="sec-cat-ex-laws" class="level3" data-number="1.11.1">
+<h3 data-number="1.11.1" class="anchored" data-anchor-id="sec-cat-ex-laws"><span class="header-section-number">1.11.1</span> Types and laws</h3>
+<div id="exr-cat-types" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.1 (A rule with two possible targets)</strong></span> Let <span class="math inline">\(A=\mathbb{R}\)</span> and <span class="math inline">\(B=[0,\infty)\)</span>. In <span class="math inline">\(\mathbf{Set}\)</span> let <span class="math inline">\(s:A\to A\)</span> and <span class="math inline">\(s_+:A\to B\)</span> both have rule <span class="math inline">\(x\mapsto x^2\)</span>, and let <span class="math inline">\(r:B\to A\)</span> have rule <span class="math inline">\(y\mapsto\sqrt{y}\)</span>. For each of</p>
+<p><span class="math display">\[
+r\circ s_+,\qquad s_+\circ r,\qquad
+r\circ s,\qquad s\circ r,\qquad s\circ s_+
+\]</span></p>
+<p>decide whether the composite is defined with the stated endpoints. For each defined composite, give its source, target and action. Which are identities? Are any of the defined composites different arrows with the same rule on the same domain?</p>
+</div>
+<div id="exr-cat-units" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.2 (Two one-sided identities)</strong></span> Suppose an object <span class="math inline">\(A\)</span> in a system of arrows with composition has endomorphisms <span class="math inline">\(\ell,r:A\to A\)</span> such that <span class="math inline">\(\ell\circ f=f\)</span> for every <span class="math inline">\(f:X\to A\)</span> and <span class="math inline">\(g\circ r=g\)</span> for every <span class="math inline">\(g:A\to Y\)</span>. Prove that <span class="math inline">\(A\)</span> has a unique two-sided identity. Which hypotheses about associativity did you use?</p>
+<p>Now take one object and two distinct arrows <span class="math inline">\(a,b\)</span> with operation <span class="math inline">\(x\circ y=y\)</span> for every pair. Check associativity and decide which of the two one-sided hypotheses hold.</p>
+</div>
+<div id="exr-cat-assoc" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.3 (The smallest failure of associativity)</strong></span> Consider one object with three arrows <span class="math inline">\(e,a,b\)</span>. Declare <span class="math inline">\(e\)</span> a two-sided identity and set</p>
+<p><span class="math display">\[
+a\circ a=b,\quad a\circ b=e,\quad
+b\circ a=a,\quad b\circ b=b.
+\]</span></p>
+<p>Exhibit a path whose value depends on the parentheses. Prove that a one-object system with a two-sided identity and fewer than three arrows cannot fail associativity.</p>
+</div>
+<div id="exr-cat-divisors" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.4 (Divisibility and missing composites)</strong></span> Order <span class="math inline">\(P=\{1,2,3,6\}\)</span> by divisibility. List the arrows in its order category and count them. How many different directed paths from <span class="math inline">\(1\)</span> to <span class="math inline">\(6\)</span> use only nonidentity arrows? How many different composites do they give? Explain what goes wrong if we retain the identities and only the four arrows <span class="math inline">\(1\to2\)</span>, <span class="math inline">\(1\to3\)</span>, <span class="math inline">\(2\to6\)</span>, <span class="math inline">\(3\to6\)</span>.</p>
+</div>
+<div id="exr-cat-monoids" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.5 (The same arrows with two multiplications)</strong></span> Take one object and exactly two arrows <span class="math inline">\(e,x\)</span>, with <span class="math inline">\(e\)</span> the identity. Show that there are precisely two possible composition laws, both associative. In which case do the arrows form a group? In which case does a triangle with all three edges labelled <span class="math inline">\(x\)</span> commute? Use three distinct vertices, all carrying the unique object.</p>
+</div>
+</section>
+<section id="sec-cat-ex-concrete" class="level3" data-number="1.11.2">
+<h3 data-number="1.11.2" class="anchored" data-anchor-id="sec-cat-ex-concrete"><span class="header-section-number">1.11.2</span> Concrete calculations and choices of source</h3>
+<div id="exr-cat-mat" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.6 (Rectangular matrices in both orders)</strong></span> In <span class="math inline">\(\mathbf{Mat}_{\mathbb{F}}\)</span> take</p>
+<p><span class="math display">\[
+M=\begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{pmatrix},
+\qquad
+N=\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\end{pmatrix}.
+\]</span></p>
+<p>Determine the types of <span class="math inline">\(M\)</span> and <span class="math inline">\(N\)</span>, and compute <span class="math inline">\(N\circ M\)</span> and <span class="math inline">\(M\circ N\)</span>. Set <span class="math inline">\(P=M\circ N\)</span>. Prove <span class="math inline">\(P\circ P=P\)</span> using associativity and your result for <span class="math inline">\(N\circ M\)</span>. Explain geometrically what <span class="math inline">\(P\)</span> does on <span class="math inline">\(\mathbb{F}^3\)</span>. Why does the equation <span class="math inline">\(P\circ P=P\)</span> fail to characterize the identity?</p>
+</div>
+<div id="exr-cat-count" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.7 (Counting the cost of linearity)</strong></span> Let <span class="math inline">\(\mathbb{F}_q\)</span> be a field of <span class="math inline">\(q\)</span> elements and put <span class="math inline">\(V=\mathbb{F}_q^n\)</span>, <span class="math inline">\(W=\mathbb{F}_q^m\)</span>. Count the linear maps <span class="math inline">\(V\to W\)</span> and all functions <span class="math inline">\(|V|\to|W|\)</span>. Evaluate the two counts for <span class="math inline">\(q=2\)</span>, <span class="math inline">\(n=2\)</span>, <span class="math inline">\(m=1\)</span>. Explain both counts when <span class="math inline">\(n=0\)</span>, including why a zero-dimensional vector space and an empty set behave differently.</p>
+</div>
+<div id="exr-cat-complete" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.8 (Completing a square)</strong></span> Consider the following square in <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span>.</p>
+<p><span class="math display">\[
+\begin{array}{ccc}
+\mathbb{F}^2 &amp; \xrightarrow{\quad j\quad} &amp; \mathbb{F}^3\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} &amp; &amp; \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v}\\
+\mathbb{F} &amp; \xrightarrow{\quad \operatorname{id}_{\mathbb{F}}\quad} &amp; \mathbb{F}
+\end{array}
+\]</span></p>
+<p>Here <span class="math inline">\(j(x,y)=(x,x+y,y)\)</span> and <span class="math inline">\(u(x,y)=x-y\)</span>. Find all linear maps <span class="math inline">\(v\)</span> for which the square commutes. Why does the equation leave some freedom? Exhibit a vector on which different solutions give different values.</p>
+</div>
+<div id="exr-cat-group-points" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.9 (Choosing an element of a group)</strong></span> Let <span class="math inline">\(G\)</span> be a group written multiplicatively. Show that evaluation at <span class="math inline">\(1\)</span> gives a bijection from <span class="math inline">\(\operatorname{Hom}_{\mathbf{Grp}}((\mathbb{Z},+),G)\)</span> to the underlying set of <span class="math inline">\(G\)</span>. For a homomorphism <span class="math inline">\(h:G\to K\)</span>, express the effect of <span class="math inline">\(h\)</span> on a chosen element by composition with its representing arrow.</p>
+<p>What happens if the source is the one-element group? What can the value at <span class="math inline">\(1\)</span> be for an arrow <span class="math inline">\(\mathbb{Z}\to R\)</span> in the category of rings from <a href="#exm-cat-ring" class="quarto-xref">Example&nbsp;<span>1.4</span></a>?</p>
+</div>
+<div id="exr-cat-addition" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.10 (Expressing addition with arrows)</strong></span> For <span class="math inline">\(v,w\in V\)</span> define <span class="math inline">\(i_1,i_2,d:\mathbb{F}\to\mathbb{F}^2\)</span> by</p>
+<p><span class="math display">\[
+i_1(\lambda)=(\lambda,0),\qquad
+i_2(\lambda)=(0,\lambda),\qquad
+d(\lambda)=(\lambda,\lambda).
+\]</span></p>
+<p>Construct the unique linear <span class="math inline">\(L:\mathbb{F}^2\to V\)</span> satisfying <span class="math inline">\(L\circ i_1=S_v\)</span> and <span class="math inline">\(L\circ i_2=S_w\)</span>. Prove that <span class="math inline">\(L\circ d=S_{v+w}\)</span>. For <span class="math inline">\(\alpha\in\mathbb{F}\)</span>, find an arrow <span class="math inline">\(m_\alpha:\mathbb{F}\to\mathbb{F}\)</span> such that <span class="math inline">\(S_v\circ m_\alpha=S_{\alpha v}\)</span> for every <span class="math inline">\(v\)</span>. Identify the linear algebra facts used in the construction.</p>
+</div>
+</section>
+<section id="sec-cat-ex-challenges" class="level3" data-number="1.11.3">
+<h3 data-number="1.11.3" class="anchored" data-anchor-id="sec-cat-ex-challenges"><span class="header-section-number">1.11.3</span> Constructing and comparing categories</h3>
+<div id="exr-cat-relations" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.11 (Relations as arrows)</strong></span> Let the objects be sets, and let an arrow <span class="math inline">\(R:A\to B\)</span> be any relation <span class="math inline">\(R\subseteq A\times B\)</span> with these specified endpoints. For <span class="math inline">\(S:B\to C\)</span> define</p>
+<p><span class="math display">\[
+(a,c)\in S\circ R
+\quad\Longleftrightarrow\quad
+\text{there exists }b\in B\text{ with }(a,b)\in R,\ (b,c)\in S.
+\]</span></p>
+<p>Find identities and prove that these data form a category <span class="math inline">\(\mathbf{Rel}\)</span>. Describe <span class="math inline">\(\operatorname{Hom}_{\mathbf{Rel}}(\{*\},A)\)</span> in familiar set-theoretic terms. How do you recognize the relations in this Hom-set that are graphs of functions?</p>
+</div>
+<div id="exr-cat-paths" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.12 (Two routes with the same endpoints)</strong></span> Take four vertices <span class="math inline">\(A,B,C,D\)</span> and edges <span class="math inline">\(f:A\to B\)</span>, <span class="math inline">\(g:B\to D\)</span>, <span class="math inline">\(u:A\to C\)</span>, <span class="math inline">\(v:C\to D\)</span>. Use the vertices as objects and <strong>finite directed paths themselves</strong> as arrows, including a separate empty path at each vertex. Define composition by concatenating paths in travel order.</p>
+<p>Prove the category axioms, count all arrows and decide whether the square commutes. Now order the same four vertices by reachability, allowing paths of length zero. Verify that this is a partial order. How does the corresponding order category change the answer about commutativity?</p>
+</div>
+<div id="exr-cat-no-source" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.13 (Can one source always suffice?)</strong></span> Construct a finite category <span class="math inline">\(\mathcal{C}\)</span> such that for every object <span class="math inline">\(X\)</span> there are objects <span class="math inline">\(A,B\)</span> and distinct arrows <span class="math inline">\(f,g:A\to B\)</span> satisfying</p>
+<p><span class="math display">\[
+f\circ x=g\circ x\qquad\text{for every }x:X\to A.
+\]</span></p>
+<p>Your category should have at least one object. First find an example where the test can fail because no <span class="math inline">\(x\)</span> exists. Then strengthen the construction so that for each <span class="math inline">\(X\)</span> the chosen <span class="math inline">\(A\)</span> admits at least one arrow <span class="math inline">\(X\to A\)</span>.</p>
+</div>
+<div id="exr-cat-squares" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1.14 (A category whose objects are arrows)</strong></span> Let <span class="math inline">\(\mathcal{C}\)</span> be a category. Take as new objects the arrows <span class="math inline">\(f:A\to B\)</span> of <span class="math inline">\(\mathcal{C}\)</span>. An arrow from <span class="math inline">\(f:A\to B\)</span> to <span class="math inline">\(g:C\to D\)</span> in the proposed category is a pair <span class="math inline">\((u,v)\)</span> making the following square commute.</p>
+<p><span class="math display">\[
+\begin{array}{ccc}
+A &amp; \xrightarrow{\quad f\quad} &amp; B\\
+{\scriptstyle u}\,\big\downarrow\,\phantom{\scriptstyle u} &amp; &amp; \phantom{\scriptstyle v}\,\big\downarrow\,{\scriptstyle v}\\
+C &amp; \xrightarrow{\quad g\quad} &amp; D
+\end{array}
+\]</span></p>
+<p>The pair is tagged with its source <span class="math inline">\(f\)</span> and target <span class="math inline">\(g\)</span>. Derive a composition law by placing two such squares one above the other. Prove that it gives a category. If <span class="math inline">\(\mathcal{C}\)</span> is locally small, must the new category be locally small?</p>
+</div>
+<div style="page-break-after: always;"></div>
+</section>
+</section>
+<section id="sec-cat-solutions" class="level2" data-number="1.12">
+<h2 data-number="1.12" class="anchored" data-anchor-id="sec-cat-solutions"><span class="header-section-number">1.12</span> Solutions</h2>
+<section id="sec-cat-sol-laws" class="level3" data-number="1.12.1">
+<h3 data-number="1.12.1" class="anchored" data-anchor-id="sec-cat-sol-laws"><span class="header-section-number">1.12.1</span> Types and laws</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-types" class="quarto-xref">Exercise&nbsp;<span>1.1</span></a>). </span>Follow the rightmost arrow first. For <span class="math inline">\(r\circ s_+:A\to A\)</span> the value at <span class="math inline">\(x\)</span> is <span class="math inline">\(\sqrt{x^2}=|x|\)</span>. This differs from <span class="math inline">\(x\)</span> at <span class="math inline">\(x=-1\)</span>. The other order <span class="math inline">\(s_+\circ r:B\to B\)</span> sends <span class="math inline">\(y\)</span> to <span class="math inline">\((\sqrt y)^2=y\)</span>, so it is <span class="math inline">\(\operatorname{id}_B\)</span>.</p>
+<p>The target of <span class="math inline">\(s\)</span> is <span class="math inline">\(A\)</span>, whereas the source of <span class="math inline">\(r\)</span> is <span class="math inline">\(B\)</span>. Therefore <span class="math inline">\(r\circ s\)</span> is undefined with these types, even though all values of <span class="math inline">\(s\)</span> happen to lie in <span class="math inline">\(B\)</span>. The composite <span class="math inline">\(s\circ r:B\to A\)</span> is defined and sends <span class="math inline">\(y\)</span> to <span class="math inline">\(y\)</span>. This is the inclusion of <span class="math inline">\(B\)</span> into <span class="math inline">\(A\)</span>. It has the same rule and domain as <span class="math inline">\(s_+\circ r\)</span> but a different target, so the two arrows are distinct. Finally <span class="math inline">\(s\circ s_+\)</span> is undefined because <span class="math inline">\(s_+\)</span> ends at <span class="math inline">\(B\)</span> and <span class="math inline">\(s\)</span> starts at <span class="math inline">\(A\)</span>. The only identity among these composites is <span class="math inline">\(s_+\circ r\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-units" class="quarto-xref">Exercise&nbsp;<span>1.2</span></a>). </span>The arrow <span class="math inline">\(r\)</span> enters <span class="math inline">\(A\)</span>, so <span class="math inline">\(\ell\circ r=r\)</span>. The arrow <span class="math inline">\(\ell\)</span> leaves <span class="math inline">\(A\)</span>, so <span class="math inline">\(\ell\circ r=\ell\)</span>. Hence <span class="math inline">\(\ell=r\)</span>. This common arrow satisfies both laws by hypothesis. Any other two-sided identity must agree with it by <a href="#prp-cat-identity" class="quarto-xref">Proposition&nbsp;<span>1.1</span></a>. No use was made of associativity.</p>
+<p>For the specified operation on <span class="math inline">\(\{a,b\}\)</span>, both <span class="math inline">\((x\circ y)\circ z\)</span> and <span class="math inline">\(x\circ(y\circ z)\)</span> evaluate to <span class="math inline">\(z\)</span>. Thus it is associative. Every candidate <span class="math inline">\(\ell\)</span> has <span class="math inline">\(\ell\circ f=f\)</span>. If <span class="math inline">\(r\)</span> were a right identity, we would have <span class="math inline">\(g=g\circ r=r\)</span> for both <span class="math inline">\(g=a\)</span> and <span class="math inline">\(g=b\)</span>, which would force <span class="math inline">\(a=b\)</span>. There is no right identity. A left identity by itself need not even be unique.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-assoc" class="quarto-xref">Exercise&nbsp;<span>1.3</span></a>). </span>Use three consecutive copies of <span class="math inline">\(a\)</span>. We have</p>
+<p><span class="math display">\[
+(a\circ a)\circ a=b\circ a=a,\qquad
+a\circ(a\circ a)=a\circ b=e.
+\]</span></p>
+<p>These differ. In a one-object system with a two-sided identity <span class="math inline">\(e\)</span>, at least one arrow exists. Every triple involving <span class="math inline">\(e\)</span> satisfies associativity because deleting that occurrence of <span class="math inline">\(e\)</span> reduces both sides to the same composite of the two remaining arrows. With just one further arrow <span class="math inline">\(x\)</span>, the only triple left is <span class="math inline">\((x,x,x)\)</span>. If <span class="math inline">\(x\circ x=e\)</span>, both parenthesizations give <span class="math inline">\(x\)</span>. If <span class="math inline">\(x\circ x=x\)</span>, both give <span class="math inline">\(x\)</span> again. These exhaust the choices for the product. Three arrows are therefore necessary and sufficient for such a failure.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-divisors" class="quarto-xref">Exercise&nbsp;<span>1.4</span></a>). </span>There are four identities. The nonidentity arrows are</p>
+<p><span class="math display">\[
+1\to2,\quad 1\to3,\quad 1\to6,\quad 2\to6,\quad 3\to6.
+\]</span></p>
+<p>This gives nine arrows. From <span class="math inline">\(1\)</span> to <span class="math inline">\(6\)</span>, the direct path and the paths through <span class="math inline">\(2\)</span> and through <span class="math inline">\(3\)</span> give three different paths without identity steps. There is only one possible composite because there is exactly one arrow <span class="math inline">\(1\to6\)</span>. If we omit that arrow, the pairs through <span class="math inline">\(2\)</span> and <span class="math inline">\(3\)</span> still have matching endpoints, but their composites have nowhere to lie. The proposed system fails closure. A drawing that omits an implied comparison can still describe the poset provided we remember to include the transitive comparisons when forming the category.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-monoids" class="quarto-xref">Exercise&nbsp;<span>1.5</span></a>). </span>The identity laws fix <span class="math inline">\(e\circ e=e\)</span>, <span class="math inline">\(e\circ x=x\)</span> and <span class="math inline">\(x\circ e=x\)</span>. Only <span class="math inline">\(x\circ x\)</span> is undetermined. Its two possible values <span class="math inline">\(e\)</span> and <span class="math inline">\(x\)</span> both give associative operations by the two-arrow argument in <a href="#exr-cat-assoc" class="quarto-xref">Exercise&nbsp;<span>1.3</span></a>.</p>
+<p>If <span class="math inline">\(x\circ x=e\)</span>, then <span class="math inline">\(x\)</span> and <span class="math inline">\(e\)</span> are each their own inverses, and we have a group. If <span class="math inline">\(x\circ x=x\)</span>, then neither <span class="math inline">\(e\)</span> nor <span class="math inline">\(x\)</span> multiplied with <span class="math inline">\(x\)</span> gives <span class="math inline">\(e\)</span>, so this is not a group. The all-<span class="math inline">\(x\)</span> triangle commutes precisely when <span class="math inline">\(x\circ x=x\)</span>, which is the second case. The same objects, arrows and identity can give different answers to a diagram question once the composition law changes.</p>
+</div>
+</section>
+<section id="sec-cat-sol-concrete" class="level3" data-number="1.12.2">
+<h3 data-number="1.12.2" class="anchored" data-anchor-id="sec-cat-sol-concrete"><span class="header-section-number">1.12.2</span> Concrete calculations and choices of source</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-mat" class="quarto-xref">Exercise&nbsp;<span>1.6</span></a>). </span>The types are <span class="math inline">\(M:2\to3\)</span> and <span class="math inline">\(N:3\to2\)</span>. Direct multiplication gives</p>
+<p><span class="math display">\[
+N\circ M=NM=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}=I_2,
+\qquad
+M\circ N=MN=\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\1&amp;1&amp;0\end{pmatrix}=P.
+\]</span></p>
+<p>These have different types. In the monoid of endomorphisms of <span class="math inline">\(3\)</span> we obtain</p>
+<p><span class="math display">\[
+P\circ P=M\circ(N\circ M)\circ N
+=M\circ I_2\circ N=M\circ N=P.
+\]</span></p>
+<p>In coordinates, <span class="math inline">\(P(x,y,z)=(x,y,x+y)\)</span>. Thus it projects onto the plane <span class="math inline">\(z=x+y\)</span> along the third coordinate direction. It fixes every point of the plane and sends <span class="math inline">\((0,0,1)\)</span> to zero. An arrow satisfying <span class="math inline">\(P\circ P=P\)</span> is called <strong>idempotent</strong>. Every identity is idempotent. This <span class="math inline">\(P\)</span> moves <span class="math inline">\((0,0,1)\)</span>, proving that idempotence alone does not force the identity laws.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-count" class="quarto-xref">Exercise&nbsp;<span>1.7</span></a>). </span>Each of the <span class="math inline">\(n\)</span> standard basis vectors can be sent independently to any of the <span class="math inline">\(q^m\)</span> vectors of <span class="math inline">\(W\)</span>. Every choice extends in exactly one way by linearity. Thus there are <span class="math inline">\((q^m)^n=q^{mn}\)</span> linear maps. For arbitrary functions there are <span class="math inline">\(q^n\)</span> independent inputs, so there are <span class="math inline">\((q^m)^{q^n}=q^{m q^n}\)</span> functions. The specified example gives <span class="math inline">\(2^2=4\)</span> linear maps and <span class="math inline">\(2^4=16\)</span> functions.</p>
+<p>When <span class="math inline">\(n=0\)</span>, the empty basis gives one linear map. The underlying set of <span class="math inline">\(V\)</span> consists of the single vector <span class="math inline">\(0\)</span>, so arbitrary functions have <span class="math inline">\(q^m\)</span> choices for its image. Exactly one of them sends it to zero. By contrast, a function from the empty set has no value to choose and is unique for any target.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-complete" class="quarto-xref">Exercise&nbsp;<span>1.8</span></a>). </span>Write <span class="math inline">\(v(a,b,c)=\alpha a+\beta b+\gamma c\)</span>. This describes every linear functional on <span class="math inline">\(\mathbb{F}^3\)</span>, with coefficients given by the images of the standard basis vectors. Commutativity says <span class="math inline">\(v\circ j=u\)</span>. Substituting gives</p>
+<p><span class="math display">\[
+(\alpha+\beta)x+(\beta+\gamma)y=x-y
+\quad\text{for all }x,y.
+\]</span></p>
+<p>Testing <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((0,1)\)</span> gives <span class="math inline">\(\alpha+\beta=1\)</span> and <span class="math inline">\(\beta+\gamma=-1\)</span>. These equations are also sufficient by the displayed formula. Setting <span class="math inline">\(\beta=t\)</span>, all solutions are</p>
+<p><span class="math display">\[
+v_t(a,b,c)=(1-t)a+tb+(-1-t)c
+          =a-c+t(b-a-c),\qquad t\in\mathbb{F}.
+\]</span></p>
+<p>The image of <span class="math inline">\(j\)</span> is precisely the plane <span class="math inline">\(b=a+c\)</span>. On that plane the final term vanishes. The square places no further constraint on the coefficient of <span class="math inline">\(b-a-c\)</span>. At <span class="math inline">\((0,1,0)\)</span> the value is <span class="math inline">\(t\)</span>, distinguishing all the solutions. The derivation remains valid in characteristic two.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-group-points" class="quarto-xref">Exercise&nbsp;<span>1.9</span></a>). </span>Given <span class="math inline">\(a\in G\)</span>, put <span class="math inline">\(\phi_a(n)=a^n\)</span> for <span class="math inline">\(n\in\mathbb{Z}\)</span>. The laws of integer powers give <span class="math inline">\(\phi_a(m+n)=\phi_a(m)\phi_a(n)\)</span>, so <span class="math inline">\(\phi_a\)</span> is a homomorphism, and <span class="math inline">\(\phi_a(1)=a\)</span>. Conversely, if <span class="math inline">\(\phi:(\mathbb{Z},+)\to G\)</span> is a homomorphism, then <span class="math inline">\(\phi(0)=1_G\)</span>. Repeated addition gives <span class="math inline">\(\phi(n)=\phi(1)^n\)</span> for positive <span class="math inline">\(n\)</span>, and <span class="math inline">\(\phi(-n)=\phi(n)^{-1}\)</span> gives the same formula for negative <span class="math inline">\(n\)</span>. Thus <span class="math inline">\(\phi=\phi_{\phi(1)}\)</span>, proving both inverse equations. Commutativity of <span class="math inline">\(G\)</span> is unnecessary since all powers here are of a single element at a time.</p>
+<p>For <span class="math inline">\(h:G\to K\)</span> a homomorphism, <span class="math inline">\((h\circ\phi_a)(n)=h(a^n)=h(a)^n\)</span>, giving <span class="math inline">\(h\circ\phi_a=\phi_{h(a)}\)</span>. From the one-element group the only homomorphism picks out <span class="math inline">\(1_G\)</span>.</p>
+<p>A ring arrow <span class="math inline">\(\psi:\mathbb{Z}\to R\)</span> must send <span class="math inline">\(1\)</span> to <span class="math inline">\(1_R\)</span>. Additivity forces <span class="math inline">\(\psi(n)=n1_R\)</span>, where negative multiples use additive inverses. This formula preserves multiplication since <span class="math inline">\((m1_R)(n1_R)=(mn)1_R\)</span> by distributivity, and it preserves the unit. It therefore gives exactly one ring arrow. The same source set <span class="math inline">\(\mathbb{Z}\)</span> records very different choices under the two notions of morphism.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-addition" class="quarto-xref">Exercise&nbsp;<span>1.10</span></a>). </span>The first two equations evaluated at <span class="math inline">\(1\)</span> force <span class="math inline">\(L(1,0)=v\)</span> and <span class="math inline">\(L(0,1)=w\)</span>. Because these inputs form a basis, linearity forces <span class="math inline">\(L(x,y)=xv+yw\)</span>. This formula defines a linear map by the vector space laws. At <span class="math inline">\((\lambda,0)\)</span> it gives <span class="math inline">\(\lambda v\)</span>, and at <span class="math inline">\((0,\lambda)\)</span> it gives <span class="math inline">\(\lambda w\)</span>, so both prescribed equations hold. Next,</p>
+<p><span class="math display">\[
+(L\circ d)(\lambda)=\lambda v+\lambda w=\lambda(v+w)=S_{v+w}(\lambda).
+\]</span></p>
+<p>Take <span class="math inline">\(m_\alpha(\lambda)=\alpha\lambda\)</span>, which is linear over <span class="math inline">\(\mathbb{F}\)</span>. Then <span class="math inline">\((S_v\circ m_\alpha)(\lambda)=(\alpha\lambda)v=\lambda(\alpha v)\)</span>, giving the required equality. The argument uses the basis of <span class="math inline">\(\mathbb{F}^2\)</span>, extension by linearity, distributivity and the scalar multiplication laws over a field. Composition expresses the final formulas, while these linear algebra facts supply the specific arrows that make the formulas work.</p>
+</div>
+</section>
+<section id="sec-cat-sol-challenges" class="level3" data-number="1.12.3">
+<h3 data-number="1.12.3" class="anchored" data-anchor-id="sec-cat-sol-challenges"><span class="header-section-number">1.12.3</span> Constructing and comparing categories</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-relations" class="quarto-xref">Exercise&nbsp;<span>1.11</span></a>). </span>Composition is closed since <span class="math inline">\(S\circ R\)</span> is a subset of <span class="math inline">\(A\times C\)</span>. At <span class="math inline">\(A\)</span> take the diagonal relation <span class="math inline">\(\Delta_A=\{(a,a)\mid a\in A\}\)</span>. In <span class="math inline">\(\Delta_B\circ R\)</span> the intermediate value in <span class="math inline">\(B\)</span> has to equal the final value, so <span class="math inline">\((a,b)\in\Delta_B\circ R\)</span> exactly when <span class="math inline">\((a,b)\in R\)</span>. In <span class="math inline">\(R\circ\Delta_A\)</span> the intermediate value in <span class="math inline">\(A\)</span> has to equal the initial value, giving the same equivalence. These are both identity laws.</p>
+<p>For a third relation <span class="math inline">\(T:C\to D\)</span>, membership of <span class="math inline">\((a,d)\)</span> in <span class="math inline">\(T\circ(S\circ R)\)</span> means that some <span class="math inline">\(c\in C\)</span> satisfies <span class="math inline">\((c,d)\in T\)</span> and <span class="math inline">\((a,c)\in S\circ R\)</span>. Expanding the latter condition, we obtain</p>
+<p><span class="math display">\[
+\exists b\in B\ \exists c\in C:\quad
+(a,b)\in R,\quad (b,c)\in S,\quad (c,d)\in T.
+\]</span></p>
+<p>Expanding membership in <span class="math inline">\((T\circ S)\circ R\)</span> gives exactly the same simultaneous conditions on <span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span>. The two relations have the same endpoints and the same members, so they are equal.</p>
+<p>Finally a relation <span class="math inline">\(R:\{*\}\to A\)</span> specifies the subset <span class="math inline">\(\{a\in A\mid (*,a)\in R\}\)</span>. The inverse rule sends a subset <span class="math inline">\(U\subseteq A\)</span> to <span class="math inline">\(\{*\}\times U\)</span>. Thus the Hom-set corresponds bijectively to <span class="math inline">\(\mathcal{P}(A)\)</span>. Such a relation is a function graph exactly when the subset has one element. Even for the same objects as in <span class="math inline">\(\mathbf{Set}\)</span>, changing the arrows changes what a map out of a singleton can describe.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-paths" class="quarto-xref">Exercise&nbsp;<span>1.12</span></a>). </span>For a path <span class="math inline">\(p\)</span> ending where <span class="math inline">\(q\)</span> starts, <span class="math inline">\(q\circ p\)</span> lists the edges of <span class="math inline">\(p\)</span> followed by the edges of <span class="math inline">\(q\)</span>. It has the required endpoints. Concatenating three paths in either grouping lists the same edges in the same order, with the same initial and final vertices. Concatenating the appropriate empty path at either end changes nothing. This proves associativity and the unit laws.</p>
+<p>There are four empty paths, four paths of length one and two of length two, with no longer paths. This gives ten arrows. The two paths from <span class="math inline">\(A\)</span> to <span class="math inline">\(D\)</span> are the edge sequences <span class="math inline">\((f,g)\)</span> and <span class="math inline">\((u,v)\)</span>. They are different arrows, so <span class="math inline">\(g\circ f\ne v\circ u\)</span>.</p>
+<p>Reachability is reflexive by the empty paths and transitive by concatenation. Assign heights <span class="math inline">\(0,1,1,2\)</span> to <span class="math inline">\(A,B,C,D\)</span> respectively. Every nonempty path strictly increases height. Distinct vertices therefore cannot reach one another in both directions, proving antisymmetry. In the order category there is exactly one arrow <span class="math inline">\(A\to D\)</span>, so the square commutes. There are now nine arrows. The difference is precisely whether we retain the path taken or record only that a path exists.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-no-source" class="quarto-xref">Exercise&nbsp;<span>1.13</span></a>). </span>Take two objects <span class="math inline">\(P,Q\)</span>. At each object <span class="math inline">\(A\)</span> give two distinct endomorphisms <span class="math inline">\(\operatorname{id}_A\)</span> and <span class="math inline">\(z_A\)</span>, with <span class="math inline">\(z_A\circ z_A=z_A\)</span> and the usual unit laws. Initially give no arrows between the two objects. The calculation in <a href="#exr-cat-monoids" class="quarto-xref">Exercise&nbsp;<span>1.5</span></a> proves the category laws at each object, and every composable path stays at one object. Given <span class="math inline">\(X\)</span>, choose <span class="math inline">\(A\)</span> to be the other object and put <span class="math inline">\(B=A\)</span>, <span class="math inline">\(f=\operatorname{id}_A\)</span>, <span class="math inline">\(g=z_A\)</span>. There are no <span class="math inline">\(x:X\to A\)</span>, so the required equality holds vacuously.</p>
+<p>For the strengthened example keep both identities and put exactly one further arrow <span class="math inline">\(0_{AB}:A\to B\)</span> for each ordered pair of objects, including <span class="math inline">\(0_{AA}=z_A\)</span>. Compose with identities by the identity laws and define</p>
+<p><span class="math display">\[
+0_{BC}\circ 0_{AB}=0_{AC}.
+\]</span></p>
+<p>The result of a triple composite containing a zero arrow is the zero arrow with the exterior endpoints, in either grouping. A triple of identities gives an identity in both groupings. This proves associativity, and the prescribed identity rule gives both unit laws.</p>
+<p>Again choose <span class="math inline">\(A\)</span> different from <span class="math inline">\(X\)</span>, and compare <span class="math inline">\(\operatorname{id}_A\)</span> with <span class="math inline">\(0_{AA}\)</span>. There is now exactly one <span class="math inline">\(x:X\to A\)</span>, namely <span class="math inline">\(0_{XA}\)</span>. Both composites are <span class="math inline">\(0_{XA}\)</span>, although the two endomorphisms of <span class="math inline">\(A\)</span> differ. Consequently no object of this category suffices as a fixed source to distinguish all parallel arrows.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-cat-squares" class="quarto-xref">Exercise&nbsp;<span>1.14</span></a>). </span>Take consecutive arrows <span class="math inline">\((u,v):f\to g\)</span> and <span class="math inline">\((s,t):g\to h\)</span>, where <span class="math inline">\(h:E\to F\)</span> is the third object in the new category. The squares say</p>
+<p><span class="math display">\[
+v\circ f=g\circ u,\qquad t\circ g=h\circ s.
+\]</span></p>
+<p>The outside edges suggest the composite <span class="math inline">\((s\circ u,t\circ v)\)</span>. They have types <span class="math inline">\(A\to E\)</span> and <span class="math inline">\(B\to F\)</span>, and</p>
+<p><span class="math display">\[
+\begin{aligned}
+(t\circ v)\circ f
+&amp;=t\circ(v\circ f)=t\circ(g\circ u)\\
+&amp;=(t\circ g)\circ u=(h\circ s)\circ u
+=h\circ(s\circ u).
+\end{aligned}
+\]</span></p>
+<p>This proves the required commutativity and hence closure. At <span class="math inline">\(f:A\to B\)</span> the pair <span class="math inline">\((\operatorname{id}_A,\operatorname{id}_B)\)</span> is allowed because <span class="math inline">\(\operatorname{id}_B\circ f=f=f\circ\operatorname{id}_A\)</span>. Composing <span class="math inline">\((u,v)\)</span> on the right with this pair gives <span class="math inline">\((u\circ\operatorname{id}_A,v\circ\operatorname{id}_B)=(u,v)\)</span>. Composing it on the left with the identity pair at <span class="math inline">\(g\)</span> gives <span class="math inline">\((\operatorname{id}_C\circ u,\operatorname{id}_D\circ v)=(u,v)\)</span>. For three composable pairs the two parenthesizations agree in the first component by associativity in <span class="math inline">\(\mathcal{C}\)</span>, and for the same reason agree in the second. Equality of both components gives equality of the pairs with the specified source and target.</p>
+<p>Finally, the collection of arrows from <span class="math inline">\(f\)</span> to <span class="math inline">\(g\)</span> is the subset of</p>
+<p><span class="math display">\[
+\operatorname{Hom}_{\mathcal{C}}(A,C)\times
+\operatorname{Hom}_{\mathcal{C}}(B,D)
+\]</span></p>
+<p>cut out by the equation <span class="math inline">\(v\circ f=g\circ u\)</span>. When <span class="math inline">\(\mathcal{C}\)</span> is locally small this product is a set, and so is the subset. Thus the new category, often called the <strong>arrow category</strong> of <span class="math inline">\(\mathcal{C}\)</span>, is locally small as well.</p>
+</div>
+</section>
+</section>
+<section id="sec-cat-outlook" class="level2" data-number="1.13">
+<h2 data-number="1.13" class="anchored" data-anchor-id="sec-cat-outlook"><span class="header-section-number">1.13</span> Mastery checklist and outlook</h2>
+<section id="sec-cat-mastery" class="level3" data-number="1.13.1">
+<h3 data-number="1.13.1" class="anchored" data-anchor-id="sec-cat-mastery"><span class="header-section-number">1.13.1</span> Mastery checklist</h3>
+<p>Work from memory and identify which steps use only the category axioms.</p>
+<ul class="task-list">
+<li><label><input type="checkbox">State all the data and laws of a category, including the endpoints of every composite.</label></li>
+<li><label><input type="checkbox">Distinguish an image from a codomain, parallel arrows from composable arrows, and an arrow from an element of its target.</label></li>
+<li><label><input type="checkbox">Prove uniqueness of identities and explain why it does not prove existence.</label></li>
+<li><label><input type="checkbox">Prove that a finite path has a well-defined composite and account for paths of length zero.</label></li>
+<li><label><input type="checkbox">Verify a proposed category of functions and exhibit separate failures of closure, associativity and the identity laws.</label></li>
+<li><label><input type="checkbox">Construct categories from a poset and a monoid. Explain which order axioms are needed and why a group can occur in two different roles.</label></li>
+<li><label><input type="checkbox">Interpret rectangular matrices as arrows, including the cases with a zero dimension.</label></li>
+<li><label><input type="checkbox">Translate a diagram into typed equations, prove the pasting rule and give a counterexample to its converse.</label></li>
+<li><label><input type="checkbox">Distinguish smallness from local smallness and justify both size claims for <span class="math inline">\(\mathbf{Set}\)</span>.</label></li>
+<li><label><input type="checkbox">Construct both directions of the singleton and ground-field bijections and prove their compatibility with composition.</label></li>
+<li><label><input type="checkbox">Explain why one fixed source detects equality in the two main examples and why this can fail in other categories.</label></li>
+</ul>
+</section>
+<section id="sec-cat-next" class="level3" data-number="1.13.2">
+<h3 data-number="1.13.2" class="anchored" data-anchor-id="sec-cat-next"><span class="header-section-number">1.13.2</span> What should a map between categories preserve?</h3>
+<p>The matrix example suggests a way to translate between categories. Send each object <span class="math inline">\(n\)</span> of <span class="math inline">\(\mathbf{Mat}_{\mathbb{F}}\)</span> to <span class="math inline">\(\mathbb{F}^n\)</span> and each matrix <span class="math inline">\(M:n\to m\)</span> to <span class="math inline">\(T_M:x\mapsto Mx\)</span>. The endpoints match, and we have</p>
+<p><span class="math display">\[
+T_{I_n}=\operatorname{id}_{\mathbb{F}^n},
+\qquad
+T_{NM}=T_N\circ T_M.
+\]</span></p>
+<p>The first equation follows from <span class="math inline">\(I_nx=x\)</span> and the second from <span class="math inline">\((NM)x=N(Mx)\)</span>. Thus translating a path one step at a time agrees with translating its composite, even for an empty path.</p>
+<p>This is the starting point for the next chapter on <strong>functors and their axioms</strong>. As preparation, return to <a href="#eq-cat-probe-square" class="quarto-xref">Equation&nbsp;<span>1.10</span></a> and ask what the corresponding two equations should be for the assignment <span class="math inline">\(V\mapsto H_V\)</span>, <span class="math inline">\(T\mapsto T_*\)</span>. One of the answers is an identity law in disguise. The other is associativity.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/igor-dimi\.github\.io\/category-theory-notes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../index.html" class="pagination-link" aria-label="Preface">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Preface</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/igor-dimi/category-theory-notes/edit/main/chapters/01-categories.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/igor-dimi/category-theory-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
