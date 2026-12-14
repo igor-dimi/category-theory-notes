@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; Injective Maps and Monomorphisms – Category Theory Study Notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/04-surjective-maps-epimorphisms-and-categorical-duality.html" rel="next">
+<link href="../chapters/02-functors-and-their-axioms.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-bf132de45b538d253cd2e2da5fec6016.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-categories.html">Module I — Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-injective-maps-and-monomorphisms.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Injective Maps and Monomorphisms</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Category Theory Study Notes</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/igor-dimi/category-theory-notes" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Category-Theory-Study-Notes.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/00-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Module I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-categories.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Categories, Objects and Morphisms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-functors-and-their-axioms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Functors and Their Axioms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-injective-maps-and-monomorphisms.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Injective Maps and Monomorphisms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-surjective-maps-epimorphisms-and-categorical-duality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Surjective Maps, Epimorphisms and Categorical Duality</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-mono-motivation" id="toc-sec-mono-motivation" class="nav-link active" data-scroll-target="#sec-mono-motivation"><span class="header-section-number">3.1</span> What does a map identify?</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-kernel" id="toc-sec-mono-kernel" class="nav-link" data-scroll-target="#sec-mono-kernel"><span class="header-section-number">3.1.1</span> The kernel records every identification</a></li>
+  <li><a href="#sec-mono-geometry" id="toc-sec-mono-geometry" class="nav-link" data-scroll-target="#sec-mono-geometry"><span class="header-section-number">3.1.2</span> A plane and a family of lines</a></li>
+  <li><a href="#sec-mono-rank" id="toc-sec-mono-rank" class="nav-link" data-scroll-target="#sec-mono-rank"><span class="header-section-number">3.1.3</span> What the columns tell us</a></li>
+  </ul></li>
+  <li><a href="#sec-mono-cancellation" id="toc-sec-mono-cancellation" class="nav-link" data-scroll-target="#sec-mono-cancellation"><span class="header-section-number">3.2</span> Cancelling a common last arrow</a></li>
+  <li><a href="#sec-mono-one-source" id="toc-sec-mono-one-source" class="nav-link" data-scroll-target="#sec-mono-one-source"><span class="header-section-number">3.3</span> When one source suffices</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-sets" id="toc-sec-mono-sets" class="nav-link" data-scroll-target="#sec-mono-sets"><span class="header-section-number">3.3.1</span> Sets</a></li>
+  <li><a href="#sec-mono-vectors" id="toc-sec-mono-vectors" class="nav-link" data-scroll-target="#sec-mono-vectors"><span class="header-section-number">3.3.2</span> Vector spaces</a></li>
+  <li><a href="#sec-mono-generalized" id="toc-sec-mono-generalized" class="nav-link" data-scroll-target="#sec-mono-generalized"><span class="header-section-number">3.3.3</span> Generalized elements</a></li>
+  </ul></li>
+  <li><a href="#sec-mono-hom" id="toc-sec-mono-hom" class="nav-link" data-scroll-target="#sec-mono-hom"><span class="header-section-number">3.4</span> The Hom-functor test</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-hom-picture" id="toc-sec-mono-hom-picture" class="nav-link" data-scroll-target="#sec-mono-hom-picture"><span class="header-section-number">3.4.1</span> What changes in the Hom-sets?</a></li>
+  </ul></li>
+  <li><a href="#sec-mono-categories" id="toc-sec-mono-categories" class="nav-link" data-scroll-target="#sec-mono-categories"><span class="header-section-number">3.5</span> How the category affects cancellation</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-grp-top" id="toc-sec-mono-grp-top" class="nav-link" data-scroll-target="#sec-mono-grp-top"><span class="header-section-number">3.5.1</span> Groups and topological spaces</a></li>
+  <li><a href="#sec-mono-order-monoid" id="toc-sec-mono-order-monoid" class="nav-link" data-scroll-target="#sec-mono-order-monoid"><span class="header-section-number">3.5.2</span> Order and multiplication</a></li>
+  <li><a href="#sec-mono-restricted" id="toc-sec-mono-restricted" class="nav-link" data-scroll-target="#sec-mono-restricted"><span class="header-section-number">3.5.3</span> A monic map that identifies two elements</a></li>
+  </ul></li>
+  <li><a href="#sec-mono-laws" id="toc-sec-mono-laws" class="nav-link" data-scroll-target="#sec-mono-laws"><span class="header-section-number">3.6</span> Laws of cancellation</a></li>
+  <li><a href="#sec-mono-functors" id="toc-sec-mono-functors" class="nav-link" data-scroll-target="#sec-mono-functors"><span class="header-section-number">3.7</span> What survives a functor?</a></li>
+  <li><a href="#sec-mono-subobjects" id="toc-sec-mono-subobjects" class="nav-link" data-scroll-target="#sec-mono-subobjects"><span class="header-section-number">3.8</span> A subspace and its parametrizations</a></li>
+  <li><a href="#sec-mono-synthesis" id="toc-sec-mono-synthesis" class="nav-link" data-scroll-target="#sec-mono-synthesis"><span class="header-section-number">3.9</span> Central synthesis</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-reference" id="toc-sec-mono-reference" class="nav-link" data-scroll-target="#sec-mono-reference"><span class="header-section-number">3.9.1</span> Reference table</a></li>
+  </ul></li>
+  <li><a href="#sec-mono-exercises" id="toc-sec-mono-exercises" class="nav-link" data-scroll-target="#sec-mono-exercises"><span class="header-section-number">3.10</span> Exercises</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-ex-linear" id="toc-sec-mono-ex-linear" class="nav-link" data-scroll-target="#sec-mono-ex-linear"><span class="header-section-number">3.10.1</span> Kernels, columns and witnesses</a></li>
+  <li><a href="#sec-mono-ex-probes" id="toc-sec-mono-ex-probes" class="nav-link" data-scroll-target="#sec-mono-ex-probes"><span class="header-section-number">3.10.2</span> The choice of probe</a></li>
+  <li><a href="#sec-mono-ex-structure" id="toc-sec-mono-ex-structure" class="nav-link" data-scroll-target="#sec-mono-ex-structure"><span class="header-section-number">3.10.3</span> Cancellation, diagrams and functors</a></li>
+  </ul></li>
+  <li><a href="#sec-mono-solutions" id="toc-sec-mono-solutions" class="nav-link" data-scroll-target="#sec-mono-solutions"><span class="header-section-number">3.11</span> Solutions</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-sol-linear" id="toc-sec-mono-sol-linear" class="nav-link" data-scroll-target="#sec-mono-sol-linear"><span class="header-section-number">3.11.1</span> Kernels, columns and witnesses</a></li>
+  <li><a href="#sec-mono-sol-probes" id="toc-sec-mono-sol-probes" class="nav-link" data-scroll-target="#sec-mono-sol-probes"><span class="header-section-number">3.11.2</span> The choice of probe</a></li>
+  <li><a href="#sec-mono-sol-structure" id="toc-sec-mono-sol-structure" class="nav-link" data-scroll-target="#sec-mono-sol-structure"><span class="header-section-number">3.11.3</span> Cancellation, diagrams and functors</a></li>
+  </ul></li>
+  <li><a href="#sec-mono-outlook" id="toc-sec-mono-outlook" class="nav-link" data-scroll-target="#sec-mono-outlook"><span class="header-section-number">3.12</span> Mastery checklist and outlook</a>
+  <ul class="collapse">
+  <li><a href="#sec-mono-mastery" id="toc-sec-mono-mastery" class="nav-link" data-scroll-target="#sec-mono-mastery"><span class="header-section-number">3.12.1</span> Mastery checklist</a></li>
+  <li><a href="#sec-mono-next" id="toc-sec-mono-next" class="nav-link" data-scroll-target="#sec-mono-next"><span class="header-section-number">3.12.2</span> What happens when we reverse the arrows?</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/igor-dimi/category-theory-notes/edit/main/chapters/03-injective-maps-and-monomorphisms.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/igor-dimi/category-theory-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-categories.html">Module I — Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/03-injective-maps-and-monomorphisms.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Injective Maps and Monomorphisms</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-mono-injective" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Injective Maps and Monomorphisms</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+Module II. This file follows 02-functors-and-their-axioms.qmd.
+The figures use a Python 3 Jupyter kernel, NumPy and Matplotlib.
+Run the cells in order. All coordinates and drawings are local to this chapter.
+-->
+<style>
+[id^="fig-mono-"] figure img { max-width: 100%; height: auto; }
+@media (max-width: 46rem) {
+  section[id^="sec-mono-"] span.math.display {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 90%;
+  }
+  section[id^="sec-mono-"] mjx-container[display="true"] {
+    min-width: max-content;
+    padding: .18em 0;
+    margin: .4em 0 !important;
+  }
+  #thm-mono-hom .math.display, #thm-mono-vectors .math.display { font-size: 80%; }
+}
+</style>
+<section id="sec-mono-motivation" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="sec-mono-motivation"><span class="header-section-number">3.1</span> What does a map identify?</h2>
+<p>A function <span class="math inline">\(f:A\to B\)</span> is <strong>injective</strong> if, for all <span class="math inline">\(a,b\in A\)</span>,</p>
+<p><span class="math display">\[
+f(a)=f(b)\quad\Longrightarrow\quad a=b.
+\]</span></p>
+<p>Suppose we know the value <span class="math inline">\(y=f(a)\)</span> but have lost the input. Injectivity says that there is at most one possible input. For an arbitrary <span class="math inline">\(y\in B\)</span> there may be none. The set of possible inputs is the <strong>fibre</strong> <span class="math inline">\(f^{-1}(\{y\})\)</span>, and the values with nonempty fibre form the <strong>image</strong> <span class="math inline">\(f[A]\subseteq B\)</span>.</p>
+<p>The definition looks inside <span class="math inline">\(A\)</span> to compare two of its elements. In <a href="01-categories.html#sec-cat-perspective" class="quarto-xref"><span>Section 1.9</span></a> we represented elements by arrows. The Hom-functor of <a href="02-functors-and-their-axioms.html#sec-fun-hom" class="quarto-xref"><span>Section 2.11</span></a> then gave us a way to apply a map to these arrows by composition. This brings us to the question in <a href="02-functors-and-their-axioms.html#sec-fun-next" class="quarto-xref"><span>Section 2.16.2</span></a>.</p>
+<p><strong>Can we recognize injectivity using only arrows, composition and equality?</strong> If so, which arrows must we test?</p>
+<section id="sec-mono-kernel" class="level3" data-number="3.1.1">
+<h3 data-number="3.1.1" class="anchored" data-anchor-id="sec-mono-kernel"><span class="header-section-number">3.1.1</span> The kernel records every identification</h3>
+<p>Fix a field <span class="math inline">\(\mathbb{F}\)</span>. For a linear map <span class="math inline">\(T:V\to W\)</span> put</p>
+<p><span class="math display">\[
+\begin{aligned}
+\ker T&amp;=\{v\in V\mid T(v)=0_W\},\\
+\operatorname{im}T&amp;=\{T(v)\mid v\in V\}.
+\end{aligned}
+\]</span></p>
+<p>The kernel is a subspace of <span class="math inline">\(V\)</span> and the image a subspace of <span class="math inline">\(W\)</span>. Both contain zero. For the kernel, a linear combination of vectors sent to zero is again sent to zero. For the image, <span class="math inline">\(\alpha T(u)+\beta T(v)=T(\alpha u+\beta v)\)</span> supplies a preimage of each linear combination.</p>
+<p>For a general function, examining a single fibre tells us little about the others. Here linearity gives <span class="math inline">\(T(u)-T(v)=T(u-v)\)</span>, so</p>
+<p><span id="eq-mono-difference"><span class="math display">\[
+\begin{aligned}
+T(u)=T(v)&amp;\iff T(u-v)=0_W\\
+         &amp;\iff u-v\in\ker T.
+\end{aligned}
+\tag{3.1}\]</span></span></p>
+<p>The fibre over <span class="math inline">\(T(v)\)</span> is therefore the translate <span class="math inline">\(v+\ker T=\{v+k\mid k\in\ker T\}\)</span>. A single nonzero <span class="math inline">\(k\in\ker T\)</span> gives a second input <span class="math inline">\(v+k\)</span> for <em>every</em> output <span class="math inline">\(T(v)\)</span>.</p>
+<div id="prp-mono-kernel" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.1 (The kernel criterion)</strong></span> A linear map <span class="math inline">\(T:V\to W\)</span> is injective if and only if <span class="math inline">\(\ker T=\{0_V\}\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>If <span class="math inline">\(T\)</span> is injective, then <span class="math inline">\(T(k)=0_W=T(0_V)\)</span> forces <span class="math inline">\(k=0_V\)</span>. Conversely, if the kernel is trivial and <span class="math inline">\(T(u)=T(v)\)</span>, then <a href="#eq-mono-difference" class="quarto-xref">Equation&nbsp;<span>3.1</span></a> gives <span class="math inline">\(u-v=0_V\)</span>, hence <span class="math inline">\(u=v\)</span>.</p>
+</div>
+</section>
+<section id="sec-mono-geometry" class="level3" data-number="3.1.2">
+<h3 data-number="3.1.2" class="anchored" data-anchor-id="sec-mono-geometry"><span class="header-section-number">3.1.2</span> A plane and a family of lines</h3>
+<p>For the next two examples take <span class="math inline">\(\mathbb{F}=\mathbb{R}\)</span>. The matrix <span class="math inline">\(M\)</span> of <a href="01-categories.html#exr-cat-mat" class="quarto-xref">Exercise&nbsp;<span>1.6</span></a> acts by</p>
+<p><span class="math display">\[
+T:\mathbb{R}^2\longrightarrow\mathbb{R}^3,\qquad
+T(x,y)=(x,y,x+y).
+\]</span></p>
+<p>The first two coordinates recover the input, so <span class="math inline">\(T\)</span> is injective. Its image is precisely the plane <span class="math inline">\(z=x+y\)</span>. Every output lies there, and every point on the plane is <span class="math inline">\(T(x,y)\)</span> for its first two coordinates <span class="math inline">\(x,y\)</span>. The codomain is all of <span class="math inline">\(\mathbb{R}^3\)</span>. For example, <span class="math inline">\((0,0,1)\)</span> has no preimage.</p>
+<p>In <a href="#fig-mono-plane" class="quarto-xref">Figure&nbsp;<span>3.1</span></a> the two families of grid lines still give independent coordinates on the image plane. Dropping the height recovers the original grid.</p>
+<div id="cell-fig-mono-plane" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-mono-plane" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The square with sides e1 and e2 maps to a parallelogram spanned by (1,0,1) and (0,1,1). Its far corner (1,1,2) projects vertically to (1,1,0).">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mono-plane-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-plane-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The square with sides e1 and e2 maps to a parallelogram spanned by (1,0,1) and (0,1,1). Its far corner (1,1,2) projects vertically to (1,1,0).">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mono-plane-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.1: The unit square and its image in the plane <span class="math inline">\(z=x+y\)</span>. The marked corner maps to <span class="math inline">\((1,1,2)\)</span>. Dashed segments show the projection back onto the grey square at height zero.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>What if we discard a coordinate of the input itself? Consider the projection <span class="math display">\[
+P:\mathbb{R}^2\longrightarrow\mathbb{R},\qquad P(x,y)=x.
+\]</span> Its output is a scalar. Following <span class="math inline">\(P\)</span> with <span class="math inline">\(x\mapsto(x,0)\)</span> gives the endomorphism <span class="math inline">\((x,y)\mapsto(x,0)\)</span> of <a href="02-functors-and-their-axioms.html#exm-fun-projection" class="quarto-xref">Example&nbsp;<span>2.1</span></a>. The two maps have different codomains.</p>
+<p>The kernel of <span class="math inline">\(P\)</span> is the vertical axis. Each fibre is a vertical line, since</p>
+<p><span class="math display">\[
+P^{-1}(\{c\})=\{(c,y)\mid y\in\mathbb{R}\}=(c,0)+\ker P.
+\]</span></p>
+<p>Take <span class="math inline">\(u=(1,1)\)</span> and <span class="math inline">\(v=(1,-1)\)</span>. Their difference <span class="math inline">\((0,2)\)</span> belongs to <span class="math inline">\(\ker P\)</span>. In <a href="#fig-mono-fibres" class="quarto-xref">Figure&nbsp;<span>3.2</span></a> one can move from <span class="math inline">\(v\)</span> to <span class="math inline">\(u\)</span> without changing the output.</p>
+<div id="cell-fig-mono-fibres" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-mono-fibres" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="In the plane, u equals (1,1) and v equals (1,−1). Both lie on the vertical line above 1. A vertical arrow from v to u shows the difference (0,2). The vertical axis is the fibre over zero.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mono-fibres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-fibres-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="In the plane, u equals (1,1) and v equals (1,−1). Both lie on the vertical line above 1. A vertical arrow from v to u shows the difference (0,2). The vertical axis is the fibre over zero.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mono-fibres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.2: Three fibres of <span class="math inline">\(P\)</span>. The arrows from the origin end at different points in the fibre over <span class="math inline">\(1\)</span>. Their difference is parallel to the kernel. The lower line is the separate codomain.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-mono-rank" class="level3" data-number="3.1.3">
+<h3 data-number="3.1.3" class="anchored" data-anchor-id="sec-mono-rank"><span class="header-section-number">3.1.3</span> What the columns tell us</h3>
+<p>Suppose now that <span class="math inline">\(V,W\)</span> are finite-dimensional over our arbitrary field <span class="math inline">\(\mathbb{F}\)</span>. Choose a basis <span class="math inline">\((b_1,\ldots,b_n)\)</span> of <span class="math inline">\(V\)</span> and a basis of <span class="math inline">\(W\)</span>. The columns of the matrix <span class="math inline">\(M\)</span> of <span class="math inline">\(T\)</span> are the coordinates of <span class="math inline">\(T(b_1),\ldots,T(b_n)\)</span>. Their span describes the image because <span class="math display">\[
+T\left(\sum_{i=1}^n c_i b_i\right)=\sum_{i=1}^n c_i T(b_i).
+\]</span></p>
+<p>A nontrivial relation on the right gives a nonzero vector in the kernel on the left, and every nonzero kernel vector gives such a relation. Hence <span class="math inline">\(T\)</span> is injective exactly when the images of the basis vectors are linearly independent. In matrix language the rank, the dimension of the column space, must equal the number <span class="math inline">\(n\)</span> of columns. This is <strong>full column rank</strong>.</p>
+<p>The same argument counts how many dimensions are lost. Extend a basis <span class="math inline">\(k_1,\ldots,k_r\)</span> of <span class="math inline">\(\ker T\)</span> to a basis of <span class="math inline">\(V\)</span> by adjoining <span class="math inline">\(v_1,\ldots,v_s\)</span>. The <span class="math inline">\(T(v_j)\)</span> span the image since every <span class="math inline">\(T(k_i)\)</span> vanishes. If <span class="math inline">\(\sum_j c_jT(v_j)=0\)</span>, then <span class="math inline">\(\sum_j c_jv_j\)</span> is a combination of the <span class="math inline">\(k_i\)</span>. Independence of the extended basis forces all <span class="math inline">\(c_j=0\)</span>. Thus the <span class="math inline">\(T(v_j)\)</span> form a basis of the image. Counting gives <strong>rank–nullity</strong>,</p>
+<p><span id="eq-mono-rank"><span class="math display">\[
+\dim V=\dim\ker T+\dim\operatorname{im}T.
+\tag{3.2}\]</span></span></p>
+<p>In particular, injectivity requires <span class="math inline">\(\dim V\leq\dim W\)</span>. The inequality alone is insufficient. A square matrix with two equal columns already fails the test.</p>
+</section>
+</section>
+<section id="sec-mono-cancellation" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="sec-mono-cancellation"><span class="header-section-number">3.2</span> Cancelling a common last arrow</h2>
+<p>Let <span class="math inline">\(f:A\to B\)</span> be an injective function. Suppose that two functions <span class="math inline">\(g,h:X\to A\)</span> satisfy <span class="math inline">\(f\circ g=f\circ h\)</span>. At any <span class="math inline">\(x\in X\)</span> we have</p>
+<p><span class="math display">\[
+f(g(x))=f(h(x))\quad\Longrightarrow\quad g(x)=h(x).
+\]</span></p>
+<p>Thus <span class="math inline">\(g=h\)</span>. The conclusion holds for <em>every</em> set <span class="math inline">\(X\)</span>, including the empty set, from which there is only one function into <span class="math inline">\(A\)</span>.</p>
+<p>The proof used elements twice, first to evaluate the functions and then to apply injectivity. Its conclusion uses only the arrows in <a href="#fig-mono-cancel" class="quarto-xref">Figure&nbsp;<span>3.3</span></a> and the equality of two composites. We can ask whether it holds in any category.</p>
+<div id="cell-fig-mono-cancel" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div id="fig-mono-cancel" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The parallel arrows g and h from X to A are followed by f from A to B. The two resulting arrows from X to B are labelled f after g and f after h.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mono-cancel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-cancel-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The parallel arrows g and h from X to A are followed by f from A to B. The two resulting arrows from X to B are labelled f after g and f after h.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mono-cancel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.3: The cancellation test. On the left, follow either incoming arrow by the same <span class="math inline">\(f\)</span>. On the right, compare the two paths after composition. Equality on the right is the hypothesis.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="def-mono-morphism" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.1 (Monomorphism)</strong></span> A morphism <span class="math inline">\(f:A\to B\)</span> in a category <span class="math inline">\(\mathcal{C}\)</span> is a <strong>monomorphism</strong>, or is <strong>monic</strong>, if for every object <span class="math inline">\(X\)</span> and every pair of morphisms <span class="math inline">\(g,h:X\to A\)</span>,</p>
+<p><span id="eq-mono-cancel"><span class="math display">\[
+f\circ g=f\circ h\quad\Longrightarrow\quad g=h.
+\tag{3.3}\]</span></span></p>
+<p>One often writes <span class="math inline">\(f:A\hookrightarrow B\)</span> for a monomorphism.</p>
+</div>
+<p>This is <strong>left cancellation</strong> because <span class="math inline">\(f\)</span> is the left factor in the written composite. In travel order it comes last. The common target <span class="math inline">\(A\)</span> allows both composites to be formed. The common source <span class="math inline">\(X\)</span> makes <span class="math inline">\(g,h\)</span> parallel, so that both equalities in <a href="#eq-mono-cancel" class="quarto-xref">Equation&nbsp;<span>3.3</span></a> compare arrows of the same type.</p>
+<p>We have made no assumption about elements of <span class="math inline">\(A\)</span> or a preferred source from which to describe them. To disprove monicity it suffices to find <strong>one witness</strong>, namely an object <span class="math inline">\(X\)</span> and two distinct arrows <span class="math inline">\(g,h:X\to A\)</span> with equal composites. To prove monicity by testing just one <span class="math inline">\(X\)</span>, we must explain why it detects every possible failure.</p>
+<p>The hook in <span class="math inline">\(A\hookrightarrow B\)</span> expresses a property of the arrow. A literal inclusion of sets requires <span class="math inline">\(A\subseteq B\)</span> and sends each <span class="math inline">\(a\)</span> to itself. The map <span class="math inline">\(T\)</span> in <a href="#fig-mono-plane" class="quarto-xref">Figure&nbsp;<span>3.1</span></a> changes an ordered pair into a triple.</p>
+<div id="lem-mono-underlying" class="theorem lemma">
+<p><span class="theorem-title"><strong>Lemma 3.1 (Injective underlying functions)</strong></span> In any category of the form described in <a href="01-categories.html#lem-cat-functions" class="quarto-xref">Lemma&nbsp;<span>1.2</span></a>, an arrow whose underlying function is injective is monic.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>For <span class="math inline">\(f\circ g=f\circ h\)</span>, the underlying functions satisfy <span class="math inline">\(|f|\circ |g|=|f|\circ |h|\)</span>. The pointwise argument above gives <span class="math inline">\(|g|=|h|\)</span>. Equality of functions with fixed endpoints is equality of arrows in such a category.</p>
+</div>
+</section>
+<section id="sec-mono-one-source" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="sec-mono-one-source"><span class="header-section-number">3.3</span> When one source suffices</h2>
+<section id="sec-mono-sets" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="sec-mono-sets"><span class="header-section-number">3.3.1</span> Sets</h3>
+<div id="prp-mono-sets" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.2 (Cancellation in sets)</strong></span> A function <span class="math inline">\(f:A\to B\)</span> is monic in <span class="math inline">\(\mathbf{Set}\)</span> if and only if it is injective. Testing cancellation with <span class="math inline">\(X=S=\{*\}\)</span> suffices.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>An injective function is monic by <a href="#lem-mono-underlying" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>, and a monomorphism passes the test with <span class="math inline">\(X=S\)</span>.</p>
+<p>Suppose just that this single test holds. By <a href="01-categories.html#prp-cat-points" class="quarto-xref">Proposition&nbsp;<span>1.6</span></a>, each <span class="math inline">\(a\in A\)</span> corresponds to <span class="math inline">\(g_a:S\to A\)</span> with <span class="math inline">\(g_a(*)=a\)</span>. If <span class="math inline">\(f(a)=f(b)\)</span>, then <a href="01-categories.html#eq-cat-elements" class="quarto-xref">Equation&nbsp;<span>1.8</span></a> gives</p>
+<p><span class="math display">\[
+f\circ g_a=g_{f(a)}=g_{f(b)}=f\circ g_b.
+\]</span></p>
+<p>Cancellation gives <span class="math inline">\(g_a=g_b\)</span>. Evaluation at <span class="math inline">\(*\)</span> gives <span class="math inline">\(a=b\)</span>. This proves injectivity.</p>
+</div>
+<p>If <span class="math inline">\(A=\varnothing\)</span>, there are no elements to compare and no arrows <span class="math inline">\(S\to A\)</span>. The singleton test holds vacuously. For the full test, only <span class="math inline">\(X=\varnothing\)</span> admits an arrow into <span class="math inline">\(A\)</span>, and that arrow is unique.</p>
+</section>
+<section id="sec-mono-vectors" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="sec-mono-vectors"><span class="header-section-number">3.3.2</span> Vector spaces</h3>
+<p>The one-element vector space <span class="math inline">\(Z=\{0\}\)</span> cannot play the role of <span class="math inline">\(S\)</span>. For every <span class="math inline">\(V\)</span> there is exactly one linear map <span class="math inline">\(Z\to V\)</span>. Even the zero map <span class="math inline">\(\mathbb{F}\to Z\)</span> passes the test from <span class="math inline">\(Z\)</span>. What we need is freedom to choose one vector, which a basis of length one provides.</p>
+<div id="thm-mono-vectors" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 3.1 (Cancellation in vector spaces)</strong></span> For any linear map <span class="math inline">\(T:V\to W\)</span> in <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span>,</p>
+<p><span class="math display">\[
+\boxed{T\text{ is monic}\Leftrightarrow T\text{ is injective}\Leftrightarrow\ker T=\{0_V\}.}
+\]</span></p>
+<p>Cancellation with source <span class="math inline">\(\mathbb{F}\)</span> alone suffices.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>The kernel criterion is <a href="#prp-mono-kernel" class="quarto-xref">Proposition&nbsp;<span>3.1</span></a>. Injectivity gives monicity by <a href="#lem-mono-underlying" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>, and a monomorphism passes the test from <span class="math inline">\(\mathbb{F}\)</span>.</p>
+<p>Assume just this last test. By <a href="01-categories.html#prp-cat-vectors" class="quarto-xref">Proposition&nbsp;<span>1.7</span></a>, <span class="math inline">\(v\in V\)</span> corresponds to <span class="math inline">\(S_v:\mathbb{F}\to V\)</span>, <span class="math inline">\(\lambda\mapsto\lambda v\)</span>. If <span class="math inline">\(T(u)=T(v)\)</span>, then <a href="01-categories.html#eq-cat-vectors" class="quarto-xref">Equation&nbsp;<span>1.9</span></a> gives</p>
+<p><span class="math display">\[
+T\circ S_u=S_{T(u)}=S_{T(v)}=T\circ S_v.
+\]</span></p>
+<p>Cancelling <span class="math inline">\(T\)</span> gives <span class="math inline">\(S_u=S_v\)</span>. Evaluating at <span class="math inline">\(1\)</span> gives <span class="math inline">\(u=v\)</span>, so <span class="math inline">\(T\)</span> is injective and its kernel is trivial.</p>
+</div>
+<p>A kernel calculation produces a witness immediately. For <span class="math inline">\(0\ne k\in\ker T\)</span>, take <span class="math inline">\(S_k\)</span> and the zero map <span class="math inline">\(S_{0_V}\)</span>. They differ at <span class="math inline">\(1\)</span>, but both composites with <span class="math inline">\(T\)</span> are the zero map <span class="math inline">\(\mathbb{F}\to W\)</span>.</p>
+<div id="exm-mono-two-lines" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3.1 (Two different lines giving the same scalar)</strong></span> For the points in <a href="#fig-mono-fibres" class="quarto-xref">Figure&nbsp;<span>3.2</span></a>, the corresponding arrows <span class="math inline">\(g=S_u\)</span> and <span class="math inline">\(h=S_v\)</span> are</p>
+<p><span class="math display">\[
+g,h:\mathbb{R}\longrightarrow\mathbb{R}^2,\qquad
+g(t)=(t,t),\quad h(t)=(t,-t).
+\]</span></p>
+<p>Their images are the two diagonals <span class="math inline">\(y=x\)</span> and <span class="math inline">\(y=-x\)</span>. At each <span class="math inline">\(t\)</span>, the difference <span class="math inline">\(g(t)-h(t)=(0,2t)\)</span> is vertical. Hence</p>
+<p><span class="math display">\[
+P\circ g=\operatorname{id}_{\mathbb{R}}=P\circ h,\qquad g\ne h.
+\]</span></p>
+<p>At <span class="math inline">\(t=1\)</span> we recover the original pair of points. Linearity propagates their agreement after projection to every scalar multiple.</p>
+</div>
+</section>
+<section id="sec-mono-generalized" class="level3" data-number="3.3.3">
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="sec-mono-generalized"><span class="header-section-number">3.3.3</span> Generalized elements</h3>
+<div id="def-mono-generalized" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.2 (Generalized element)</strong></span> A <strong>generalized element</strong> of <span class="math inline">\(A\)</span> with source <span class="math inline">\(X\)</span> is a morphism <span class="math inline">\(x:X\to A\)</span>. We call <span class="math inline">\(X\)</span> the <strong>probe</strong>. Applying <span class="math inline">\(f:A\to B\)</span> gives the generalized element <span class="math inline">\(f\circ x:X\to B\)</span>.</p>
+</div>
+<p>A monomorphism never identifies two distinct generalized elements of the same source. The choice of source determines what we get to compare.</p>
+<ul>
+<li>In <span class="math inline">\(\mathbf{Set}\)</span>, a map from <span class="math inline">\(S\)</span> chooses one element. A map from a two-element set chooses an ordered pair once we order the two inputs.</li>
+<li>In <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span>, a map from <span class="math inline">\(\mathbb{F}\)</span> chooses a vector. From <span class="math inline">\(\mathbb{F}^2\)</span> it chooses two vectors, the images of the standard basis vectors, as in <a href="02-functors-and-their-axioms.html#sec-fun-columns" class="quarto-xref"><span>Section 2.11.6</span></a>.</li>
+<li>In <span class="math inline">\(\mathbf{Grp}\)</span>, the additive group <span class="math inline">\(\mathbb{Z}\)</span> is generated by <span class="math inline">\(1\)</span>. A homomorphism from it chooses a group element and records all its integer powers.</li>
+<li>In <span class="math inline">\(\mathbf{Top}\)</span>, a continuous map <span class="math inline">\([0,1]\to A\)</span> from the usual real interval is a <strong>path</strong>. It records the motion between its endpoints. In <span class="math inline">\(\mathbb{R}\)</span> the paths <span class="math inline">\(t\mapsto t\)</span> and <span class="math inline">\(t\mapsto t^2\)</span> have the same endpoints but differ at <span class="math inline">\(1/2\)</span>.</li>
+</ul>
+<p>In <a href="01-categories.html#cor-cat-detection" class="quarto-xref">Corollary&nbsp;<span>1.1</span></a>, incoming arrows from a single source sufficed to distinguish parallel arrows. This gives a way to turn an arbitrary witness into one from a prescribed source.</p>
+<div id="prp-mono-probe" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.3 (Reducing a witness to one source)</strong></span> Suppose an object <span class="math inline">\(Q\)</span> has the following property. For all distinct parallel arrows <span class="math inline">\(g,h:X\to A\)</span> there is an arrow <span class="math inline">\(s:Q\to X\)</span> with <span class="math inline">\(g\circ s\ne h\circ s\)</span>. Then an arrow <span class="math inline">\(f\)</span> is monic if and only if it passes the cancellation test with source <span class="math inline">\(Q\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Every monomorphism passes that test. Conversely, if <span class="math inline">\(f\)</span> fails to be monic, choose a witness <span class="math inline">\(g,h:X\to A\)</span> and an <span class="math inline">\(s\)</span> as in the hypothesis. Associativity gives</p>
+<p><span class="math display">\[
+f\circ(g\circ s)=(f\circ g)\circ s
+=(f\circ h)\circ s=f\circ(h\circ s).
+\]</span></p>
+<p>The arrows <span class="math inline">\(g\circ s,h\circ s\)</span> are still distinct. They witness failure with source <span class="math inline">\(Q\)</span>.</p>
+</div>
+<p>The arrow <span class="math inline">\(s\)</span> must enter <span class="math inline">\(X\)</span>, the source of the witness. For two distinct functions it picks an input where they differ. For two distinct linear maps it sends <span class="math inline">\(1\)</span> to such an input.</p>
+</section>
+</section>
+<section id="sec-mono-hom" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="sec-mono-hom"><span class="header-section-number">3.4</span> The Hom-functor test</h2>
+<p>Fix an object <span class="math inline">\(X\)</span> of a <strong>locally small</strong> category <span class="math inline">\(\mathcal{C}\)</span>. By <a href="01-categories.html#def-cat-size" class="quarto-xref">Definition&nbsp;<span>1.3</span></a> the arrows from <span class="math inline">\(X\)</span> to any one target form a set. We may therefore apply the covariant Hom-functor of <a href="02-functors-and-their-axioms.html#def-fun-hom" class="quarto-xref">Definition&nbsp;<span>2.4</span></a>,</p>
+<p><span class="math display">\[
+H_X=\operatorname{Hom}_{\mathcal{C}}(X,-):
+\mathcal{C}\longrightarrow\mathbf{Set}.
+\]</span></p>
+<p>For <span class="math inline">\(f:A\to B\)</span>, its value <span class="math inline">\(H_X(f)=\operatorname{Hom}_{\mathcal{C}}(X,f)\)</span> is the function of <a href="02-functors-and-their-axioms.html#eq-fun-post" class="quarto-xref">Equation&nbsp;<span>2.10</span></a>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+f_*:\operatorname{Hom}_{\mathcal{C}}(X,A)
+&amp;\longrightarrow\operatorname{Hom}_{\mathcal{C}}(X,B),\\
+g&amp;\longmapsto f\circ g.
+\end{aligned}
+\]</span></p>
+<p>The inputs to this function are precisely the arrows we compared in <a href="#fig-mono-cancel" class="quarto-xref">Figure&nbsp;<span>3.3</span></a>. We can now apply ordinary injectivity to them.</p>
+<div id="thm-mono-hom" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 3.2 (Detection by covariant Hom-functors)</strong></span> Let <span class="math inline">\(\mathcal{C}\)</span> be locally small and <span class="math inline">\(f:A\to B\)</span> a morphism in <span class="math inline">\(\mathcal{C}\)</span>. Then</p>
+<p><span class="math display">\[
+\boxed{f\text{ is monic}
+\Leftrightarrow
+\operatorname{Hom}_{\mathcal{C}}(X,f)
+\text{ is injective for all }X.}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Fix <span class="math inline">\(X\)</span>. For <span class="math inline">\(g,h\in H_X(A)\)</span>,</p>
+<p><span class="math display">\[
+f_*(g)=f_*(h)\quad\Longleftrightarrow\quad f\circ g=f\circ h.
+\]</span></p>
+<p>If <span class="math inline">\(f\)</span> is monic, the right side implies <span class="math inline">\(g=h\)</span>, proving injectivity of <span class="math inline">\(f_*\)</span>. Conversely, if each <span class="math inline">\(f_*\)</span> is injective, take any <span class="math inline">\(g,h:X\to A\)</span> with equal composites. Use injectivity of the function belonging to this <span class="math inline">\(X\)</span> to obtain <span class="math inline">\(g=h\)</span>.</p>
+</div>
+<p>Local smallness lets us speak of ordinary functions in <span class="math inline">\(\mathbf{Set}\)</span>. The cancellation condition itself makes sense without it. Even in a locally small category the objects <span class="math inline">\(X\)</span> may form a proper class. The theorem tests one function at a time.</p>
+<section id="sec-mono-hom-picture" class="level3" data-number="3.4.1">
+<h3 data-number="3.4.1" class="anchored" data-anchor-id="sec-mono-hom-picture"><span class="header-section-number">3.4.1</span> What changes in the Hom-sets?</h3>
+<p>Take <span class="math inline">\(S=\{*\}\)</span>, <span class="math inline">\(A=\{a,b\}\)</span> and <span class="math inline">\(B=\{0,1,2\}\)</span>. Define <span class="math inline">\(j,q:A\to B\)</span> by</p>
+<p><span class="math display">\[
+j(a)=0,\quad j(b)=2,\qquad q(a)=q(b)=0.
+\]</span></p>
+<p>The map <span class="math inline">\(q\)</span> is the restriction to <span class="math inline">\(\{a,b\}\)</span> of the function in <a href="02-functors-and-their-axioms.html#fig-fun-post" class="quarto-xref">Figure&nbsp;<span>2.8</span></a>. Write <span class="math inline">\(h_i:S\to B\)</span> for the point with <span class="math inline">\(h_i(*)=i\)</span>. By <a href="01-categories.html#eq-cat-elements" class="quarto-xref">Equation&nbsp;<span>1.8</span></a> both induced functions send <span class="math inline">\(g_a\)</span> to <span class="math inline">\(h_0\)</span>. They differ at <span class="math inline">\(g_b\)</span>, which <span class="math inline">\(j_*\)</span> sends to <span class="math inline">\(h_2\)</span> and <span class="math inline">\(q_*\)</span> sends to <span class="math inline">\(h_0\)</span>, as shown in <a href="#fig-mono-hom" class="quarto-xref">Figure&nbsp;<span>3.4</span></a>.</p>
+<div id="cell-fig-mono-hom" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div id="fig-mono-hom" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The original arrows g sub a and g sub b run from S to A. From A to B one can use j or q. The induced j star sends the two inputs separately to h zero and h two. The induced q star sends both to h zero. All three possible outputs are displayed on both sides.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mono-hom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-hom-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The original arrows g sub a and g sub b run from S to A. From A to B one can use j or q. The induced j star sends the two inputs separately to h zero and h two. The induced q star sends both to h zero. All three possible outputs are displayed on both sides.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mono-hom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.4: Arrows above, elements of Hom-sets below. Each dot stands for a whole function out of <span class="math inline">\(S\)</span>. The lower arrows between boxes are functions in <span class="math inline">\(\mathbf{Set}\)</span>. Dotted arrows show their values. Both functions miss <span class="math inline">\(h_1\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Read the right panel backwards from <span class="math inline">\(h_0\)</span>. There are two solutions of <span class="math inline">\(q\circ u=h_0\)</span>. In the left panel <span class="math inline">\(j\circ u=h_0\)</span> has exactly one solution, while <span class="math inline">\(j\circ u=h_1\)</span> has none. This is the fibre interpretation from the opening paragraph, now applied to <span class="math inline">\(f_*\)</span>.</p>
+<p>For an arbitrary arrow <span class="math inline">\(k:X\to B\)</span> we can therefore express monicity as a <strong>uniqueness</strong> statement. In the triangle</p>
+<p><span id="eq-mono-lift"><span class="math display">\[
+\begin{array}{ccc}
+X &amp; \xrightarrow{\quad u\quad} &amp; A\\
+&amp; {\scriptstyle k}\,\searrow &amp; \big\downarrow{\scriptstyle f}\\
+&amp; &amp; B
+\end{array}
+\tag{3.4}\]</span></span></p>
+<p>there is <strong>at most one</strong> <span class="math inline">\(u:X\to A\)</span> making <span class="math inline">\(f\circ u=k\)</span>, for every <span class="math inline">\(X\)</span> and <span class="math inline">\(k\)</span>. Indeed, two solutions are precisely the pair compared by cancellation. Conversely, for <span class="math inline">\(f\circ g=f\circ h\)</span> take their common value as <span class="math inline">\(k\)</span> and apply uniqueness. Whether a solution exists is a separate question.</p>
+<p>The evaluation square in <a href="02-functors-and-their-axioms.html#prp-fun-evaluation" class="quarto-xref">Proposition&nbsp;<span>2.7</span></a> gives the linear version of this picture. With <span class="math inline">\(X=\mathbb{F}\)</span>, evaluation at <span class="math inline">\(1\)</span> identifies the inputs of <span class="math inline">\(T_*\)</span> with vectors in <span class="math inline">\(V\)</span> and its outputs with vectors in <span class="math inline">\(W\)</span>. The fibre of <span class="math inline">\(T_*\)</span> over <span class="math inline">\(S_{T(v)}\)</span> therefore consists of exactly the maps <span class="math inline">\(S_{v+k}\)</span> with <span class="math inline">\(k\in\ker T\)</span>.</p>
+<p>Keep the two levels of <a href="02-functors-and-their-axioms.html#eq-fun-two-levels" class="quarto-xref">Equation&nbsp;<span>2.12</span></a> distinct. We have tested injectivity of <span class="math inline">\(g\mapsto f\circ g\)</span> for a fixed <span class="math inline">\(f\)</span>. Injectivity of <span class="math inline">\(f\mapsto f_*\)</span> would compare <em>different</em> arrows <span class="math inline">\(A\to B\)</span>. For example, <span class="math inline">\(j_*\ne q_*\)</span> because their values at <span class="math inline">\(g_b\)</span> differ, even though <span class="math inline">\(q_*\)</span> itself fails to be injective.</p>
+</section>
+</section>
+<section id="sec-mono-categories" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="sec-mono-categories"><span class="header-section-number">3.5</span> How the category affects cancellation</h2>
+<section id="sec-mono-grp-top" class="level3" data-number="3.5.1">
+<h3 data-number="3.5.1" class="anchored" data-anchor-id="sec-mono-grp-top"><span class="header-section-number">3.5.1</span> Groups and topological spaces</h3>
+<div id="prp-mono-grp-top" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.4 (Two more tests by points)</strong></span> In <span class="math inline">\(\mathbf{Grp}\)</span> and <span class="math inline">\(\mathbf{Top}\)</span> a morphism is monic exactly when its underlying function is injective.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>In both categories injectivity suffices by <a href="#lem-mono-underlying" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>. For the converse we turn two different points with the same image into two different allowed arrows.</p>
+<p>In <span class="math inline">\(\mathbf{Grp}\)</span> let <span class="math inline">\(\varphi:G\to K\)</span> be monic. For <span class="math inline">\(a\in G\)</span> recall the homomorphism of <a href="01-categories.html#exr-cat-group-points" class="quarto-xref">Exercise&nbsp;<span>1.9</span></a>,</p>
+<p><span class="math display">\[
+\phi_a:(\mathbb{Z},+)\longrightarrow G,\qquad n\longmapsto a^n.
+\]</span></p>
+<p>Here <span class="math inline">\(a^0=1_G\)</span> and <span class="math inline">\(a^{-n}=(a^n)^{-1}\)</span>. The law <span class="math inline">\(a^{m+n}=a^ma^n\)</span> makes <span class="math inline">\(\phi_a\)</span> a homomorphism, and every homomorphism from <span class="math inline">\(\mathbb{Z}\)</span> has this form since its value at <span class="math inline">\(1\)</span> determines all powers. A homomorphism preserves these powers, so <span class="math inline">\(\varphi\circ\phi_a=\phi_{\varphi(a)}\)</span>. If <span class="math inline">\(\varphi(a)=\varphi(b)\)</span>, cancellation gives <span class="math inline">\(\phi_a=\phi_b\)</span>. Evaluation at <span class="math inline">\(1\)</span> gives <span class="math inline">\(a=b\)</span>.</p>
+<p>In <span class="math inline">\(\mathbf{Top}\)</span> give <span class="math inline">\(S=\{*\}\)</span> its unique topology. Every map <span class="math inline">\(S\to A\)</span> is continuous because the inverse image of an open set is either <span class="math inline">\(\varnothing\)</span> or <span class="math inline">\(S\)</span>, both open. All the arrows used in the singleton proof of <a href="#prp-mono-sets" class="quarto-xref">Proposition&nbsp;<span>3.2</span></a> are therefore available. For a monic <span class="math inline">\(f\)</span>, the equality <span class="math inline">\(f(a)=f(b)\)</span> gives <span class="math inline">\(f\circ g_a=f\circ g_b\)</span>, hence <span class="math inline">\(g_a=g_b\)</span> and <span class="math inline">\(a=b\)</span>.</p>
+</div>
+<p>A <strong>topological embedding</strong> must in addition recover the topology on its domain. More precisely, for a continuous injection <span class="math inline">\(f:A\to B\)</span>, give <span class="math inline">\(f[A]\)</span> the subspace topology, whose open sets are <span class="math inline">\(f[A]\cap O\)</span> for <span class="math inline">\(O\)</span> open in <span class="math inline">\(B\)</span>. The map is an embedding if the inverse <span class="math inline">\(f[A]\to A\)</span> is continuous.</p>
+<div id="exm-mono-top" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3.2 (A continuous bijection that is not an embedding)</strong></span> Give <span class="math inline">\(D=\{0,1\}\)</span> the discrete topology, in which every subset is open. Give the same set <span class="math inline">\(I\)</span> the indiscrete topology, in which only <span class="math inline">\(\varnothing\)</span> and <span class="math inline">\(I\)</span> are open. The function <span class="math inline">\(d:D\to I\)</span>, <span class="math inline">\(x\mapsto x\)</span>, is continuous because the only two open sets have open inverse images. It is injective and hence monic. Although it fixes both points, its source and target are different spaces.</p>
+<p>Its image is all of <span class="math inline">\(I\)</span>. Under the inverse function <span class="math inline">\(I\to D\)</span> the open set <span class="math inline">\(\{0\}\)</span> of <span class="math inline">\(D\)</span> has inverse image <span class="math inline">\(\{0\}\)</span>, which is not open in <span class="math inline">\(I\)</span>. Thus <span class="math inline">\(d\)</span> fails to be an embedding.</p>
+</div>
+</section>
+<section id="sec-mono-order-monoid" class="level3" data-number="3.5.2">
+<h3 data-number="3.5.2" class="anchored" data-anchor-id="sec-mono-order-monoid"><span class="header-section-number">3.5.2</span> Order and multiplication</h3>
+<p>In the category of a poset an arrow <span class="math inline">\(a\to b\)</span> records <span class="math inline">\(a\leq b\)</span>. Any two arrows <span class="math inline">\(g,h:x\to a\)</span> already agree by uniqueness of the comparison. Thus <strong>every arrow is monic</strong>. The argument applies to every category with at most one arrow between each ordered pair of objects, as in <a href="01-categories.html#prp-cat-thin" class="quarto-xref">Proposition&nbsp;<span>1.2</span></a>.</p>
+<p>At the other extreme, all arrows of the one-object category <span class="math inline">\(\mathcal{B}M\)</span> of <a href="01-categories.html#prp-cat-monoid" class="quarto-xref">Proposition&nbsp;<span>1.3</span></a> are parallel. With the convention <span class="math inline">\(b\circ a=b\cdot a\)</span>, an arrow <span class="math inline">\(m\)</span> is monic exactly when it is a <strong>left-cancellable element</strong> of the monoid <span class="math inline">\(M\)</span>,</p>
+<p><span class="math display">\[
+m\cdot x=m\cdot y\quad\Longrightarrow\quad x=y
+\qquad (x,y\in M).
+\]</span></p>
+<p>This is ordinary injectivity of left multiplication <span class="math inline">\(x\mapsto m\cdot x\)</span>, the single Hom-set function in <a href="#thm-mono-hom" class="quarto-xref">Theorem&nbsp;<span>3.2</span></a>. For <span class="math inline">\((\mathbb{N}_0,+,0)\)</span> every element cancels. For <span class="math inline">\((\mathbb{N}_0,\cdot,1)\)</span> the element <span class="math inline">\(0\)</span> fails since <span class="math inline">\(0\cdot 1=0\cdot 2\)</span>.</p>
+</section>
+<section id="sec-mono-restricted" class="level3" data-number="3.5.3">
+<h3 data-number="3.5.3" class="anchored" data-anchor-id="sec-mono-restricted"><span class="header-section-number">3.5.3</span> A monic map that identifies two elements</h3>
+<p>Return to <span class="math inline">\(q:A\to B\)</span> from <a href="#fig-mono-hom" class="quarto-xref">Figure&nbsp;<span>3.4</span></a>. In <span class="math inline">\(\mathbf{Set}\)</span> we disproved monicity using <span class="math inline">\(g_a\)</span> and <span class="math inline">\(g_b\)</span>. What happens if only one of these points is available?</p>
+<div id="exm-mono-restricted" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3.3 (Restricting the arrows)</strong></span> Take the three sets <span class="math inline">\(S,A,B\)</span> of <a href="#sec-mono-hom-picture" class="quarto-xref"><span>Section 3.4.1</span></a> as objects of a category <span class="math inline">\(\mathcal{E}\)</span>. Allow their identity functions and just three other arrows,</p>
+<p><span class="math display">\[
+g_a:S\to A,\qquad q:A\to B,\qquad h_0:S\to B.
+\]</span></p>
+<p>The only composite of two nonidentity arrows is <span class="math inline">\(q\circ g_a=h_0\)</span>, which is included. Composition with identities is closed, and associativity and the unit laws hold by ordinary function composition. This verifies the axioms and makes <span class="math inline">\(\mathcal{E}\)</span> a subcategory of <span class="math inline">\(\mathbf{Set}\)</span> in the sense of <a href="02-functors-and-their-axioms.html#def-fun-subcategory" class="quarto-xref">Definition&nbsp;<span>2.2</span></a>.</p>
+<p>There is at most one arrow between each ordered pair. In particular, into <span class="math inline">\(A\)</span> we have only <span class="math inline">\(g_a\)</span> from <span class="math inline">\(S\)</span>, <span class="math inline">\(\operatorname{id}_A\)</span> from <span class="math inline">\(A\)</span> and no arrow from <span class="math inline">\(B\)</span>. Thus <span class="math inline">\(q\)</span> is monic in <span class="math inline">\(\mathcal{E}\)</span>, although <span class="math inline">\(q(a)=q(b)\)</span> and <span class="math inline">\(a\ne b\)</span>.</p>
+</div>
+<p>Adjoin <span class="math inline">\(g_b:S\to A\)</span> to obtain <span class="math inline">\(\mathcal{E}'\)</span>. The only new composite of nonidentity arrows is <span class="math inline">\(q\circ g_b=h_0\)</span>, so the enlarged collection is still closed. As <a href="#fig-mono-restricted" class="quarto-xref">Figure&nbsp;<span>3.5</span></a> shows, this one addition creates a witness against <span class="math inline">\(q\)</span> without changing any of its values.</p>
+<div id="cell-fig-mono-restricted" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div id="fig-mono-restricted" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The left triangle has one arrow g sub a from S to A. On the right a second arrow g sub b is added. Both continue by q to the same arrow h zero from S to B.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mono-restricted-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-restricted-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The left triangle has one arrow g sub a from S to A. On the right a second arrow g sub b is added. Both continue by q to the same arrow h zero from S to B.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mono-restricted-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.5: The same sets and the same function <span class="math inline">\(q\)</span> in two subcategories. Identities are suppressed. Each route from <span class="math inline">\(S\)</span> through <span class="math inline">\(A\)</span> has composite <span class="math inline">\(h_0\)</span>. The extra dashed arrow on the right makes cancellation fail.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>An underlying function is injective or non-injective once its values are fixed. To decide monicity we must also know which arrows can enter its domain. A <strong>concrete category</strong> comes with an underlying-set functor that distinguishes parallel arrows, as in <a href="#lem-mono-underlying" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>. This ensures that equality of functions detects equality of parallel arrows. It does not ensure that every function we might use as a witness is allowed.</p>
+<p>Even <span class="math inline">\(X=A\)</span> misses the failure in <span class="math inline">\(\mathcal{E}'\)</span>, since the only endomorphism of <span class="math inline">\(A\)</span> is its identity. In <a href="01-categories.html#sec-cat-detect" class="quarto-xref"><span>Section 1.9.4</span></a> we could compare two arrows <em>out of</em> <span class="math inline">\(A\)</span> by precomposing with <span class="math inline">\(\operatorname{id}_A\)</span>. Here we need two distinct arrows <em>into</em> <span class="math inline">\(A\)</span>. The source of such a pair need not be <span class="math inline">\(A\)</span> itself.</p>
+</section>
+</section>
+<section id="sec-mono-laws" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="sec-mono-laws"><span class="header-section-number">3.6</span> Laws of cancellation</h2>
+<p>We now work in an arbitrary category. Apart from the counterexample, the arguments in this section use only the category axioms and cancellation.</p>
+<div id="prp-mono-composition" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.5 (Identities, composites and factors)</strong></span> For <span class="math inline">\(A\xrightarrow{f}B\xrightarrow{g}C\)</span> the following statements hold.</p>
+<ol type="1">
+<li>Every identity is monic.</li>
+<li>If <span class="math inline">\(f\)</span> and <span class="math inline">\(g\)</span> are monic, then <span class="math inline">\(g\circ f\)</span> is monic.</li>
+<li>If <span class="math inline">\(g\circ f\)</span> is monic, then <span class="math inline">\(f\)</span> is monic.</li>
+</ol>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>For <span class="math inline">\(u,v:X\to A\)</span>, the equation <span class="math inline">\(\operatorname{id}_A\circ u=\operatorname{id}_A\circ v\)</span> reduces to <span class="math inline">\(u=v\)</span> by the identity law.</p>
+<p>Suppose <span class="math inline">\(f\)</span> and <span class="math inline">\(g\)</span> are monic and <span class="math inline">\((g\circ f)\circ u=(g\circ f)\circ v\)</span>. By associativity, <span class="math display">\[
+g\circ(f\circ u)=g\circ(f\circ v).
+\]</span> Cancel <span class="math inline">\(g\)</span> to obtain <span class="math inline">\(f\circ u=f\circ v\)</span>, then cancel <span class="math inline">\(f\)</span> to obtain <span class="math inline">\(u=v\)</span>.</p>
+<p>Finally suppose only that <span class="math inline">\(g\circ f\)</span> is monic. Given <span class="math inline">\(f\circ u=f\circ v\)</span>, postcompose with <span class="math inline">\(g\)</span> and regroup. This gives <span class="math inline">\((g\circ f)\circ u=(g\circ f)\circ v\)</span>, whence <span class="math inline">\(u=v\)</span>.</p>
+</div>
+<p>Must the second arrow <span class="math inline">\(g\)</span> also be monic? The composite tests <span class="math inline">\(g\)</span> only on arrows into <span class="math inline">\(B\)</span> of the form <span class="math inline">\(f\circ u\)</span>. Use the two linear maps represented by the matrices of <a href="01-categories.html#exr-cat-mat" class="quarto-xref">Exercise&nbsp;<span>1.6</span></a>. Over any field they are</p>
+<p><span class="math display">\[
+\begin{aligned}
+T:\mathbb{F}^2&amp;\longrightarrow\mathbb{F}^3,&amp; T(x,y)&amp;=(x,y,x+y),\\
+N:\mathbb{F}^3&amp;\longrightarrow\mathbb{F}^2,&amp; N(x,y,z)&amp;=(x,y).
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(N\circ T=\operatorname{id}_{\mathbb{F}^2}\)</span> is monic, yet <span class="math inline">\(N\)</span> kills <span class="math inline">\((0,0,1)\)</span>. In <a href="#fig-mono-plane" class="quarto-xref">Figure&nbsp;<span>3.1</span></a> each vertical line meets the image plane exactly once. Discarding height is harmless on that plane, although it identifies distinct points of the surrounding space.</p>
+<div id="prp-mono-left" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.6 (Recovering the input)</strong></span> A <strong>left inverse</strong> of <span class="math inline">\(f:A\to B\)</span> is an arrow <span class="math inline">\(r:B\to A\)</span> with <span class="math inline">\(r\circ f=\operatorname{id}_A\)</span>. Every arrow with a left inverse is monic. In particular, every arrow with a two-sided inverse is monic.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>If <span class="math inline">\(f\circ u=f\circ v\)</span> for <span class="math inline">\(u,v:X\to A\)</span>, then <span class="math display">\[
+\begin{aligned}
+u&amp;=\operatorname{id}_A\circ u=(r\circ f)\circ u
+=r\circ(f\circ u)\\
+&amp;=r\circ(f\circ v)=(r\circ f)\circ v
+=\operatorname{id}_A\circ v=v.
+\end{aligned}
+\]</span> A two-sided inverse satisfies the required equation as well as <span class="math inline">\(f\circ r=\operatorname{id}_B\)</span>.</p>
+</div>
+<p>We could also apply <a href="#prp-mono-composition" class="quarto-xref">Proposition&nbsp;<span>3.5</span></a> directly to <span class="math inline">\(r\circ f=\operatorname{id}_A\)</span>. The converse fails even in an order category. For <span class="math inline">\(0&lt;1\)</span> the arrow <span class="math inline">\(0\to 1\)</span> is monic and there is no arrow <span class="math inline">\(1\to 0\)</span> at all.</p>
+<div id="prp-mono-idempotent" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.7 (A monic idempotent)</strong></span> If an endomorphism <span class="math inline">\(e:A\to A\)</span> is monic and <span class="math inline">\(e\circ e=e\)</span>, then <span class="math inline">\(e=\operatorname{id}_A\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Write the idempotence equation as <span class="math inline">\(e\circ e=e\circ\operatorname{id}_A\)</span> and cancel <span class="math inline">\(e\)</span>.</p>
+</div>
+<p>For the reverse product <span class="math inline">\(e=T\circ N\)</span>, the equation <span class="math inline">\(N\circ T=\operatorname{id}_{\mathbb{F}^2}\)</span> gives <span class="math inline">\(e^2=e\)</span>. Since <span class="math inline">\(e(0,0,1)=0\)</span>, it differs from the identity. The proof itself now produces a witness against monicity, namely <span class="math inline">\(e\)</span> and <span class="math inline">\(\operatorname{id}_{\mathbb{F}^3}\)</span>.</p>
+</section>
+<section id="sec-mono-functors" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="sec-mono-functors"><span class="header-section-number">3.7</span> What survives a functor?</h2>
+<p>A functor <span class="math inline">\(F:\mathcal{C}\to\mathcal{D}\)</span> <strong>preserves</strong> monomorphisms if <span class="math inline">\(f\)</span> monic implies <span class="math inline">\(F(f)\)</span> monic. It <strong>reflects</strong> monomorphisms if <span class="math inline">\(F(f)\)</span> monic implies <span class="math inline">\(f\)</span> monic.</p>
+<p>By <a href="02-functors-and-their-axioms.html#thm-fun-diagrams" class="quarto-xref">Theorem&nbsp;<span>2.1</span></a> a functor preserves equations between paths. For instance, if <span class="math inline">\(r\circ f=\operatorname{id}_A\)</span>, then <span class="math display">\[
+F(r)\circ F(f)=F(r\circ f)=\operatorname{id}_{F(A)}.
+\]</span> As in <a href="02-functors-and-their-axioms.html#eq-fun-retraction" class="quarto-xref">Equation&nbsp;<span>2.4</span></a>, the translated equation supplies a left inverse, so <span class="math inline">\(F(f)\)</span> is monic by <a href="#prp-mono-left" class="quarto-xref">Proposition&nbsp;<span>3.6</span></a>.</p>
+<p>For a general monomorphism we have an implication quantified over arrows. To prove <span class="math inline">\(F(f)\)</span> monic we would have to compare <strong>all</strong> <span class="math inline">\(u,v:Y\to F(A)\)</span> in <span class="math inline">\(\mathcal{D}\)</span>. The functor laws alone give no way to bring such a pair back to <span class="math inline">\(\mathcal{C}\)</span>.</p>
+<div id="exm-mono-functor" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3.4 (A single comparison can become any function)</strong></span> Let <span class="math inline">\(\mathcal{P}\)</span> be the order category on <span class="math inline">\(0&lt;1\)</span>, with strict comparison <span class="math inline">\(p:0\to 1\)</span>. Define <span class="math inline">\(F:\mathcal{P}\to\mathbf{Set}\)</span> by <span class="math display">\[
+F(0)=\{a,b\},\qquad F(1)=\{0,1,2\},\qquad F(p)=q
+\]</span> with <span class="math inline">\(q\)</span> from <a href="#fig-mono-hom" class="quarto-xref">Figure&nbsp;<span>3.4</span></a>. Send each identity to the corresponding identity function. These assignments respect endpoints. Every composable pair contains an identity, so the identity laws in <span class="math inline">\(\mathbf{Set}\)</span> verify preservation of composition. The assignment is a functor.</p>
+<p>The arrow <span class="math inline">\(p\)</span> is monic because <span class="math inline">\(\mathcal{P}\)</span> is an order category. Its image <span class="math inline">\(q\)</span> is not monic, as witnessed by <span class="math inline">\(g_a,g_b:S\to F(0)\)</span>. There is no pair of distinct parallel arrows in <span class="math inline">\(\mathcal{P}\)</span> that could have supplied these two points.</p>
+</div>
+<p>Each covariant Hom-functor <span class="math inline">\(H_X\)</span> preserves monomorphisms by <a href="#thm-mono-hom" class="quarto-xref">Theorem&nbsp;<span>3.2</span></a> and <a href="#prp-mono-sets" class="quarto-xref">Proposition&nbsp;<span>3.2</span></a>. The whole family also detects monicity. The zero-space example in <a href="#sec-mono-vectors" class="quarto-xref"><span>Section 3.3.2</span></a> shows why an individual member of the family may fail to reflect it.</p>
+<div id="prp-mono-reflection" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3.8 (Reflection by a faithful functor)</strong></span> A faithful functor reflects monomorphisms.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Recall from <a href="02-functors-and-their-axioms.html#sec-fun-local-tests" class="quarto-xref"><span>Section 2.10.3</span></a> that faithfulness means <span class="math inline">\(F(u)=F(v)\)</span> implies <span class="math inline">\(u=v\)</span> for parallel arrows. Suppose <span class="math inline">\(F(f)\)</span> is monic. If <span class="math inline">\(f\circ u=f\circ v\)</span>, then <span class="math display">\[
+F(f)\circ F(u)=F(f\circ u)=F(f\circ v)=F(f)\circ F(v).
+\]</span> Cancelling <span class="math inline">\(F(f)\)</span> gives <span class="math inline">\(F(u)=F(v)\)</span>, and faithfulness gives <span class="math inline">\(u=v\)</span>.</p>
+</div>
+<p>The functor in <a href="#exm-mono-functor" class="quarto-xref">Example&nbsp;<span>3.4</span></a> is itself faithful. Each source Hom-set has at most one element, so its function on that Hom-set is injective. Thus faithfulness alone does not ensure preservation.</p>
+</section>
+<section id="sec-mono-subobjects" class="level2" data-number="3.8">
+<h2 data-number="3.8" class="anchored" data-anchor-id="sec-mono-subobjects"><span class="header-section-number">3.8</span> A subspace and its parametrizations</h2>
+<p>If <span class="math inline">\(U\)</span> is a subspace of <span class="math inline">\(V\)</span>, the inclusion <span class="math inline">\(i:U\hookrightarrow V\)</span> sends each vector to itself. For any linear <span class="math inline">\(k:X\to V\)</span>, the triangle in <a href="#eq-mono-lift" class="quarto-xref">Equation&nbsp;<span>3.4</span></a> with <span class="math inline">\(f=i\)</span> has a solution precisely when every value of <span class="math inline">\(k\)</span> lies in <span class="math inline">\(U\)</span>. In that case we simply regard <span class="math inline">\(k\)</span> as a map to <span class="math inline">\(U\)</span>. Its linearity follows from the inherited operations, and monicity of <span class="math inline">\(i\)</span> gives uniqueness.</p>
+<p>More generally, let <span class="math inline">\(T:U\to V\)</span> be any injective linear map. Write <span class="math inline">\(L=\operatorname{im}T\)</span> and let <span class="math inline">\(i_L:L\hookrightarrow V\)</span> be the inclusion. The following factorization separates the parametrization of the image from its inclusion in <span class="math inline">\(V\)</span>.</p>
+<p><span id="eq-mono-image"><span class="math display">\[
+\begin{array}{ccc}
+U&amp;\xrightarrow{\quad \widetilde{T}\quad}&amp;L\\
+&amp;{\scriptstyle T}\,\searrow &amp;\big\downarrow{\scriptstyle i_L}\\
+&amp;&amp;V
+\end{array}
+\qquad
+\widetilde{T}(u)=T(u),\qquad T=i_L\circ\widetilde{T}.
+\tag{3.5}\]</span></span></p>
+<p>The map <span class="math inline">\(\widetilde{T}\)</span> is linear and injective, and every element of <span class="math inline">\(L\)</span> has a preimage by definition. Its inverse is linear because the unique preimage of <span class="math inline">\(\alpha T(u)+\beta T(v)\)</span> is <span class="math inline">\(\alpha u+\beta v\)</span>.</p>
+<p>For the plane in <a href="#fig-mono-plane" class="quarto-xref">Figure&nbsp;<span>3.1</span></a> the inverse on <span class="math inline">\(L\)</span> simply discards the last coordinate. The distinct map <span class="math inline">\((x,y)\mapsto(y,x,x+y)\)</span> describes the very same plane, with the two parameters exchanged. The plane alone does not record which point corresponds to <span class="math inline">\((1,0)\)</span>.</p>
+<p>This suggests the question behind <strong>subobjects</strong>. Given two monomorphisms into a fixed object, when should they count as the same part of it? In the example we can pass between the two descriptions by an invertible change of parameters that leaves the resulting point of <span class="math inline">\(V\)</span> unchanged. We will formalize this comparison after studying isomorphisms.</p>
+</section>
+<section id="sec-mono-synthesis" class="level2" data-number="3.9">
+<h2 data-number="3.9" class="anchored" data-anchor-id="sec-mono-synthesis"><span class="header-section-number">3.9</span> Central synthesis</h2>
+<p>In any category, <span class="math inline">\(f\)</span> is monic precisely when it distinguishes generalized elements from every source. Equivalently, for each <span class="math inline">\(k:X\to B\)</span>, the equation <span class="math inline">\(f\circ u=k\)</span> has at most one solution <span class="math inline">\(u:X\to A\)</span>. In a locally small category these statements say that every fibre of every <span class="math inline">\(H_X(f)\)</span> has at most one element. A single probe suffices in sets and vector spaces. Linearity goes one step further by reducing the test to a single fibre, the kernel.</p>
+<section id="sec-mono-reference" class="level3" data-number="3.9.1">
+<h3 data-number="3.9.1" class="anchored" data-anchor-id="sec-mono-reference"><span class="header-section-number">3.9.1</span> Reference table</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 29%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Criterion or consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Function <span class="math inline">\(f:A\to B\)</span></td>
+<td style="text-align: left;">Each fibre has at most one element.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Linear map <span class="math inline">\(T\)</span></td>
+<td style="text-align: left;">Test <span class="math inline">\(\ker T=\{0\}\)</span> or, in finite dimensions, full column rank.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Arbitrary category</td>
+<td style="text-align: left;">For all <span class="math inline">\(g,h:X\to A\)</span>, cancel <span class="math inline">\(f\)</span> from <span class="math inline">\(f\circ g=f\circ h\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Locally small category</td>
+<td style="text-align: left;">Each <span class="math inline">\(H_X(f):g\mapsto f\circ g\)</span> is injective.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathbf{Set}\)</span> and <span class="math inline">\(\mathbf{Top}\)</span></td>
+<td style="text-align: left;">A singleton detects monicity. A continuous injection need not be an embedding.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> and <span class="math inline">\(\mathbf{Grp}\)</span></td>
+<td style="text-align: left;">Test from <span class="math inline">\(\mathbb{F}\)</span> and <span class="math inline">\((\mathbb{Z},+)\)</span>, respectively.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Poset and <span class="math inline">\(\mathcal{B}M\)</span></td>
+<td style="text-align: left;">Every comparison is monic. In <span class="math inline">\(\mathcal{B}M\)</span> test left multiplication.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Restricted arrows</td>
+<td style="text-align: left;">In <a href="#fig-mono-restricted" class="quarto-xref">Figure&nbsp;<span>3.5</span></a> the same function is monic only on the left.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Composition</td>
+<td style="text-align: left;">Monomorphisms compose. If <span class="math inline">\(g\circ f\)</span> is monic, so is <span class="math inline">\(f\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inverses and idempotents</td>
+<td style="text-align: left;">A left inverse suffices. A monic idempotent is an identity.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Functors</td>
+<td style="text-align: left;">Preservation can fail. Every <span class="math inline">\(H_X\)</span> preserves monicity and every faithful functor reflects it.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="sec-mono-exercises" class="level2" data-number="3.10">
+<h2 data-number="3.10" class="anchored" data-anchor-id="sec-mono-exercises"><span class="header-section-number">3.10</span> Exercises</h2>
+<p>Unless a field is specified, work over an arbitrary field <span class="math inline">\(\mathbb{F}\)</span>. When disproving monicity, specify the source of the two arrows and check their composites. The last problem asks how far the functor argument of <a href="#sec-mono-functors" class="quarto-xref"><span>Section 3.7</span></a> can be reversed.</p>
+<section id="sec-mono-ex-linear" class="level3" data-number="3.10.1">
+<h3 data-number="3.10.1" class="anchored" data-anchor-id="sec-mono-ex-linear"><span class="header-section-number">3.10.1</span> Kernels, columns and witnesses</h3>
+<div id="exr-mono-diagonal" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.1 (Recovering a missing coordinate)</strong></span> Consider <span class="math inline">\(D:\mathbb{F}^3\to\mathbb{F}^2\)</span> given by <span class="math inline">\(D(x,y,z)=(x-z,y-z)\)</span>.</p>
+<ol type="1">
+<li>Find its kernel, describe the fibre over <span class="math inline">\((s,t)\)</span> and give two distinct arrows from <span class="math inline">\(\mathbb{F}\)</span> witnessing failure of cancellation.</li>
+<li>Adjoin a third output <span class="math inline">\(\alpha x+\beta y+\gamma z\)</span> to obtain <span class="math inline">\(L:\mathbb{F}^3\to\mathbb{F}^3\)</span>. For which <span class="math inline">\(\alpha,\beta,\gamma\)</span> is <span class="math inline">\(L\)</span> monic? For those choices, recover <span class="math inline">\((x,y,z)\)</span> from the output.</li>
+<li>Does adjoining <span class="math inline">\(x+y+z\)</span> always work?</li>
+</ol>
+</div>
+<div id="exr-mono-polynomials" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.2 (Can differentiation be made injective?)</strong></span> Use the formal polynomial spaces <span class="math inline">\(P_n\)</span> of <a href="01-categories.html#sec-cat-motivation" class="quarto-xref"><span>Section 1.1</span></a>. For <span class="math inline">\(p=a+bt+ct^2\)</span> we have <span class="math inline">\(p'=b+2ct\)</span>. Consider the linear map <span class="math display">\[
+J:P_2\longrightarrow\mathbb{F}\times P_1,\qquad J(p)=(p(0),p').
+\]</span></p>
+<p>Compute <span class="math inline">\(\ker J\)</span> and decide when <span class="math inline">\(J\)</span> is monic. If it fails, give a witness using the maps <span class="math inline">\(S_p\)</span>. Does recording <span class="math inline">\(p(1)\)</span> as well make the map injective over every field? Recall that in characteristic two, <span class="math inline">\(1+1=0\)</span>.</p>
+</div>
+<div id="exr-mono-lifts" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.3 (All solutions of a triangle)</strong></span> Let <span class="math inline">\(P:\mathbb{R}^2\to\mathbb{R}\)</span> be first-coordinate projection and <span class="math inline">\(k:\mathbb{R}^2\to\mathbb{R}\)</span> be <span class="math inline">\(k(s,t)=s+t\)</span>. Find every linear <span class="math inline">\(u:\mathbb{R}^2\to\mathbb{R}^2\)</span> satisfying <span class="math inline">\(P\circ u=k\)</span>.</p>
+<p>Generalize the answer. Given linear maps <span class="math inline">\(T:V\to W\)</span>, <span class="math inline">\(k:X\to W\)</span> and one solution <span class="math inline">\(u_0:X\to V\)</span> of <span class="math inline">\(T\circ u_0=k\)</span>, describe all solutions using <span class="math inline">\(\ker T\)</span>. Which part of the argument would be unavailable in an arbitrary category?</p>
+</div>
+<div id="exr-mono-matrices" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.4 (How many columns are needed?)</strong></span> In <span class="math inline">\(\mathbf{Mat}_{\mathbb{F}}\)</span> take <span class="math inline">\(M:n\to m\)</span>, an <span class="math inline">\(m\times n\)</span> matrix. For each object <span class="math inline">\(r\)</span> consider <span class="math display">\[
+H_r(M):\mathbb{F}^{n\times r}\longrightarrow\mathbb{F}^{m\times r},
+\qquad C\longmapsto MC.
+\]</span></p>
+<p>Prove that for any fixed <span class="math inline">\(r\geq 1\)</span>, injectivity of this one function is equivalent to full column rank of <span class="math inline">\(M\)</span>. Deduce the criterion for <span class="math inline">\(M\)</span> to be monic in the matrix category. Explain both edge cases <span class="math inline">\(r=0\)</span> and <span class="math inline">\(n=0\)</span>.</p>
+</div>
+</section>
+<section id="sec-mono-ex-probes" class="level3" data-number="3.10.2">
+<h3 data-number="3.10.2" class="anchored" data-anchor-id="sec-mono-ex-probes"><span class="header-section-number">3.10.2</span> The choice of probe</h3>
+<div id="exr-mono-count" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.5 (Counting the ways to obtain a function)</strong></span> Return to <span class="math inline">\(f:\{a,b,c\}\to\{0,1,2\}\)</span> of <a href="02-functors-and-their-axioms.html#fig-fun-post" class="quarto-xref">Figure&nbsp;<span>2.8</span></a>, with <span class="math inline">\(f(a)=f(b)=0\)</span> and <span class="math inline">\(f(c)=2\)</span>. Use a singleton to exhibit a witness against monicity.</p>
+<p>Now fix <span class="math inline">\(X=\{s,t\}\)</span>, writing a function out of <span class="math inline">\(X\)</span> as its ordered pair of values at <span class="math inline">\(s,t\)</span>. Determine the domain, codomain, image and size of each nonempty fibre of <span class="math inline">\(H_X(f)\)</span>. How does the singleton witness reappear in this calculation?</p>
+</div>
+<div id="exr-mono-cyclic" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.6 (A nontrivial test that misses a kernel)</strong></span> Write <span class="math inline">\(C_n=\mathbb{Z}/n\mathbb{Z}\)</span> for the additive group of residues modulo <span class="math inline">\(n\)</span>. Consider reduction modulo two, <span class="math display">\[
+\rho:C_6\longrightarrow C_2,\qquad [k]_6\longmapsto[k]_2.
+\]</span></p>
+<p>Check that this defines a homomorphism. Use <a href="02-functors-and-their-axioms.html#exr-fun-group-hom" class="quarto-xref">Exercise&nbsp;<span>2.12</span></a>, or argue from the image of <span class="math inline">\([1]_2\)</span>, to compute <span class="math inline">\(H_{C_2}(\rho)\)</span>. Show that it is bijective, yet <span class="math inline">\(\rho\)</span> is not monic. Exhibit a witness from <span class="math inline">\(\mathbb{Z}\)</span>.</p>
+</div>
+<div id="exr-mono-paths" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.7 (What paths detect)</strong></span> Let <span class="math inline">\(J=[0,1]\)</span> have the usual topology. Prove that <span class="math inline">\(H_J(f)\)</span> is injective exactly when <span class="math inline">\(f\)</span> is monic in <span class="math inline">\(\mathbf{Top}\)</span>.</p>
+<p>For the bijection <span class="math inline">\(d:D\to I\)</span> in <a href="#exm-mono-top" class="quarto-xref">Example&nbsp;<span>3.2</span></a> find a path in <span class="math inline">\(I\)</span> that is not <span class="math inline">\(d\circ u\)</span> for any continuous <span class="math inline">\(u:J\to D\)</span>. You may use the intermediate value theorem, which says that a continuous real function on an interval takes every value between any two of its values.</p>
+</div>
+<div id="exr-mono-poset" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.8 (A missed comparison)</strong></span> Let <span class="math inline">\(p:a\to b\)</span> be a comparison in a poset category. For every <span class="math inline">\(x\)</span> describe <span class="math inline">\(H_x(p)\)</span>, including all cases in which either Hom-set is empty. Show that <span class="math inline">\(p\)</span> is always monic. Prove that <span class="math inline">\(H_x(p)\)</span> is surjective for every <span class="math inline">\(x\)</span> exactly when <span class="math inline">\(a=b\)</span>. Which one choice of <span class="math inline">\(x\)</span> forces this conclusion?</p>
+</div>
+<div id="exr-mono-monoid" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.9 (The side of cancellation matters)</strong></span> Let <span class="math inline">\(M\)</span> be the monoid of functions <span class="math inline">\(\mathbb{N}_0\to\mathbb{N}_0\)</span> under composition. In <span class="math inline">\(\mathcal{B}M\)</span> consider <span class="math display">\[
+s(n)=n+1,\qquad p(n)=\max\{n-1,0\}.
+\]</span></p>
+<p>Compute <span class="math inline">\(p\circ s\)</span> and <span class="math inline">\(s\circ p\)</span>. Decide which of <span class="math inline">\(s,p\)</span> are monic. Find distinct <span class="math inline">\(u,v\in M\)</span> with <span class="math inline">\(u\circ s=v\circ s\)</span>. Why does this equality leave your answer about <span class="math inline">\(s\)</span> unchanged?</p>
+</div>
+</section>
+<section id="sec-mono-ex-structure" class="level3" data-number="3.10.3">
+<h3 data-number="3.10.3" class="anchored" data-anchor-id="sec-mono-ex-structure"><span class="header-section-number">3.10.3</span> Cancellation, diagrams and functors</h3>
+<div id="exr-mono-square" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.10 (How much of a diagram is needed?)</strong></span> Suppose both squares in the following diagram commute and the horizontal composites satisfy <span class="math inline">\(r\circ i=\operatorname{id}_A\)</span> and <span class="math inline">\(s\circ j=\operatorname{id}_B\)</span>.</p>
+<p><span id="eq-mono-ex-square"><span class="math display">\[
+\begin{array}{ccccc}
+A&amp;\xrightarrow{\ i\ }&amp;C&amp;\xrightarrow{\ r\ }&amp;A\\
+{\scriptstyle f}\big\downarrow&amp;&amp;{\scriptstyle g}\big\downarrow&amp;&amp;
+\big\downarrow{\scriptstyle f}\\
+B&amp;\xrightarrow{\ j\ }&amp;D&amp;\xrightarrow{\ s\ }&amp;B
+\end{array}
+\tag{3.6}\]</span></span></p>
+<p>If <span class="math inline">\(g\)</span> is monic, prove that <span class="math inline">\(f\)</span> is monic. Identify which equations your proof uses. Give an example in <span class="math inline">\(\mathbf{Set}\)</span> in which only the requirement <span class="math inline">\(r\circ i=\operatorname{id}_A\)</span> is dropped and the conclusion fails.</p>
+</div>
+<div id="exr-mono-powerset" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.11 (Direct images and intersections)</strong></span> For <span class="math inline">\(f:A\to B\)</span> let <span class="math inline">\(\mathcal{P}(f)\)</span> be the direct image function of <a href="02-functors-and-their-axioms.html#prp-fun-powerset" class="quarto-xref">Proposition&nbsp;<span>2.4</span></a>. Prove that the following are equivalent.</p>
+<ol type="1">
+<li><span class="math inline">\(f\)</span> is monic in <span class="math inline">\(\mathbf{Set}\)</span>.</li>
+<li><span class="math inline">\(\mathcal{P}(f)\)</span> is monic in <span class="math inline">\(\mathbf{Set}\)</span>.</li>
+<li><span class="math inline">\(f[U\cap V]=f[U]\cap f[V]\)</span> for all <span class="math inline">\(U,V\subseteq A\)</span>.</li>
+</ol>
+<p>Which inclusion in the last equation holds for every <span class="math inline">\(f\)</span>? Give a minimal example in which it is strict.</p>
+</div>
+<div id="exr-mono-copy" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.12 (Two descriptions of one subspace)</strong></span> Let <span class="math inline">\(T:U\to V\)</span> and <span class="math inline">\(R:W\to V\)</span> be injective linear maps. Show that there exists a linear <span class="math inline">\(a:U\to W\)</span> with <span class="math inline">\(R\circ a=T\)</span> exactly when <span class="math inline">\(\operatorname{im}T\subseteq\operatorname{im}R\)</span>. Prove uniqueness using cancellation.</p>
+<p>If the images agree, construct the inverse of <span class="math inline">\(a\)</span> and verify the inverse equations using only cancellation and the category axioms once both maps have been constructed. Compute <span class="math inline">\(a\)</span> for <span class="math inline">\(T(x,y)=(x,y,x+y)\)</span> and <span class="math inline">\(R(s,t)=(t,s,s+t)\)</span>.</p>
+</div>
+<div id="exr-mono-all-functors" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.13 (Which arrows stay monic under every functor?)</strong></span> Let <span class="math inline">\(\mathcal{C}\)</span> be locally small and <span class="math inline">\(f:A\to B\)</span>. Prove that every functor <span class="math inline">\(F:\mathcal{C}\to\mathbf{Set}\)</span> sends <span class="math inline">\(f\)</span> to an injection if and only if <span class="math inline">\(f\)</span> has a left inverse.</p>
+<p>For the difficult direction, construct a functor as follows. At an object <span class="math inline">\(Y\)</span>, take two labelled copies <span class="math inline">\((u,0),(u,1)\)</span> of each arrow <span class="math inline">\(u:A\to Y\)</span>. Identify the two copies precisely when <span class="math inline">\(u\)</span> <strong>factors through</strong> <span class="math inline">\(f\)</span>, meaning <span class="math inline">\(u=w\circ f\)</span> for some <span class="math inline">\(w:B\to Y\)</span>. Keep different arrows distinct. Write <span class="math inline">\([u,i]\)</span> for the resulting element.</p>
+<ol type="1">
+<li>For <span class="math inline">\(k:Y\to Z\)</span> use <span class="math inline">\([u,i]\mapsto[k\circ u,i]\)</span>. Check that this is well-defined and gives a functor.</li>
+<li>Compare the images under <span class="math inline">\(F(f)\)</span> of <span class="math inline">\([\operatorname{id}_A,0]\)</span> and <span class="math inline">\([\operatorname{id}_A,1]\)</span>. What does their equality in <span class="math inline">\(F(A)\)</span> mean?</li>
+</ol>
+</div>
+<div style="page-break-after: always;"></div>
+</section>
+</section>
+<section id="sec-mono-solutions" class="level2" data-number="3.11">
+<h2 data-number="3.11" class="anchored" data-anchor-id="sec-mono-solutions"><span class="header-section-number">3.11</span> Solutions</h2>
+<section id="sec-mono-sol-linear" class="level3" data-number="3.11.1">
+<h3 data-number="3.11.1" class="anchored" data-anchor-id="sec-mono-sol-linear"><span class="header-section-number">3.11.1</span> Kernels, columns and witnesses</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-diagonal" class="quarto-xref">Exercise&nbsp;<span>3.1</span></a>). </span>Solving <span class="math inline">\(x-z=s\)</span> and <span class="math inline">\(y-z=t\)</span> leaves <span class="math inline">\(z\)</span> free. Thus <span class="math display">\[
+D^{-1}(\{(s,t)\})=(s,t,0)+\mathbb{F}(1,1,1),\qquad
+\ker D=\mathbb{F}(1,1,1).
+\]</span> The arrows <span class="math inline">\(\lambda\mapsto(\lambda,\lambda,\lambda)\)</span> and <span class="math inline">\(\lambda\mapsto(0,0,0)\)</span> from <span class="math inline">\(\mathbb{F}\)</span> differ at <span class="math inline">\(1\)</span> and both give zero after composition with <span class="math inline">\(D\)</span>.</p>
+<p>For a vector in this fibre the third output is <span class="math display">\[
+w=\alpha(s+z)+\beta(t+z)+\gamma z
+  =\alpha s+\beta t+(\alpha+\beta+\gamma)z.
+\]</span> If <span class="math inline">\(\alpha+\beta+\gamma=0\)</span>, the same witness works for <span class="math inline">\(L\)</span>. Otherwise we recover <span class="math display">\[
+z=\frac{w-\alpha s-\beta t}{\alpha+\beta+\gamma},
+\qquad x=s+z,\qquad y=t+z.
+\]</span> Hence <span class="math inline">\(L\)</span> is monic exactly when the sum of the coefficients is nonzero. Taking all three coefficients equal to <span class="math inline">\(1\)</span> fails precisely in characteristic three, for instance over the field of residues modulo <span class="math inline">\(3\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-polynomials" class="quarto-xref">Exercise&nbsp;<span>3.2</span></a>). </span>The equations for the kernel are <span class="math inline">\(a=0\)</span>, <span class="math inline">\(b=0\)</span> and <span class="math inline">\(2c=0\)</span>, by comparing coefficients of formal polynomials. If <span class="math inline">\(2\ne 0\)</span> in <span class="math inline">\(\mathbb{F}\)</span> it has a multiplicative inverse, so <span class="math inline">\(c=0\)</span> and <span class="math inline">\(J\)</span> is monic. In characteristic two the kernel is <span class="math inline">\(\mathbb{F}t^2\)</span>. The distinct maps <span class="math inline">\(S_{t^2},S_0:\mathbb{F}\to P_2\)</span> have equal zero composites with <span class="math inline">\(J\)</span>.</p>
+<p>The augmented output determines <span class="math inline">\(a=p(0)\)</span> and <span class="math inline">\(b=p'(0)\)</span>, then <span class="math inline">\(c=p(1)-a-b\)</span>. This recovery works over every field, including the field of two elements. It uses no division by <span class="math inline">\(2\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-lifts" class="quarto-xref">Exercise&nbsp;<span>3.3</span></a>). </span>The equation fixes the first coordinate of <span class="math inline">\(u\)</span>. Its second coordinate can be any linear function on <span class="math inline">\(\mathbb{R}^2\)</span>, hence is determined by two values on the standard basis. All solutions are <span class="math display">\[
+u(s,t)=(s+t,\alpha s+\beta t),\qquad \alpha,\beta\in\mathbb{R}.
+\]</span> Each such formula is linear and has the prescribed first coordinate.</p>
+<p>In general <span class="math inline">\(T\circ u=T\circ u_0\)</span> holds exactly when <span class="math inline">\(T(u(x)-u_0(x))=0\)</span> for every <span class="math inline">\(x\)</span>. Thus <span class="math inline">\(u-u_0\)</span> takes values in <span class="math inline">\(\ker T\)</span>. With <span class="math inline">\(i:\ker T\hookrightarrow V\)</span> the inclusion, all solutions have the form <span class="math display">\[
+u=u_0+i\circ d,\qquad d:X\to\ker T\text{ linear}.
+\]</span> Indeed, the difference map gives such a <span class="math inline">\(d\)</span>, and conversely <span class="math inline">\(T\circ i\)</span> is zero, so every displayed <span class="math inline">\(u\)</span> solves the equation. Subtracting arrows and adding a correction use vector space operations on the Hom-sets. An arbitrary category supplies no such operations.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-matrices" class="quarto-xref">Exercise&nbsp;<span>3.4</span></a>). </span>Write <span class="math inline">\(C=(c_1,\ldots,c_r)\)</span> in columns. By <a href="02-functors-and-their-axioms.html#sec-fun-columns" class="quarto-xref"><span>Section 2.11.6</span></a>, <span class="math inline">\(MC\)</span> has columns <span class="math inline">\(Mc_j\)</span>. Full column rank of <span class="math inline">\(M\)</span> makes the map <span class="math inline">\(v\mapsto Mv\)</span> injective. Thus equality of two products gives equality in every column, so the two input matrices agree.</p>
+<p>Conversely, if <span class="math inline">\(M\)</span> lacks full column rank, choose a nonzero <span class="math inline">\(v\)</span> with <span class="math inline">\(Mv=0\)</span>. For any <span class="math inline">\(r\geq 1\)</span> the matrix <span class="math inline">\((v,0,\ldots,0)\)</span> and the zero matrix are distinct arrows <span class="math inline">\(r\to n\)</span> with equal products. This proves the equivalence for each positive <span class="math inline">\(r\)</span>.</p>
+<p>For <span class="math inline">\(r=0\)</span> there is exactly one matrix with zero columns of each prescribed height. The test is always passed. By <a href="#thm-mono-hom" class="quarto-xref">Theorem&nbsp;<span>3.2</span></a>, <span class="math inline">\(M\)</span> is therefore monic exactly when it has full column rank. For <span class="math inline">\(n=0\)</span>, the empty family of columns is independent and the rank is <span class="math inline">\(0=n\)</span>. For every <span class="math inline">\(r\)</span> there is just one <span class="math inline">\(0\times r\)</span> input, so every arrow out of the object <span class="math inline">\(0\)</span> is monic.</p>
+</div>
+</section>
+<section id="sec-mono-sol-probes" class="level3" data-number="3.11.2">
+<h3 data-number="3.11.2" class="anchored" data-anchor-id="sec-mono-sol-probes"><span class="header-section-number">3.11.2</span> The choice of probe</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-count" class="quarto-xref">Exercise&nbsp;<span>3.5</span></a>). </span>The distinct maps <span class="math inline">\(g_a,g_b:\{*\}\to\{a,b,c\}\)</span> both give the point <span class="math inline">\(h_0\)</span> after composition with <span class="math inline">\(f\)</span>. With <span class="math inline">\(X=\{s,t\}\)</span>, evaluation at the two inputs identifies <span class="math inline">\(H_X(f)\)</span> with <span class="math display">\[
+\{a,b,c\}^2\longrightarrow\{0,1,2\}^2,\qquad
+(u,v)\longmapsto(f(u),f(v)).
+\]</span> The image is <span class="math inline">\(\{0,2\}^2\)</span>. Each output coordinate equal to <span class="math inline">\(0\)</span> permits two independent choices, <span class="math inline">\(a\)</span> or <span class="math inline">\(b\)</span>, and each <span class="math inline">\(2\)</span> forces <span class="math inline">\(c\)</span>. Hence the fibre sizes are <span class="math display">\[
+\begin{array}{c|cccc}
+\text{output}&amp;(0,0)&amp;(0,2)&amp;(2,0)&amp;(2,2)\\ \hline
+\text{size}&amp;4&amp;2&amp;2&amp;1
+\end{array}
+\]</span> and sum to <span class="math inline">\(9\)</span>. The other five fibres are empty. For instance, <span class="math inline">\((a,c)\)</span> and <span class="math inline">\((b,c)\)</span> give the same output. Precomposing these two arrows with the point of <span class="math inline">\(X\)</span> selecting <span class="math inline">\(s\)</span> recovers <span class="math inline">\(g_a\)</span> and <span class="math inline">\(g_b\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-cyclic" class="quarto-xref">Exercise&nbsp;<span>3.6</span></a>). </span>Representatives of a class modulo <span class="math inline">\(6\)</span> differ by a multiple of <span class="math inline">\(6\)</span>, hence by a multiple of <span class="math inline">\(2\)</span>. This proves well-definedness. Reducing <span class="math inline">\(k+\ell\)</span> modulo <span class="math inline">\(2\)</span> gives <span class="math inline">\([k]_2+[\ell]_2\)</span>, so <span class="math inline">\(\rho\)</span> is a homomorphism.</p>
+<p>A map <span class="math inline">\(C_2\to C_n\)</span> is determined by the image <span class="math inline">\(x\)</span> of <span class="math inline">\([1]_2\)</span>, which must satisfy <span class="math inline">\(2x=0\)</span>. Conversely this equation makes <span class="math inline">\([k]_2\mapsto kx\)</span> well-defined and additive. In <span class="math inline">\(C_6\)</span> the choices are <span class="math inline">\([0]_6,[3]_6\)</span>. In <span class="math inline">\(C_2\)</span> they are <span class="math inline">\([0]_2,[1]_2\)</span>. Under these identifications <span class="math inline">\(H_{C_2}(\rho)\)</span> sends <span class="math inline">\([0]_6\)</span> to <span class="math inline">\([0]_2\)</span> and <span class="math inline">\([3]_6\)</span> to <span class="math inline">\([1]_2\)</span>, a bijection.</p>
+<p>The element <span class="math inline">\([2]_6\)</span> is nonzero and is sent to zero. It could not occur as the image of <span class="math inline">\([1]_2\)</span> since <span class="math inline">\(2[2]_6=[4]_6\ne[0]_6\)</span>. From <span class="math inline">\(\mathbb{Z}\)</span> take <span class="math inline">\(k\mapsto[2k]_6\)</span> and <span class="math inline">\(k\mapsto[0]_6\)</span>. These homomorphisms differ at <span class="math inline">\(1\)</span> but have identical zero composites with <span class="math inline">\(\rho\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-paths" class="quarto-xref">Exercise&nbsp;<span>3.7</span></a>). </span>If <span class="math inline">\(f\)</span> is monic, <a href="#thm-mono-hom" class="quarto-xref">Theorem&nbsp;<span>3.2</span></a> gives injectivity for the particular probe <span class="math inline">\(J\)</span>. Conversely suppose <span class="math inline">\(H_J(f)\)</span> is injective. For <span class="math inline">\(f(a)=f(b)\)</span> take the constant paths at <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>. They are continuous since an open set has inverse image either <span class="math inline">\(J\)</span> or <span class="math inline">\(\varnothing\)</span>. Their composites with <span class="math inline">\(f\)</span> agree, so the paths agree. Evaluating at <span class="math inline">\(0\)</span> gives <span class="math inline">\(a=b\)</span>. Now <a href="#prp-mono-grp-top" class="quarto-xref">Proposition&nbsp;<span>3.4</span></a> applies.</p>
+<p>Every function into <span class="math inline">\(I\)</span> is continuous, since the only open sets are <span class="math inline">\(\varnothing\)</span> and <span class="math inline">\(I\)</span>. In particular <span class="math inline">\(\gamma:J\to I\)</span> given by <span class="math display">\[
+\gamma(t)=
+\begin{cases}
+0,&amp;t&lt;1/2,\\
+1,&amp;t\geq 1/2
+\end{cases}
+\]</span> is a path. If <span class="math inline">\(d\circ u=\gamma\)</span>, the values of <span class="math inline">\(u\)</span> are forced. Composing <span class="math inline">\(u\)</span> with the inclusion <span class="math inline">\(D\to\mathbb{R}\)</span>, continuous because <span class="math inline">\(D\)</span> is discrete, would give a continuous real function with endpoint values <span class="math inline">\(0,1\)</span> taking no value <span class="math inline">\(1/2\)</span>. This contradicts the intermediate value theorem.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-poset" class="quarto-xref">Exercise&nbsp;<span>3.8</span></a>). </span>If <span class="math inline">\(x\leq a\)</span>, transitivity gives <span class="math inline">\(x\leq b\)</span> and <span class="math inline">\(H_x(p)\)</span> is the unique function between two singletons. If <span class="math inline">\(x\nleq a\)</span> but <span class="math inline">\(x\leq b\)</span>, it is the empty function into a singleton. If <span class="math inline">\(x\nleq b\)</span>, then <span class="math inline">\(x\nleq a\)</span> and it is the function <span class="math inline">\(\varnothing\to\varnothing\)</span>. These exhaust the possibilities. All three are injective, so <span class="math inline">\(p\)</span> is monic.</p>
+<p>Only the second case fails surjectivity. For <span class="math inline">\(x=b\)</span>, the target contains <span class="math inline">\(\operatorname{id}_b\)</span>, so surjectivity forces <span class="math inline">\(b\leq a\)</span>. Together with <span class="math inline">\(a\leq b\)</span> this gives <span class="math inline">\(a=b\)</span> by antisymmetry. Conversely if <span class="math inline">\(a=b\)</span>, then <span class="math inline">\(p\)</span> is an identity and each <span class="math inline">\(H_x(p)\)</span> is an identity.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-monoid" class="quarto-xref">Exercise&nbsp;<span>3.9</span></a>). </span>We have <span class="math inline">\(p(s(n))=n\)</span> for every <span class="math inline">\(n\)</span>. The reverse product <span class="math inline">\(e=s\circ p\)</span> sends <span class="math inline">\(0\)</span> to <span class="math inline">\(1\)</span> and fixes every positive integer. Thus <span class="math inline">\(s\)</span> has a left inverse and is monic. The arrows <span class="math inline">\(e\)</span> and <span class="math inline">\(\operatorname{id}_*\)</span>, where <span class="math inline">\(\operatorname{id}_*\)</span> is the identity function on <span class="math inline">\(\mathbb{N}_0\)</span>, are distinct. However, <span class="math display">\[
+p\circ e=(p\circ s)\circ p=p=p\circ\operatorname{id}_*,
+\]</span> so <span class="math inline">\(p\)</span> is not monic. Taking <span class="math inline">\(u=e\)</span> and <span class="math inline">\(v=\operatorname{id}_*\)</span> also gives <span class="math inline">\(u\circ s=s=v\circ s\)</span>. Here <span class="math inline">\(s\)</span> occurs on the right, whereas monicity of <span class="math inline">\(s\)</span> permits cancelling it on the left.</p>
+</div>
+</section>
+<section id="sec-mono-sol-structure" class="level3" data-number="3.11.3">
+<h3 data-number="3.11.3" class="anchored" data-anchor-id="sec-mono-sol-structure"><span class="header-section-number">3.11.3</span> Cancellation, diagrams and functors</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-square" class="quarto-xref">Exercise&nbsp;<span>3.10</span></a>). </span>Since <span class="math inline">\(r\circ i=\operatorname{id}_A\)</span>, the arrow <span class="math inline">\(i\)</span> is monic. Thus <span class="math inline">\(g\circ i\)</span> is monic. The left square gives <span class="math inline">\(g\circ i=j\circ f\)</span>, and monicity of <span class="math inline">\(j\circ f\)</span> implies monicity of <span class="math inline">\(f\)</span> by <a href="#prp-mono-composition" class="quarto-xref">Proposition&nbsp;<span>3.5</span></a>. Neither the right square nor <span class="math inline">\(s\circ j=\operatorname{id}_B\)</span> was needed.</p>
+<p>Let <span class="math inline">\(A=\{0,1\}\)</span> and <span class="math inline">\(B=C=D=\{*\}\)</span>. Use the unique functions into the singletons and let <span class="math inline">\(r(*)=0\)</span>. Both squares commute since their paths end in singletons. Also <span class="math inline">\(s\circ j=\operatorname{id}_B\)</span>, and <span class="math inline">\(g\)</span> is the identity of the singleton. But <span class="math inline">\(r\circ i\)</span> is constant with value <span class="math inline">\(0\)</span> and <span class="math inline">\(f\)</span> identifies <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>. Thus the remaining equations do not suffice.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-powerset" class="quarto-xref">Exercise&nbsp;<span>3.11</span></a>). </span>By <a href="#prp-mono-sets" class="quarto-xref">Proposition&nbsp;<span>3.2</span></a> we may test both functions for injectivity. If <span class="math inline">\(f\)</span> is injective and <span class="math inline">\(f[U]=f[V]\)</span>, then for each <span class="math inline">\(x\in U\)</span> there is <span class="math inline">\(y\in V\)</span> with <span class="math inline">\(f(x)=f(y)\)</span>. Thus <span class="math inline">\(x=y\in V\)</span>, and reversing the roles gives <span class="math inline">\(U=V\)</span>. Conversely if <span class="math inline">\(\mathcal{P}(f)\)</span> is injective, <span class="math inline">\(f(a)=f(b)\)</span> gives <span class="math inline">\(f[\{a\}]=f[\{b\}]\)</span>, hence <span class="math inline">\(\{a\}=\{b\}\)</span> and <span class="math inline">\(a=b\)</span>.</p>
+<p>Always <span class="math inline">\(f[U\cap V]\subseteq f[U]\cap f[V]\)</span>. If <span class="math inline">\(z\)</span> belongs to the right side, write <span class="math inline">\(z=f(u)=f(v)\)</span> with <span class="math inline">\(u\in U\)</span> and <span class="math inline">\(v\in V\)</span>. Injectivity gives <span class="math inline">\(u=v\in U\cap V\)</span>, proving equality. Conversely if <span class="math inline">\(a\ne b\)</span> and <span class="math inline">\(f(a)=f(b)\)</span>, the sets <span class="math inline">\(\{a\},\{b\}\)</span> have empty intersection while their images meet. The constant map from a two-element set to a singleton realizes this failure with the fewest possible inputs and outputs, since two distinct inputs and one common value are necessary.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-copy" class="quarto-xref">Exercise&nbsp;<span>3.12</span></a>). </span>The equation <span class="math inline">\(R\circ a=T\)</span> implies the image inclusion. Conversely, for <span class="math inline">\(u\in U\)</span> the inclusion guarantees a <span class="math inline">\(w\in W\)</span> with <span class="math inline">\(R(w)=T(u)\)</span>, unique by injectivity of <span class="math inline">\(R\)</span>. Define <span class="math inline">\(a(u)=w\)</span>. Then <span class="math display">\[
+R\bigl(\alpha a(u)+\beta a(v)\bigr)
+=\alpha T(u)+\beta T(v)=T(\alpha u+\beta v).
+\]</span> Uniqueness of the preimage gives linearity of <span class="math inline">\(a\)</span>. If <span class="math inline">\(a'\)</span> is another solution then <span class="math inline">\(R\circ a=R\circ a'\)</span>, so monicity of <span class="math inline">\(R\)</span> gives <span class="math inline">\(a=a'\)</span>.</p>
+<p>When the images agree, reversing the construction gives <span class="math inline">\(b:W\to U\)</span> with <span class="math inline">\(T\circ b=R\)</span>. Thus <span class="math display">\[
+\begin{aligned}
+T\circ(b\circ a)&amp;=(T\circ b)\circ a=R\circ a=T\circ\operatorname{id}_U,\\
+R\circ(a\circ b)&amp;=(R\circ a)\circ b=T\circ b=R\circ\operatorname{id}_W.
+\end{aligned}
+\]</span> Cancel <span class="math inline">\(T\)</span> in the first equation and <span class="math inline">\(R\)</span> in the second. This proves both inverse equations. In the example <span class="math inline">\(R(y,x)=(x,y,x+y)\)</span>, so <span class="math inline">\(a(x,y)=(y,x)\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-mono-all-functors" class="quarto-xref">Exercise&nbsp;<span>3.13</span></a>). </span>If <span class="math inline">\(r\circ f=\operatorname{id}_A\)</span>, then <span class="math inline">\(F(r)\circ F(f)=\operatorname{id}_{F(A)}\)</span> for every functor to <span class="math inline">\(\mathbf{Set}\)</span>. Hence <span class="math inline">\(F(f)\)</span> is monic and therefore injective.</p>
+<p>Conversely, construct the proposed functor. Local smallness ensures that <span class="math inline">\(\operatorname{Hom}_{\mathcal{C}}(A,Y)\times\{0,1\}\)</span> is a set. For each fixed <span class="math inline">\(u\)</span> put its two labels in one class if <span class="math inline">\(u\)</span> factors through <span class="math inline">\(f\)</span> and in two singleton classes otherwise. These disjoint classes partition the set and define <span class="math inline">\(F(Y)\)</span>.</p>
+<p>If <span class="math inline">\(u=w\circ f\)</span>, then <span class="math inline">\(k\circ u=(k\circ w)\circ f\)</span>. Thus any labels identified at <span class="math inline">\(Y\)</span> remain identified at <span class="math inline">\(Z\)</span>, proving that <span class="math inline">\(F(k)[u,i]=[k\circ u,i]\)</span> is well-defined. An identity leaves each class unchanged. For <span class="math inline">\(Y\xrightarrow{k}Z\xrightarrow{\ell}W\)</span>, <span class="math display">\[
+\begin{aligned}
+F(\ell)\bigl(F(k)[u,i]\bigr)
+&amp;=[\ell\circ(k\circ u),i]\\
+&amp;=[(\ell\circ k)\circ u,i]\\
+&amp;=F(\ell\circ k)[u,i].
+\end{aligned}
+\]</span> This verifies functoriality.</p>
+<p>Now <span class="math inline">\(f=\operatorname{id}_B\circ f\)</span> factors through itself. Consequently <span class="math display">\[
+F(f)[\operatorname{id}_A,0]=[f,0]=[f,1]=F(f)[\operatorname{id}_A,1].
+\]</span> By hypothesis <span class="math inline">\(F(f)\)</span> is injective. The two classes in <span class="math inline">\(F(A)\)</span> therefore coincide. By construction this says precisely that <span class="math inline">\(\operatorname{id}_A=r\circ f\)</span> for some <span class="math inline">\(r:B\to A\)</span>.</p>
+</div>
+</section>
+</section>
+<section id="sec-mono-outlook" class="level2" data-number="3.12">
+<h2 data-number="3.12" class="anchored" data-anchor-id="sec-mono-outlook"><span class="header-section-number">3.12</span> Mastery checklist and outlook</h2>
+<section id="sec-mono-mastery" class="level3" data-number="3.12.1">
+<h3 data-number="3.12.1" class="anchored" data-anchor-id="sec-mono-mastery"><span class="header-section-number">3.12.1</span> Mastery checklist</h3>
+<ul class="task-list">
+<li><label><input type="checkbox">Obtain every nonempty fibre of a linear map from its kernel.</label></li>
+<li><label><input type="checkbox">Derive the full column rank criterion and the dimension bound.</label></li>
+<li><label><input type="checkbox">State the cancellation condition with all types and quantifiers, and negate it to specify a witness.</label></li>
+<li><label><input type="checkbox">Use a singleton, the ground field and <span class="math inline">\(\mathbb{Z}\)</span> to detect failures of monicity.</label></li>
+<li><label><input type="checkbox">Prove the Hom-functor test and explain why one fixed source may miss a witness.</label></li>
+<li><label><input type="checkbox">Distinguish an injection, a monomorphism, an inclusion and a topological embedding.</label></li>
+<li><label><input type="checkbox">Prove the composition, left inverse and idempotence results using the category axioms.</label></li>
+<li><label><input type="checkbox">Give a functor that fails to preserve monicity and prove reflection under faithfulness.</label></li>
+<li><label><input type="checkbox">Compare two injective linear maps with the same image by changing parameters.</label></li>
+</ul>
+</section>
+<section id="sec-mono-next" class="level3" data-number="3.12.2">
+<h3 data-number="3.12.2" class="anchored" data-anchor-id="sec-mono-next"><span class="header-section-number">3.12.2</span> What happens when we reverse the arrows?</h3>
+<p>For a monomorphism we compared arrows entering the domain. Reverse the direction of every arrow and relabel the common arrow <span class="math inline">\(f:A\to B\)</span>. We now compare <span class="math inline">\(u,v:B\to Y\)</span> by asking whether <span class="math display">\[
+u\circ f=v\circ f\quad\Longrightarrow\quad u=v.
+\]</span></p>
+<p>For functions, the hypothesis tells us that <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span> agree on <span class="math inline">\(f[A]\)</span>. If <span class="math inline">\(f\)</span> is surjective, this is all of <span class="math inline">\(B\)</span>. If a point is missed, can we choose two functions that disagree there and agree everywhere else? What if the arrows must preserve algebraic structure?</p>
+<p><strong>Chapter 4 — Surjective Maps, Epimorphisms and Categorical Duality</strong> begins with this reversal.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/igor-dimi\.github\.io\/category-theory-notes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/02-functors-and-their-axioms.html" class="pagination-link" aria-label="Functors and Their Axioms">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Functors and Their Axioms</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/04-surjective-maps-epimorphisms-and-categorical-duality.html" class="pagination-link" aria-label="Surjective Maps, Epimorphisms and Categorical Duality">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Surjective Maps, Epimorphisms and Categorical Duality</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/igor-dimi/category-theory-notes/edit/main/chapters/03-injective-maps-and-monomorphisms.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/igor-dimi/category-theory-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
