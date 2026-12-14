@@ -20,6 +20,8 @@ book:
       chapters:
         - chapters/01-categories.qmd
         - chapters/02-functors-and-their-axioms.qmd
+        - chapters/03-injective-maps-and-monomorphisms.qmd
+        - chapters/04-surjective-maps-epimorphisms-and-categorical-duality.qmd
     - references.qmd
 
 bibliography: references.bib

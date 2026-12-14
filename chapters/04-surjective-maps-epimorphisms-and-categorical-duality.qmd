@@ -1,0 +1,1511 @@
+# Surjective Maps, Epimorphisms and Categorical Duality {#sec-epi-surjective}
+
+<!--
+Module II. Place after 03-injective-maps-and-monomorphisms.qmd.
+The figures use a Python 3 Jupyter kernel, NumPy and Matplotlib.
+All drawing code is included here. Run the cells in order.
+-->
+
+```{=html}
+<style>
+[id^="fig-epi-"] figure img { max-width: 100%; height: auto; }
+@media (max-width: 64rem) {
+  section[id^="sec-epi-"] span.math.display {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 90%;
+  }
+  section[id^="sec-epi-"] mjx-container[display="true"] {
+    min-width: max-content;
+    padding: .18em 0;
+    margin: .4em 0 !important;
+  }
+}
+@media (max-width: 30rem) {
+  #thm-epi-hom .math.display { font-size: 72%; }
+  #sec-epi-reference table, #sec-epi-probes table {
+    max-width: 100%;
+    font-size: .84em;
+    display: block;
+    overflow-x: auto;
+  }
+  #sec-epi-reference :is(th,td), #sec-epi-probes :is(th,td) {
+    padding: .38rem .22rem;
+    hyphens: auto;
+  }
+}
+</style>
+```
+
+## What does a map reach? {#sec-epi-motivation}
+
+If two maps out of $B$ agree on the image of $f:A\to B$, must they agree everywhere? The question at the end of @sec-mono-next arose by reversing the arrows in the definition of a monomorphism.
+
+In @eq-mono-cancel we compared $g,h:X\to A$ by asking whether
+$$
+f\circ g=f\circ h\quad\Longrightarrow\quad g=h.
+$$
+Reverse all three arrows and rename the endpoints so that the common arrow is again $f:A\to B$. The new question concerns $g,h:B\to X$ and the implication
+$$
+g\circ f=h\circ f\quad\Longrightarrow\quad g=h.
+$$
+
+```{python}
+#| label: epi-drawing-tools
+#| include: false
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
+
+ink, sea, rust = "#172F46", "#00675F", "#98441D"
+light, mint, line = "#F2F6FA", "#EAF6F3", "#B6C7D1"
+soft = "#72AFA7"
+
+def sheet(height):
+    fig = plt.figure(figsize=(6.4, .64*height), facecolor="white", dpi=180)
+    a = fig.add_axes([0, 0, 1, 1])
+    a.set(xlim=(0, 10), ylim=(0, height), aspect="equal")
+    a.axis("off")
+    return a
+
+def note(a, x, y, s, size=12, col=ink, align="center", bold=False):
+    a.text(x, y, s, ha=align, va="center", color=col, fontsize=size,
+           family="DejaVu Sans", math_fontfamily="cm",
+           weight="semibold" if bold else "normal", zorder=8)
+
+def box(a, x, y, w, h, fill=light, edge=line):
+    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.13",
+                              facecolor=fill, edgecolor=edge, lw=.85, zorder=0))
+
+def arrow(a, p, q, col=ink, style="-", lw=1.35, bend=0, head=11, layer=4):
+    a.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=head,
+                                color=col, linestyle=style, lw=lw, zorder=layer,
+                                shrinkA=0, shrinkB=0,
+                                connectionstyle=f"arc3,rad={bend}"))
+
+def seg(a, p, q, col=line, lw=1, style="-", layer=2):
+    a.plot(*np.array([p, q]).T, color=col, lw=lw, ls=style, zorder=layer)
+
+def dot(a, p, col=ink, mark="o", size=5.2):
+    a.plot(*p, marker=mark, ms=size, color=col, zorder=6, clip_on=False)
+```
+
+```{python}
+#| label: fig-epi-cancel
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "The two cancellation tests. In each panel compare the solid path with the path using the dashed arrow. The common arrow moves from the end of the path to the beginning."
+#| fig-alt: "On the left g and h go from X to A, followed by f from A to B. On the right f goes from A to B, followed by g and h from B to X."
+a = sheet(2.85)
+for i, (head, labels, eq) in enumerate([
+    ("Common last arrow", "XAB", r"$f\circ g=f\circ h$"),
+    ("Common first arrow", "ABX", r"$g\circ f=h\circ f$")]):
+    x = .10 + 5.03*i
+    box(a, x, .10, 4.77, 2.65, (light, mint)[i])
+    note(a, x+.23, 2.43, head, 9.7, ink, "left", True)
+    xx = x+np.array([.50, 2.38, 4.26])
+    for u, s in zip(xx, labels):
+        note(a, u, 1.47, "$"+s+"$", 15)
+    p, q = xx[1-i:3-i]
+    arrow(a, (p+.25,1.47), (q-.25,1.47))
+    note(a, (p+q)/2, 1.80, "$f$", 13)
+    p, q = xx[i:i+2]
+    for sign, tag, ls in [(1,"g","-"), (-1,"h",(0,(4,2)))]:
+        y = 1.47+.16*sign
+        arrow(a, (p+.25,y), (q-.25,y), sea, ls)
+        note(a, (p+q)/2, 1.47+.44*sign, "$"+tag+"$", 13, sea)
+    note(a, x+2.38, .44, eq, 13)
+plt.show()
+```
+
+For functions, the first test asks whether applying $f$ can make distinct inputs indistinguishable. In the second, we evaluate $g$ and $h$ only at points of the form $f(a)$. A difference elsewhere would go undetected.
+
+### Image and codomain {#sec-epi-image}
+
+The codomain $B$ is specified with the function $f:A\to B$. The image $f[A]=\{f(a)\mid a\in A\}$ consists of the values actually attained. The function is **surjective** when $f[A]=B$, or equivalently,
+$$
+f\text{ is surjective}
+\iff \forall b\in B\ \exists a\in A\quad f(a)=b.
+$$
+
+For instance, take $j:\{a,b\}\to\{0,1,2\}$ from @sec-mono-hom-picture, with $j(a)=0$ and $j(b)=2$. Its fibre over $1$ is empty. The same assignments with target $\{0,2\}$ give a surjection. Injectivity means that each fibre has *at most* one element. Surjectivity means that each has *at least* one.
+
+### What the rows tell us {#sec-epi-rank}
+
+Fix a field $\mathbb{F}$. A linear map $T:V\to W$ is surjective precisely when $\operatorname{im}T=W$. Suppose $\dim V=n$ and $\dim W=m$ are finite. Choose a basis $(b_1,\ldots,b_n)$ of $V$ and a basis of $W$. Write $M$ for the resulting $m\times n$ matrix of $T$.
+
+The $i$th column records $T(b_i)$. By linearity, as the coefficients $x_i$ vary, the sums $\sum_i x_iT(b_i)$ run through the whole image. In coordinates these sums are exactly the vectors $Mx$ as $x$ varies. Hence the following conditions are equivalent.
+
+1. $T$ is surjective.
+2. $T(b_1),\ldots,T(b_n)$ span $W$.
+3. For every $b\in\mathbb{F}^m$ the system $Mx=b$ has a solution $x\in\mathbb{F}^n$.
+4. $\operatorname{rank}M=\dim\operatorname{im}T=m$, the number of rows.
+
+The last condition is **full row rank**. To see the connection with the rows themselves, reduce $M$ to echelon form. Invertible row operations preserve the dimension of the row span and apply an invertible map to the column space. In echelon form the nonzero rows are independent, and the pivot columns form a basis of the column space. Indeed, their entries in the nonzero rows form an invertible triangular matrix, and all other rows vanish. Both dimensions therefore equal the number of pivots.
+
+A pivot in every row requires $\dim V=n\ge m=\dim W$. The zero map $\mathbb{F}^2\to\mathbb{F}$ shows why this inequality alone is insufficient. As in @sec-mono-rank, a pivot in every *column* gives injectivity, hence at most one solution for each $b$. For a square matrix the two pivot conditions coincide.
+
+### One point on each line {#sec-epi-plane}
+
+Return to the pair from @sec-mono-laws,
+$$
+\begin{aligned}
+T:\mathbb{F}^2&\longrightarrow\mathbb{F}^3,& T(x,y)&=(x,y,x+y),\\
+N:\mathbb{F}^3&\longrightarrow\mathbb{F}^2,& N(x,y,z)&=(x,y).
+\end{aligned}
+$$
+The equation
+$$
+N\circ T=\operatorname{id}_{\mathbb{F}^2}
+$$ {#eq-epi-nt}
+can be read in two ways. Applying $N$ recovers the input of $T$, so $T$ is injective. For each desired output $(x,y)$ of $N$, the vector $T(x,y)$ supplies a preimage, so $N$ is surjective.
+
+Both matrices have rank two. The image of $T$ is the plane $L$ given by $z=x+y$, which misses $e_3=(0,0,1)$. The map $N$ sends both $0$ and $e_3$ to zero. By @eq-mono-difference,
+$$
+\ker N=\mathbb{F}e_3,\qquad
+N^{-1}(\{(x,y)\})=T(x,y)+\mathbb{F}e_3.
+$$
+Exactly one point of this fibre lies in $L$, since membership forces the third coordinate to equal $x+y$. Over $\mathbb{R}$ we can see all these fibres as parallel lines, as in @fig-epi-fibres.
+
+```{python}
+#| label: fig-epi-fibres
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "Projection over the reals. Each vertical line on the left gives one point on the right, with matching symbols. The marked points on the sloping plane are the representatives chosen by $T$. The line through the origin is the kernel."
+#| fig-alt: "Three vertical lines through the origin, (1,0,1) and (1,1,2) meet the plane z equals x plus y. Under N they become a circle at (0,0), a square at (1,0) and a triangle at (1,1) in a separate coordinate plane."
+a = sheet(4.96)
+# A parallel projection of the two planes and their common vertical fibres.
+view = np.array([[1.72,-1.42,0.],[-.40,-.58,1.46]])
+origin = np.array([2.50,1.64])
+def xyz(x,y,z):
+    return origin + view @ [x,y,z]
+def plane(x,y):
+    return xyz(x,y,x+y)
+def xy(x,y):
+    return np.array([6.73+2.30*x,1.05+2.30*y])
+vertices = [(0,0),(1,0),(1,1),(0,1)]
+a.add_patch(Polygon([xyz(x,y,0) for x,y in vertices], fc=light, ec=line, lw=1))
+for p, s, v in [((1.36,0,0),"$x$",(.12,-.14)), ((0,1.41,0),"$y$",(-.08,-.2))]:
+    t = xyz(*p)
+    arrow(a,origin,t,ink,lw=.9,head=8,layer=2)
+    note(a,*(t+v),s,12)
+for grid in [plane,xy]:
+    a.add_patch(Polygon([grid(*p) for p in vertices],fc=mint,ec=sea,lw=1.2,zorder=3))
+    for t in [.25,.5,.75]:
+        seg(a,grid(t,0),grid(t,1),soft,.7,layer=3.1)
+        seg(a,grid(0,t),grid(1,t),soft,.7,layer=3.1)
+for x,y,mark,off,label in [(0,0,"o",(-.06,-.34),"$0$"),
+                           (1,0,"s",(.19,-.32),r"$e_1$"),
+                           (1,1,"^",(.05,.37),r"$e_1+e_2$")]:
+    p = plane(x,y)
+    seg(a,xyz(x,y,-.28),p,rust,1.5,(0,(3,2)),4)
+    seg(a,p,p+[0,.78],rust,1.5,layer=5)
+    dot(a,p,ink,mark,6)
+    dot(a,xy(x,y),ink,mark,6)
+    note(a,*(xy(x,y)+off),label,13)
+note(a,.93,4.48,r"$\mathbb{R}^3$",14)
+note(a,7.88,4.48,r"$\mathbb{R}^2$",14)
+note(a,.88,2.95,"$L$",14,sea)
+note(a,1.74,.51,r"$\ker N$",12,rust)
+seg(a,(2.02,.68),(2.46,1.16),rust,.8,layer=4)
+note(a,3.54,4.19,r"$T(1,1)$",12)
+note(a,4.67,2.97,r"$T(1,0)$",12)
+note(a,1.99,1.64,"$0$",11)
+arrow(a,(5.12,2.17),(6.33,2.17))
+note(a,5.73,2.51,"$N$",14)
+plt.show()
+```
+
+## Cancelling a common first arrow {#sec-epi-cancellation}
+
+For functions $f:A\to B$ and $g,h:B\to X$, equality of the two paths in the right panel of @fig-epi-cancel has a precise meaning. We have
+$$
+g\circ f=h\circ f
+\quad\Longleftrightarrow\quad
+g|_{f[A]}=h|_{f[A]}.
+$$ {#eq-epi-restrict}
+Indeed, equality of the composites asserts $g(f(a))=h(f(a))$ for every $a\in A$. If $f$ is surjective, take any $b\in B$ and choose $a$ with $f(a)=b$. Then
+$$
+g(b)=g(f(a))=h(f(a))=h(b).
+$$
+This proves $g=h$. We choose a preimage for one $b$ at a time, so no simultaneous choice of preimages is needed.
+
+::: {#def-epi-morphism}
+### Epimorphism
+
+A morphism $f:A\to B$ in a category $\mathcal{C}$ is an **epimorphism**, or is **epic**, if for every object $X$ and every pair of morphisms $g,h:B\to X$,
+$$
+g\circ f=h\circ f\quad\Longrightarrow\quad g=h.
+$$ {#eq-epi-cancel}
+One often writes $f:A\twoheadrightarrow B$.
+:::
+
+This is **right cancellation**. The first arrow in travel order is the right factor in the written composite. The source $B$ makes both compositions possible, and a common target $X$ makes the two arrows parallel. The definition uses only arrows, composition and equality. It requires no underlying elements.
+
+A **witness** against epimorphicity consists of one target $X$ and two distinct arrows $g,h:B\to X$ with $g\circ f=h\circ f$. A witness against monicity in @sec-mono-cancellation instead enters $A$. Passing the test for just one target generally leaves other possible witnesses unchecked.
+
+::: {#lem-epi-underlying}
+### Surjective underlying functions
+
+In every category of the form described in @lem-cat-functions, an arrow with surjective underlying function is epic.
+:::
+
+::: {.proof}
+An equality of composites gives $|g|\circ|f|=|h|\circ|f|$. The calculation above proves $|g|=|h|$. For fixed endpoints, equality of the underlying functions gives equality of the arrows.
+:::
+
+### How many ways can a map factor? {#sec-epi-unique}
+
+Reverse the triangle of @eq-mono-lift. Given $k:A\to X$, seek $u:B\to X$ making it commute.
+$$
+\begin{array}{ccc}
+A & \xrightarrow{\quad f\quad} & B\\
+ & {\scriptstyle k}\,\searrow & \big\downarrow{\scriptstyle u}\\
+ & & X
+\end{array}
+\qquad u\circ f=k.
+$$ {#eq-epi-factor}
+
+The arrow $f$ is epic precisely when @eq-epi-factor has **at most one solution** for every $X$ and $k$. Two solutions have equal composites and so agree if $f$ is epic. Conversely, given equal composites in @eq-epi-cancel, take their common value for $k$ and apply uniqueness.
+
+For a concrete obstruction to existence, take $f=N$ and $k(x,y,z)=z$. The inputs $0$ and $e_3$ give the same value of $N$ but different values of $k$. No map $u$ on $\mathbb{F}^2$ can recover this coordinate. For $k(x,y,z)=x+y$ the unique solution is $u(x,y)=x+y$.
+
+## When one target suffices {#sec-epi-one-target}
+
+### Sets {#sec-epi-sets}
+
+::: {#prp-epi-sets}
+### Cancellation in sets
+
+A function $f:A\to B$ is epic in $\mathbf{Set}$ if and only if it is surjective. Testing right cancellation with target $D=\{0,1\}$ suffices.
+:::
+
+::: {.proof}
+A surjection is epic by @lem-epi-underlying, and an epimorphism passes the test with target $D$. Suppose $b_0\in B\setminus f[A]$. Define $g,h:B\to D$ by
+$$
+g(b)=0,\qquad
+h(b)=
+\begin{cases}
+1 & \text{if }b=b_0,\\
+0 & \text{if }b\ne b_0.
+\end{cases}
+$$
+They differ at $b_0$, yet $h(f(a))=0=g(f(a))$ for every $a\in A$. Thus even the test with target $D$ fails.
+:::
+
+For $A=\varnothing$ and $B\ne\varnothing$ the same witnesses work. Both composites are the unique function $\varnothing\to D$. If $B=\varnothing$, a function into $B$ requires $A=\varnothing$ and is surjective.
+
+```{python}
+#| label: fig-epi-missed
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "The function $j$ misses $1$. Both outgoing functions take the reached points to zero. Moving the dashed arrow changes the function on $B$ while leaving its composite with $j$ unchanged."
+#| fig-alt: "Two copies of the path from A to B to D. In both, a goes to 0 and b to 2. At the ringed element 1 of B the constant function g has value 0 and the indicator h has value 1."
+a = sheet(3.42)
+for i, tag in enumerate(["g","h"]):
+    x = .10 + 5.03*i
+    box(a,x,.10,4.77,3.22,(light,mint)[i])
+    xa, xb, xd = x+.57, x+2.35, x+4.18
+    for u,s in zip([xa,xb,xd],"ABD"):
+        note(a,u,2.95,"$"+s+"$",14)
+    for v,w,s in [(xa,xb,"j"),(xb,xd,tag)]:
+        arrow(a,(v+.24,2.95),(w-.24,2.95),ink,lw=1,head=9)
+        note(a,(v+w)/2,3.13,"$"+s+"$",12)
+    ys=[2.32,1.58,.84]
+    for k,y in enumerate(ys):
+        if k!=1:
+            note(a,xa-.08,y,["$a$","", "$b$"][k],14)
+            arrow(a,(xa+.14,y),(xb-.26,y),sea,head=10)
+        col = rust if k==1 else ink
+        note(a,xb,y,"$"+str(k)+"$",13,col)
+        if k==1:
+            a.add_patch(plt.Circle((xb,y),.22,fc="white",ec=rust,lw=1.2,zorder=3))
+        end = ys[2] if k==1 and i else ys[0]
+        arrow(a,(xb+.27,y),(xd-.25,end+(y-end)*.12),
+              rust if k==1 else sea, (0,(3,2)) if k==1 else "-",1.25,head=9)
+    for k in [0,1]:
+        note(a,xd,ys[2*k],"$"+str(k)+"$",13)
+    note(a,x+2.38,.36,"$"+tag+r"\circ j\colon a,b\mapsto 0$",12)
+plt.show()
+```
+
+A singleton source selects an element, as in @prp-cat-points. A singleton target allows only one function from each set, so it can never reveal a difference. Two values suffice because a function $B\to D$ can record the answer to any yes-or-no question about a point of $B$. In @fig-epi-missed the question is whether the point equals $1$.
+
+### Vector spaces {#sec-epi-vectors}
+
+The indicator of a single missed vector will generally fail to be linear. We need a linear map that vanishes on the whole image and is nonzero somewhere else. A **linear functional** on $W$ is a linear map $\varphi:W\to\mathbb{F}$. It assigns a scalar to each vector, as a coordinate function does.
+
+::: {#lem-epi-separate}
+### Separating a vector from a subspace
+
+Let $U$ be a proper subspace of $W$ and $w_0\in W\setminus U$. There is a linear functional $\varphi:W\to\mathbb{F}$ with $\varphi(u)=0$ for every $u\in U$ and $\varphi(w_0)=1$.
+:::
+
+::: {.proof}
+Choose a basis $\mathcal{B}$ of $U$. The set $\mathcal{B}\cup\{w_0\}$ is independent. A relation with nonzero coefficient at $w_0$ would express it as a vector in $U$, and a relation with coefficient zero is trivial by independence of $\mathcal{B}$.
+
+Extend this independent set to a basis of $W$. Assign $1$ to $w_0$ and $0$ to every other basis vector. The resulting functional reads off the coefficient of $w_0$. Every vector has a unique finite basis expansion, so this coefficient is well-defined and respects linear combinations. For $u\in U$ only vectors of $\mathcal{B}$ are needed, giving coefficient zero.
+:::
+
+In finite dimension we may keep adjoining a vector outside the current span until the span is all of $W$. In arbitrary dimension we use the **basis-extension principle** that every independent set in a vector space extends to a basis. Applied to the empty set it also gives a basis of $U$. The usual proof uses Zorn's lemma, a form of the axiom of choice. We use this principle for the test by a fixed scalar target.
+
+::: {#thm-epi-vectors}
+### Cancellation in vector spaces
+
+For any $T:V\to W$ in $\mathbf{Vect}_{\mathbb{F}}$,
+$$
+T\text{ is epic}\quad\Longleftrightarrow\quad
+T\text{ is surjective}\quad\Longleftrightarrow\quad
+\operatorname{im}T=W.
+$$
+Under the basis-extension principle it suffices to test cancellation with target $\mathbb{F}$.
+:::
+
+::: {.proof}
+Surjectivity suffices by @lem-epi-underlying. If the image is proper, take $w_0$ outside it and apply @lem-epi-separate to $U=\operatorname{im}T$. The resulting $\varphi$ differs from $0_{W,\mathbb{F}}$ at $w_0$, yet
+$$
+\varphi\circ T=0_{V,\mathbb{F}}=0_{W,\mathbb{F}}\circ T.
+$$
+These two arrows already contradict cancellation into $\mathbb{F}$.
+:::
+
+::: {#exm-epi-plane}
+### A coordinate adapted to the plane
+
+Over $\mathbb{R}$, take $T,N,L$ from @fig-epi-fibres. Every point has the unique decomposition
+$$
+(x,y,z)=T(x,y)+(z-x-y)e_3.
+$$
+The first summand lies in $L$, the second in $\ker N$. Thus $\varphi(x,y,z)=z-x-y$ measures the signed vertical displacement from the plane at the same $(x,y)$. It vanishes on $L$ and takes value $1$ at $e_3$. The pair $\varphi,0_{\mathbb{R}^3,\mathbb{R}}$ witnesses that $T$ fails to be epic.
+
+There is also a direct description of the uniqueness problem for $N$. A functional $\ell$ on $\mathbb{R}^3$ can be written as $u\circ N$ exactly when $\ell(e_3)=0$. Necessity follows from $N(e_3)=0$. For sufficiency, apply $\ell$ to the decomposition to obtain $\ell(x,y,z)=\ell(T(x,y))$, so $u=\ell\circ T$ works.
+:::
+
+### Incoming and outgoing probes {#sec-epi-probes}
+
+The tests in @sec-mono-one-source and this section use small objects in different positions.
+
+| Category | Source for monicity | Target for epimorphicity |
+|:------------------|:----------------------|:--------------------------|
+| $\mathbf{Set}$ | $S=\{*\}$ | $D=\{0,1\}$ |
+| $\mathbf{Vect}_{\mathbb{F}}$ | $\mathbb{F}$ | $\mathbb{F}$ |
+
+By @prp-cat-vectors, $S_v:\mathbb{F}\to V$ represents a vector by its value at $1$. In the other direction a functional $\varphi:V\to\mathbb{F}$ assigns a scalar to each vector. The composite $\varphi\circ S_v$ is multiplication by $\varphi(v)$. In particular, incoming and outgoing arrows can be used together to evaluate a functional.
+
+There need be no single testing object in either position. Take two disjoint copies of $\mathbf{Set}$, with no arrows between the copies. Any proposed target belongs to one copy. In the other, $\varnothing\to\{*\}$ fails to be epic but passes the proposed test vacuously. For a proposed source, the collapse $\{0,1\}\to\{*\}$ in the other copy gives the corresponding failure for monicity.
+
+## The opposite category {#sec-epi-opposite}
+
+Reversing a path exchanges its endpoints and reverses the order in which we traverse its arrows. The original category may have no arrows going back. We can make every reversed path available by constructing a new category.
+
+::: {#def-epi-opposite}
+### Opposite category
+
+The **opposite category** $\mathcal{C}^{\mathrm{op}}$ has the same objects as $\mathcal{C}$. For each arrow $f:A\to B$ of $\mathcal{C}$ it has a formal arrow $f^{\mathrm{op}}:B\to A$, with no further arrows. Thus
+$$
+\operatorname{Hom}_{\mathcal{C}^{\mathrm{op}}}(A,B)
+\cong\operatorname{Hom}_{\mathcal{C}}(B,A),
+\qquad u^{\mathrm{op}}\longleftrightarrow u.
+$$
+This is a correspondence of collections, a bijection of sets when $\mathcal{C}$ is locally small. The identity at $A$ is $(\operatorname{id}_A)^{\mathrm{op}}$. For $A\xrightarrow{f}B\xrightarrow{g}C$ in $\mathcal{C}$, composition is defined by
+$$
+f^{\mathrm{op}}\circ_{\mathrm{op}}g^{\mathrm{op}}
+=(g\circ f)^{\mathrm{op}}:C\longrightarrow A.
+$$ {#eq-epi-op}
+:::
+
+In @fig-epi-opposite the first arrow traversed on the reversed path is $g^{\mathrm{op}}$. This accounts for its position on the right in the composite.
+
+```{python}
+#| label: fig-epi-opposite
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "A category with three objects and its opposite. The diagonal is the composite in each triangle. Keeping the objects in place shows the reversal of every arrow. Identities are suppressed."
+#| fig-alt: "In C the path A to B to C and its diagonal go from A to C. In the opposite category the path goes from C through B to A, with the opposite of the original diagonal."
+a = sheet(3.47)
+for i, title in enumerate([r"$\mathcal{C}$",r"$\mathcal{C}^{\mathrm{op}}$"]):
+    x=.1+5.03*i
+    box(a,x,.10,4.77,3.27,(light,mint)[i])
+    note(a,x+.50,2.95,title,14)
+    for u,v,s in [(.57,.60,"A"),(2.40,2.72,"B"),(4.20,.60,"C")]:
+        note(a,x+u,v,"$"+s+"$",15)
+    for p,q,where,s,col in [
+        ((.77,.84),(2.19,2.49),(1.17,1.93),"f",ink),
+        ((2.61,2.49),(4.00,.84),(3.66,1.93),"g",ink),
+        ((.87,.60),(3.90,.60),(2.39,.97),r"g\circ f",sea)]:
+        if i:
+            p,q=q,p
+            s=("("+s+")" if col==sea else s)+r"^{\mathrm{op}}"
+        arrow(a,(x+p[0],p[1]),(x+q[0],q[1]),col)
+        note(a,x+where[0],where[1],"$"+s+"$",13,col)
+plt.show()
+```
+
+::: {#prp-epi-opposite}
+### The category laws and double reversal
+
+The data in @def-epi-opposite define a category. With $(f^{\mathrm{op}})^{\mathrm{op}}$ identified with $f$, we have $(\mathcal{C}^{\mathrm{op}})^{\mathrm{op}}=\mathcal{C}$.
+:::
+
+::: {.proof}
+Write $\bar f=f^{\mathrm{op}}$ for the calculation. For $A\xrightarrow{f}B\xrightarrow{g}C\xrightarrow{h}D$ in $\mathcal{C}$ both reversed composites go from $D$ to $A$. By @eq-epi-op and associativity in $\mathcal{C}$,
+$$
+\begin{aligned}
+(\bar f\circ_{\mathrm{op}}\bar g)\circ_{\mathrm{op}}\bar h
+ &=\overline{h\circ(g\circ f)}\\
+ &=\overline{(h\circ g)\circ f}\\
+ &=\bar f\circ_{\mathrm{op}}(\bar g\circ_{\mathrm{op}}\bar h).
+\end{aligned}
+$$
+The two unit laws exchange roles since
+$$
+\begin{aligned}
+\overline{\operatorname{id}_A}\circ_{\mathrm{op}}\bar f
+   &=\overline{f\circ\operatorname{id}_A}=\bar f,\\
+\bar f\circ_{\mathrm{op}}\overline{\operatorname{id}_B}
+   &=\overline{\operatorname{id}_B\circ f}=\bar f.
+\end{aligned}
+$$
+A second reversal restores the endpoints of every arrow, the identity at every object and the original order of each composite.
+:::
+
+### Reversal and inversion {#sec-epi-inversion}
+
+An arrow $A\to B$ of $\mathbf{Set}^{\mathrm{op}}$ represents an ordinary function $B\to A$. In particular, the unique function $i:\varnothing\to\{*\}$ gives $i^{\mathrm{op}}:\{*\}\to\varnothing$ in the opposite category. There is no function with those endpoints in $\mathbf{Set}$. Asking for $i^{\mathrm{op}}(*)$ as an ordinary function value would therefore be meaningless.
+
+Likewise $T^{\mathrm{op}}:\mathbb{F}^3\to\mathbb{F}^2$ in $\mathbf{Vect}_{\mathbb{F}}^{\mathrm{op}}$ records $T:\mathbb{F}^2\to\mathbb{F}^3$. The map $N$ of @eq-epi-nt belongs to the original category. An **inverse** there would have to satisfy both inverse equations. The composite $T\circ N$ sends $e_3$ to $0$, so $N$ satisfies only one of them.
+
+### Reversing order and multiplication {#sec-epi-op-examples}
+
+In the category $\mathcal{P}$ of a poset $(P,\leq)$, @sec-cat-posets gives
+$$
+x\longrightarrow y\text{ in }\mathcal{P}^{\mathrm{op}}
+\quad\Longleftrightarrow\quad y\leq x.
+$$
+This is the category of $(P,\geq)$. For the divisors of $6$ in @fig-fun-order the path $1\to2\to6$ becomes $6\to2\to1$. The route through $3$ reverses too, with the same composite $6\to1$.
+
+For a monoid $M$, all arrows of $\mathcal{B}M$ have the same endpoints. The reversal is visible entirely in the multiplication. By @prp-cat-monoid and @eq-epi-op,
+$$
+a^{\mathrm{op}}\circ_{\mathrm{op}}b^{\mathrm{op}}
+=(b\cdot a)^{\mathrm{op}}.
+$$
+Hence $(\mathcal{B}M)^{\mathrm{op}}$ identifies with $\mathcal{B}(M^{\mathrm{op}})$, where the **opposite monoid** has the same elements and unit, with $a\cdot_{\mathrm{op}}b=b\cdot a$. For words under concatenation, $a\cdot b=ab$ whereas $a\cdot_{\mathrm{op}}b=ba$. With distinct letters these are different words.
+
+## Reasoning by duality {#sec-epi-duality}
+
+A categorical statement about arrows can be read in $\mathcal{C}^{\mathrm{op}}$. To translate it back into $\mathcal{C}$, reverse each arrow, reverse the order of composition in every path and translate the hypotheses along with the conclusion. Leave logical connectives and quantifiers in place. The result is the **dual statement**.
+
+::: {#thm-epi-dual}
+### Duality of the cancellation properties
+
+For every morphism $f:A\to B$ of $\mathcal{C}$,
+$$
+\begin{aligned}
+f\text{ is monic in }\mathcal{C}
+&\iff f^{\mathrm{op}}\text{ is epic in }\mathcal{C}^{\mathrm{op}},\\
+f\text{ is epic in }\mathcal{C}
+&\iff f^{\mathrm{op}}\text{ is monic in }\mathcal{C}^{\mathrm{op}}.
+\end{aligned}
+$$
+:::
+
+::: {.proof}
+An arbitrary pair of arrows $A\to X$ in $\mathcal{C}^{\mathrm{op}}$ is uniquely of the form $g^{\mathrm{op}},h^{\mathrm{op}}$ for $g,h:X\to A$ in $\mathcal{C}$. Now
+$$
+\begin{aligned}
+g^{\mathrm{op}}\circ_{\mathrm{op}} f^{\mathrm{op}}
+ =h^{\mathrm{op}}\circ_{\mathrm{op}} f^{\mathrm{op}}
+&\iff (f\circ g)^{\mathrm{op}}=(f\circ h)^{\mathrm{op}}\\
+&\iff f\circ g=f\circ h.
+\end{aligned}
+$$
+Moreover $g^{\mathrm{op}}=h^{\mathrm{op}}$ exactly when $g=h$. Thus right cancellation of $f^{\mathrm{op}}$ for every $X$ is precisely left cancellation of $f$. Apply this equivalence to $f^{\mathrm{op}}$ in $\mathcal{C}^{\mathrm{op}}$ and use double reversal to obtain the second equivalence.
+:::
+
+**Principle of duality.** If a statement in the language of categories holds in every category, so does its dual. Indeed, given any $\mathcal{C}$, apply the statement to the category $\mathcal{C}^{\mathrm{op}}$ of @prp-epi-opposite. The translation just described gives the dual statement in $\mathcal{C}$. Each step of a categorical proof translates in the same way. For example, a use of the left identity law translates to a use of the right identity law.
+
+This argument requires no identification of $\mathcal{C}$ with $\mathcal{C}^{\mathrm{op}}$. Such an identification need not exist. The order $a<b$, $a<c$ with $b,c$ incomparable has one least element and no greatest element. Its opposite has no least element, so no relabelling can match the two orders.
+
+Dualizing @prp-mono-probe gives an immediate test for a fixed target $Q$. Suppose that for any distinct $g,h:B\to X$ there is some $t:X\to Q$ with $t\circ g\ne t\circ h$. Then testing epimorphicity with $Q$ alone suffices. Indeed, any witness $g,h$ becomes a witness $t\circ g,t\circ h$ with target $Q$ by associativity.
+
+The principle applies to categorical statements. Elements, scalar multiplication and bases are extra structure. Reversal alone gives no way to turn a vector into a linear functional. The separating functional in @lem-epi-separate required a separate linear algebra argument.
+
+Later instances of the same reversal include initial and terminal objects, products and coproducts, kernels and cokernels, equalizers and coequalizers, pullbacks and pushouts, and limits and colimits.
+
+### Which factor can we cancel? {#sec-epi-laws}
+
+::: {#prp-epi-composition}
+### Identities, composites and factors
+
+For $A\xrightarrow{f}B\xrightarrow{g}C$ in any category, the following statements hold.
+
+1. Every identity is epic.
+2. If $f$ and $g$ are epic, then $g\circ f$ is epic.
+3. If $g\circ f$ is epic, then $g$ is epic.
+:::
+
+::: {.proof}
+Apply @prp-mono-composition in $\mathcal{C}^{\mathrm{op}}$. Identities there are monic, and monomorphisms compose, giving the first two claims by @thm-epi-dual. For the factor assertion write out the path in that category,
+$$
+C\xrightarrow{g^{\mathrm{op}}}B\xrightarrow{f^{\mathrm{op}}}A.
+$$
+Its composite $(g\circ f)^{\mathrm{op}}$ is monic by hypothesis and duality. The first arrow in this path, $g^{\mathrm{op}}$, is therefore monic by part 3 of @prp-mono-composition. Translating back gives the claim.
+:::
+
+The maps in @eq-epi-nt settle two further questions about part 3.
+
+- **Must $f$ also be epic?** The composite $N\circ T$ is an identity, but $T$ misses $e_3$.
+- **Is the converse true?** Take $g=N$ and $f$ the zero endomorphism of $\mathbb{F}^3$. Then $g$ is epic, yet $g\circ f$ has image $\{0\}$ in $\mathbb{F}^2$.
+
+Thus a monic composite forces its first arrow to be monic, and an epic composite forces its last arrow to be epic.
+
+::: {#prp-epi-right}
+### Right inverses and idempotents
+
+A **right inverse** of $f:A\to B$ is an arrow $s:B\to A$ satisfying
+$$
+f\circ s=\operatorname{id}_B.
+$$
+Every arrow admitting a right inverse is epic. In particular, every arrow admitting a two-sided inverse is epic. An epic endomorphism $e:A\to A$ with $e\circ e=e$ equals $\operatorname{id}_A$.
+:::
+
+::: {.proof}
+Reversal gives $s^{\mathrm{op}}\circ_{\mathrm{op}} f^{\mathrm{op}}=(\operatorname{id}_B)^{\mathrm{op}}$, so $s^{\mathrm{op}}$ is a left inverse of $f^{\mathrm{op}}$. Apply @prp-mono-left and @thm-epi-dual. A two-sided inverse satisfies the required equation. Finally, idempotence is unchanged by reversal, so @prp-mono-idempotent applied to $e^{\mathrm{op}}$ gives $e^{\mathrm{op}}=(\operatorname{id}_A)^{\mathrm{op}}$.
+:::
+
+For functions, $s$ chooses one preimage of every $b\in B$. For $N$ the choice made by $T$ lies on the plane $L$. The reverse composite $e=T\circ N$ is precisely the idempotent from @sec-mono-laws. Its failure to equal the identity now gives an outgoing witness too, since $e\circ e=\operatorname{id}_{\mathbb{F}^3}\circ e$.
+
+## Contravariant functors {#sec-epi-contravariance}
+
+In @sec-fun-variance both inverse images and dual linear maps reversed the direction of an arrow. We can now account for the reversed composition law in both examples with the ordinary functor axioms.
+
+::: {#def-epi-contravariant}
+### Contravariant functor
+
+A **contravariant functor** from $\mathcal{C}$ to $\mathcal{D}$ is a covariant functor
+$$
+F:\mathcal{C}^{\mathrm{op}}\longrightarrow\mathcal{D}.
+$$
+In the arrow-reversing notation we write $F(f)$ for the value of this functor at $f^{\mathrm{op}}$. Thus $A$ is assigned $F(A)$ and $f:A\to B$ in $\mathcal{C}$ is assigned
+$$
+F(f):F(B)\longrightarrow F(A)
+$$
+in $\mathcal{D}$. The laws for $A\xrightarrow{f}B\xrightarrow{g}C$ are
+$$
+F(\operatorname{id}_A)=\operatorname{id}_{F(A)},\qquad
+F(g\circ f)=F(f)\circ F(g).
+$$ {#eq-epi-contra}
+:::
+
+For clarity, denote the ordinary functor on the opposite category by $\widehat F$, so $F(f)=\widehat F(f^{\mathrm{op}})$. Then
+$$
+\begin{aligned}
+F(g\circ f)
+ &=\widehat F(f^{\mathrm{op}}\circ_{\mathrm{op}}g^{\mathrm{op}})\\
+ &=\widehat F(f^{\mathrm{op}})\circ\widehat F(g^{\mathrm{op}})
+ =F(f)\circ F(g).
+\end{aligned}
+$$
+The identity law follows because $(\operatorname{id}_A)^{\mathrm{op}}$ is the identity at $A$ in the opposite category. Conversely, given the reversed assignments and @eq-epi-contra, define $\widehat F(f^{\mathrm{op}})=F(f)$. Reading the calculation backwards proves preservation of composition, and the same identity law applies. The bottom row of @fig-epi-variance shows how the types force this order of composition.
+
+```{python}
+#| label: fig-epi-variance
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "A path and its images under a covariant functor $G$ and a contravariant functor $F$. Start on the right in the bottom row. Applying $F(g)$ first is forced by its source."
+#| fig-alt: "The path from A through B to C runs left to right. Under G the path runs from G(A) through G(B) to G(C). Under F it runs from F(C) through F(B) to F(A)."
+a = sheet(3.64)
+for i,(head,fun) in enumerate([("Original path",""),("Covariant","G"),("Contravariant","F")]):
+    y=3.00-1.18*i
+    box(a,.10,y-.53,9.8,1.06,[light,light,mint][i])
+    note(a,.34,y,head,9.6,ink,"left",True)
+    xs=[3.20,6.12,9.06]
+    col = ink if i==0 else sea
+    for x,s in zip(xs,"ABC"):
+        note(a,x,y-.06,"$"+(fun+"("+s+")" if fun else s)+"$",14,col)
+    for u,v,lab in zip(xs,xs[1:],"fg"):
+        d=.56 if i else .29
+        p,q=(u+d,y-.06),(v-d,y-.06)
+        if i==2:
+            p,q=q,p
+        arrow(a,p,q,col)
+        note(a,(u+v)/2,y+.22,"$"+(fun+"("+lab+")" if fun else lab)+"$",12,col)
+plt.show()
+```
+
+### Subsets and linear functionals {#sec-epi-examples-contra}
+
+For $A\xrightarrow{f}B\xrightarrow{g}C$ in $\mathbf{Set}$ the function $f$ induces $\mathcal{P}(B)\to\mathcal{P}(A)$ by $R\mapsto f^{-1}[R]$. By @eq-fun-variance,
+$$
+\begin{aligned}
+(g\circ f)^{-1}[S]&=f^{-1}[g^{-1}[S]] && (S\subseteq C),\\
+\operatorname{id}_A^{-1}[U]&=U && (U\subseteq A).
+\end{aligned}
+$$
+Thus the power sets with **inverse image** define a functor $\mathbf{Set}^{\mathrm{op}}\to\mathbf{Set}$. The direct image functor of @prp-fun-powerset has the same object assignment and different variance.
+
+For a vector space $V$, recall the **algebraic dual**
+$$
+V^*=\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(V,\mathbb{F}).
+$$
+Its operations are pointwise, so $(\alpha\varphi+\beta\psi)(v)=\alpha\varphi(v)+\beta\psi(v)$. A linear combination of functionals is again linear, and the vector space laws hold at each $v$ by the field laws.
+
+For $T:V\to W$ put $T^*:W^*\to V^*$, $\varphi\mapsto\varphi\circ T$. For $\varphi,\psi\in W^*$, $\alpha,\beta\in\mathbb{F}$ and $v\in V$ we have
+$$
+\begin{aligned}
+[T^*(\alpha\varphi+\beta\psi)](v)
+ &=\alpha\varphi(Tv)+\beta\psi(Tv)\\
+ &=[\alpha T^*(\varphi)+\beta T^*(\psi)](v).
+\end{aligned}
+$$
+Thus $T^*$ is itself a linear map. For $R:W\to Z$ and $\lambda\in Z^*$ the calculation of @sec-fun-duals reads
+$$
+(R\circ T)^*(\lambda)=(\lambda\circ R)\circ T
+=T^*(R^*(\lambda)).
+$$
+Also $(\operatorname{id}_V)^*(\varphi)=\varphi$ for every $\varphi\in V^*$. We have a functor
+$$
+(-)^*:\mathbf{Vect}_{\mathbb{F}}^{\mathrm{op}}
+\longrightarrow\mathbf{Vect}_{\mathbb{F}}.
+$$
+
+There are two distinct operations here. Formal reversal gives $T^{\mathrm{op}}:W\to V$ in the opposite category, with the original objects. The functor then sends $T^{\mathrm{op}}$ to the actual linear map $T^*:W^*\to V^*$ between spaces of functionals.
+
+## The contravariant Hom-functor {#sec-epi-hom}
+
+For $f:A\to B$ and $R\subseteq B$, let $\chi_R:B\to D=\{0,1\}$ be the indicator of $R$, with value $1$ on $R$ and $0$ elsewhere. Then
+$$
+\chi_{f^{-1}[R]}=\chi_R\circ f,
+$$ {#eq-epi-indicator}
+since both sides take value $1$ exactly at those $a$ for which $f(a)\in R$. This makes the common construction explicit. Inverse image composes a function into $D$ with $f$. The dual map composes a functional into $\mathbb{F}$ with $T$. In each case the **target stays fixed**.
+
+::: {#def-epi-hom}
+### Contravariant Hom-functor
+
+Let $\mathcal{C}$ be locally small and fix an object $X$. Write
+$$
+H^X=\operatorname{Hom}_{\mathcal{C}}(-,X):
+\mathcal{C}^{\mathrm{op}}\longrightarrow\mathbf{Set}
+$$
+with object assignment $H^X(A)=\operatorname{Hom}_{\mathcal{C}}(A,X)$. For $f:A\to B$ in $\mathcal{C}$, the function assigned to $f^{\mathrm{op}}$ is denoted by $H^X(f)=\operatorname{Hom}_{\mathcal{C}}(f,X)=f^*$ in the contravariant notation. It acts by **precomposition with $f$**,
+$$
+\begin{aligned}
+f^*:\operatorname{Hom}_{\mathcal{C}}(B,X)
+ &\longrightarrow\operatorname{Hom}_{\mathcal{C}}(A,X),\\
+g&\longmapsto g\circ f.
+\end{aligned}
+$$ {#eq-epi-pre}
+:::
+
+The arrow $f$ is traversed *before* the variable arrow $g$. Contrast postcomposition from @eq-fun-post, where $X$ is the fixed source,
+$$
+\begin{aligned}
+f_*:\operatorname{Hom}_{\mathcal{C}}(X,A)
+ &\longrightarrow\operatorname{Hom}_{\mathcal{C}}(X,B),\\
+g&\longmapsto f\circ g.
+\end{aligned}
+$$
+Both constructions land in $\mathbf{Set}$ because the Hom-collections are sets by local smallness and composition assigns a single output arrow to each input arrow. In $\mathbf{Vect}_{\mathbb{F}}$, $H^{\mathbb{F}}(T)$ is the underlying **function** of the linear map $T^*$.
+
+::: {#prp-epi-pre}
+### Functoriality of precomposition
+
+For $A\xrightarrow{f}B\xrightarrow{g}C$ in $\mathcal{C}$,
+$$
+(\operatorname{id}_A)^*=\operatorname{id}_{H^X(A)},\qquad
+(g\circ f)^*=f^*\circ g^*.
+$$ {#eq-epi-pre-laws}
+:::
+
+::: {.proof}
+For $u:A\to X$ we have $(\operatorname{id}_A)^*(u)=u\circ\operatorname{id}_A=u$. For composition the functions have types
+$$
+H^X(C)\xrightarrow{g^*}H^X(B)\xrightarrow{f^*}H^X(A).
+$$
+On every $k:C\to X$, associativity gives
+$$
+(g\circ f)^*(k)=k\circ(g\circ f)=(k\circ g)\circ f
+=f^*(g^*(k)).
+$$
+This proves equality of functions, including when the set of inputs is empty.
+:::
+
+Under the correspondence in @def-epi-opposite, this functor is simply the covariant Hom-functor with source $X$ in $\mathcal{C}^{\mathrm{op}}$. Postcomposing $g^{\mathrm{op}}:X\to B$ there with $f^{\mathrm{op}}:B\to A$ gives $(g\circ f)^{\mathrm{op}}$.
+
+
+### Following an outgoing arrow {#sec-epi-hom-picture}
+
+Return to @fig-epi-missed. Use the fixed target $D=\{0,1\}$ and the path
+$$
+A=\{a,b\}\xrightarrow{j}B=\{0,1,2\}\xrightarrow{h}D,
+\qquad h=\chi_{\{1\}}.
+$$
+Encode a function on $B$ by its values in order $0,1,2$, and a function on $A$ by its values at $a,b$. Thus $h$ is the string $010$. Since $j(a)=0$ and $j(b)=2$, precomposition has the particularly simple rule
+$$
+j^*(u_0u_1u_2)=u_0u_2.
+$$
+The strings list values, so $00$ denotes one function. In @fig-epi-pre the middle column groups functions according to the two values that survive.
+
+```{python}
+#| label: fig-epi-pre
+#| echo: false
+#| fig-pos: "!ht"
+#| fig-cap: "Precomposition with a fixed target. Follow the top path to the right and the bottom functions to the left. Each dot is a whole function. The dashed arrows give all values of the induced functions."
+#| fig-alt: "The path A to B to D has arrows j and h. Below, h star sends 00, 01, 10, 11 to 000, 010, 101, 111. Then j star removes the middle digit from each of the eight strings in the central Hom-set, sending each pair to the same output."
+a = sheet(7.52)
+box(a,.10,5.48,9.80,1.94)
+note(a,.37,7.10,"Original path",9.6,ink,"left",True)
+xs=[1.33,5.00,8.67]
+for x,tag in zip(xs,"ABD"):
+    note(a,x,6.00,"$"+tag+"$",15)
+    arrow(a,(x,5.70),(x,5.20),rust,(0,(3,3)),1.0,head=9)
+    box(a,x-1.23,.12,2.46,5.01,mint)
+    note(a,x,4.79,"$H^D("+tag+")$",13,sea)
+    seg(a,(x-1.09,4.47),(x+1.09,4.47),line,.8)
+for x,z,name in zip(xs,xs[1:],"jh"):
+    arrow(a,(x+.28,6.00),(z-.28,6.00))
+    note(a,(x+z)/2,6.27,"$"+name+"$",13)
+    arrow(a,(z-1.28,4.68),(x+1.28,4.68),sea)
+    note(a,(x+z)/2,4.98,"$"+name+"^*$",14,sea)
+arrow(a,(xs[0]+.13,6.29),(xs[-1]-.13,6.29),ink,bend=-.18)
+note(a,5.00,7.17,r"$h\circ j$",13)
+note(a,3.09,5.305,"$H^D$",12,rust)
+ys=4.09-.51*np.arange(8)
+pairs=["00","01","10","11"]
+triples=[s[0]+v+s[1] for s in pairs for v in "01"]
+for i,s in enumerate(triples):
+    note(a,5.00,ys[i],r"$\mathtt{"+s+"}$",12,sea)
+    dot(a,(4.34,ys[i]),sea,size=4)
+    t = pairs.index(s[0]+s[2])
+    dest = (ys[2*t]+ys[2*t+1])/2
+    arrow(a,(4.24,ys[i]),(2.07,dest),rust,(0,(3,2)),1.12,head=8)
+    if i in (1,3,5):
+        seg(a,(3.99,ys[i]-.255),(6.01,ys[i]-.255),line,.65)
+for i,s in enumerate(pairs):
+    y = (ys[2*i]+ys[2*i+1])/2
+    for x,dx in [(1.98,-.84),(8.02,.84)]:
+        note(a,x+dx,y,r"$\mathtt{"+s+"}$",13,sea)
+        dot(a,(x,y),sea,size=4.6)
+    result = "".join(s[k] for k in [0,1,0])
+    arrow(a,(7.92,y),(5.76,ys[triples.index(result)]),rust,(0,(3,2)),1.12,head=8)
+plt.show()
+```
+
+Start with $01=\operatorname{id}_D$ in the right column. Then
+$$
+01\xrightarrow{\ h^*\ }010\xrightarrow{\ j^*\ }00.
+$$
+The first step recovers $h$ itself, since $\operatorname{id}_D\circ h=h$. The second produces $h\circ j$. The constant zero function $000$ also goes to $00$. Each of the four pairs grouped in the middle column gives such a witness.
+
+As in @sec-fun-two-levels, distinguish $j\mapsto j^*$ from $u\mapsto j^*(u)$. The first assigns a function to an arrow. In the second, $j$ is fixed and **two inputs to that one function** can have equal outputs.
+
+### Why injectivity appears twice {#sec-epi-test}
+
+::: {#thm-epi-hom}
+### Detection by contravariant Hom-functors
+
+Let $\mathcal{C}$ be locally small and let $f:A\to B$ be a morphism. Then
+$$
+\boxed{f\text{ is epic}\ \Leftrightarrow\
+\operatorname{Hom}_{\mathcal{C}}(f,X)
+\text{ is injective for every }X.}
+$$
+:::
+
+::: {.proof}
+Fix $X$. For $g,h\in\operatorname{Hom}_{\mathcal{C}}(B,X)$,
+$$
+f^*(g)=f^*(h)\quad\Longleftrightarrow\quad
+g\circ f=h\circ f.
+$$
+If $f$ is epic, the right side implies $g=h$, proving injectivity of $f^*$. Conversely, given any parallel pair with equal composites, apply injectivity for its common target $X$. This gives $g=h$ and proves right cancellation.
+:::
+
+Equivalently, apply @thm-mono-hom to $f^{\mathrm{op}}$ in $\mathcal{C}^{\mathrm{op}}$. The opposite is locally small, and its postcomposition function is exactly @eq-epi-pre under reversal. Suppressing the category subscript, the two results read
+$$
+\begin{aligned}
+f\text{ monic}&\iff \operatorname{Hom}(X,f)\text{ injective for every }X,\\
+f\text{ epic}&\iff \operatorname{Hom}(f,X)\text{ injective for every }X.
+\end{aligned}
+$$
+
+Why does reversing the arrows leave **injective** in both lines? Each cancellation property says that two different arrows remain different after composition. Reversal changes which arrows are compared. In both tests, those arrows are the *inputs* to a function between sets. The duality takes place in $\mathcal{C}$, while both tests use ordinary functions in $\mathbf{Set}$.
+
+Surjectivity of $f^*$ would assert that every $k:A\to X$ has a factorization $u\circ f=k$. In @fig-epi-pre every two-digit string occurs, yet $j^*$ fails to be injective. For $N$ and $X=\mathbb{F}$ we saw the other possibility in @sec-epi-unique. Precomposition is injective, but the height functional has no preimage. Thus **existence** and **uniqueness** vary independently.
+
+::: {#cor-epi-tests}
+### Two concrete forms of the test
+
+For a function $f:A\to B$ and a linear map $T:V\to W$ we have
+$$
+\begin{aligned}
+f\text{ surjective}&\iff
+ \operatorname{Hom}_{\mathbf{Set}}(f,D)\text{ injective},\\
+T\text{ surjective}&\iff T^*:W^*\to V^*\text{ injective}.
+\end{aligned}
+$$
+The second equivalence uses the basis-extension principle in arbitrary dimension.
+:::
+
+::: {.proof}
+Use @prp-epi-sets and @thm-epi-vectors to restrict the respective tests to $D$ and $\mathbb{F}$. In the first line @eq-epi-indicator identifies the test with injectivity of inverse image on subsets, since each $D$-valued function is the indicator of its $1$-fibre. In the second line the kernel is
+$$
+\ker T^*=\{\varphi\in W^*\mid \varphi(w)=0
+                   \text{ for every }w\in\operatorname{im}T\}.
+$$
+If $T$ is onto, only the zero functional belongs to this kernel. Otherwise @lem-epi-separate supplies a nonzero member. Apply @prp-mono-kernel to $T^*$.
+:::
+
+## Which outgoing arrows are allowed? {#sec-epi-categories}
+
+A missed point supplies a witness in $\mathbf{Set}$. In a category with additional structure the two outgoing functions must respect that structure. The choice of their common target can be decisive.
+
+### Topological spaces {#sec-epi-top}
+
+::: {#prp-epi-top}
+### Cancellation in topological spaces
+
+A continuous map is epic in $\mathbf{Top}$ if and only if it is surjective.
+:::
+
+::: {.proof}
+Use @lem-epi-underlying in one direction. For the other, give the two-element target of @prp-epi-sets the **indiscrete topology**, with only the empty set and the whole set open. Their inverse images under any function are open. Consequently both the constant function and the indicator of a missed point are continuous, and the same witness works.
+:::
+
+A discrete target would require the inverse image of $\{1\}$ under the indicator to be open. The missed singleton need not be open.
+
+Combining @prp-epi-top with @prp-mono-grp-top, the continuous bijection $d$ of @exm-mono-top is both monic and epic, although its inverse function is discontinuous.
+
+### Groups {#sec-epi-groups}
+
+::: {#prp-epi-groups}
+### Cancellation in groups
+
+A homomorphism $f:G\to K$ is epic in $\mathbf{Grp}$ if and only if it is surjective.
+:::
+
+::: {.proof}
+Again surjectivity suffices. Suppose $H=f[G]\subsetneq K$. It is a subgroup because $f$ preserves the identity, products and inverses. We construct two ways for $K$ to act by permutations that agree on $H$.
+
+For $a\in K$, the left coset $aH$ is the set $\{ah\mid h\in H\}$. Let $\Omega$ consist of all these cosets together with one extra point $*$. Write $\operatorname{Sym}(\Omega)$ for the group of bijections $\Omega\to\Omega$ under composition. For $k\in K$ put
+$$
+L_k(aH)=(ka)H,\qquad L_k(*)=*.
+$$
+This is well-defined because left multiplication by $k$ sends equal subsets to equal subsets. We have $L_k\circ L_l=L_{kl}$ and $L_{1_K}=\operatorname{id}_\Omega$, so $L_{k^{-1}}$ is the inverse of $L_k$. Thus $g(k)=L_k$ defines a homomorphism $K\to\operatorname{Sym}(\Omega)$.
+
+Let $\tau$ exchange the point $H$ with $*$ and fix every other point. Define a second homomorphism by changing the labels of these points,
+$$
+h(k)=\tau\circ L_k\circ\tau^{-1}.
+$$
+Indeed, the adjacent $\tau^{-1}\circ\tau$ cancel in $h(k)\circ h(l)$, giving $h(kl)$.
+
+For $k\in H$, $L_k$ fixes both $H$ and $*$ and permutes the remaining points among themselves. It commutes with $\tau$, so $h(k)=g(k)$. But if $k\notin H$, then $kH\ne H$ since $k\in kH$. Hence
+$$
+g(k)(*)=*,\qquad h(k)(*)=\tau(kH)=kH.
+$$
+We have $g\ne h$ and $g\circ f=h\circ f$, as required.
+:::
+
+Only the *set* of cosets was used. The usual quotient group multiplication would require $H$ to be normal. The image of a group homomorphism can be any subgroup, as the inclusion of that subgroup shows.
+
+### Thin categories and one-object categories {#sec-epi-thin-monoid}
+
+In a **thin category** there is at most one arrow $B\to X$ for any $B,X$. Thus any parallel pair already agrees and every morphism is epic. This is the dual of the argument in @sec-mono-order-monoid. In particular, every comparison in a poset category is both monic and epic. If $a<b$, there is no arrow $b\to a$, so the comparison $a\to b$ cannot have an inverse.
+
+In $\mathcal{B}M$ there is exactly one target to test. By @prp-cat-monoid the test for an element $m$ is
+$$
+x\cdot m=y\cdot m\quad\Longrightarrow\quad x=y
+\qquad(x,y\in M).
+$$
+Thus $m$ is epic precisely when it is **right-cancellable**, or equivalently when right multiplication $x\mapsto x\cdot m$ is injective. Since $m\cdot_{\mathrm{op}}x=x\cdot m$, this is exactly left cancellation by $m$ in $M^{\mathrm{op}}$.
+
+### A ring epimorphism with proper image {#sec-epi-rings}
+
+Recall @exm-cat-ring. Rings are associative with identity, commutativity is optional, and the zero ring is allowed. Homomorphisms preserve addition, multiplication and the multiplicative identity.
+
+A **unit** of a ring is an element $u$ admitting a two-sided multiplicative inverse $v$, so $uv=vu=1$. The inverse is unique. If $w$ is another, then $v=v(uw)=(vu)w=w$. Applying any unital ring homomorphism $g$ to both inverse equations shows that $g(u)$ is a unit with inverse $g(v)$. This calculation uses both orders of multiplication.
+
+::: {#exm-epi-rings}
+### The inclusion of the integers into the rationals
+
+The inclusion $i:\mathbb{Z}\hookrightarrow\mathbb{Q}$ is epic in $\mathbf{Ring}$. It is also monic and has no inverse in this category.
+:::
+
+::: {.proof}
+Take any ring $R$ and any $g,h:\mathbb{Q}\to R$ with $g\circ i=h\circ i$. Thus $g(n)=h(n)$ for every integer $n$. Every rational number can be written as $m/n=m\cdot n^{-1}$ for integers $m,n$ with $n\ne0$. Such an $n$ is a unit in $\mathbb{Q}$, so both $g(n)$ and $h(n)$ are units in $R$ whenever these maps exist. Consequently
+$$
+\begin{aligned}
+g(m/n)&=g(m)g(n)^{-1}\\
+      &=h(m)h(n)^{-1}=h(m/n).
+\end{aligned}
+$$
+This proves $g=h$. If there are no such maps to a particular $R$, that target supplies no counterexample.
+
+The underlying function of $i$ is injective, so $i$ is monic by @lem-mono-underlying. It misses $1/2$. In particular no $r:\mathbb{Q}\to\mathbb{Z}$ could satisfy $i\circ r=\operatorname{id}_{\mathbb{Q}}$.
+:::
+
+Compare the missed point $1$ in @fig-epi-missed with the missed rational $1/2$. On a set we could change the value at a single point. Here the equation $2\cdot(1/2)=1=(1/2)\cdot2$ already forces the value at $1/2$ once the value at $2$ is known. Every fraction is constrained in this way.
+
+In @exm-mono-restricted the category had too few incoming arrows to detect that $q(a)=q(b)$ with $a\ne b$. Here the algebraic laws constrain the outgoing arrows so strongly that a proper subset determines them on the entire domain. In both examples changing the category changes the available witnesses.
+
+## Epimorphisms and functors {#sec-epi-functors}
+
+A functor $F:\mathcal{C}\to\mathcal{D}$ **preserves** epimorphisms if $f$ epic implies $F(f)$ epic. It **reflects** them if $F(f)$ epic implies $f$ epic.
+
+For the dual of a functor argument we need the functor on opposite categories
+$$
+F^{\mathrm{op}}:\mathcal{C}^{\mathrm{op}}\longrightarrow\mathcal{D}^{\mathrm{op}},
+\quad A\longmapsto F(A),\quad f^{\mathrm{op}}\longmapsto F(f)^{\mathrm{op}}.
+$$
+It is covariant. Identities are preserved, and for $A\xrightarrow{f}B\xrightarrow{g}C$ the image of $f^{\mathrm{op}}\circ_{\mathrm{op}}g^{\mathrm{op}}$ is
+$$
+F(g\circ f)^{\mathrm{op}}
+=(F(g)\circ F(f))^{\mathrm{op}}
+=F(f)^{\mathrm{op}}\circ_{\mathrm{op}}F(g)^{\mathrm{op}}.
+$$
+
+::: {#prp-epi-functors}
+### Right inverses and reflection
+
+Every functor preserves the property of admitting a right inverse. Every faithful functor reflects epimorphisms.
+:::
+
+::: {.proof}
+If $f\circ s=\operatorname{id}_B$, then $F(f)\circ F(s)=\operatorname{id}_{F(B)}$. Thus $F(s)$ is a right inverse and $F(f)$ is epic by @prp-epi-right.
+
+Faithfulness means that equality of images of parallel arrows implies equality of the arrows, as in @sec-fun-local-tests. Reversing the endpoints preserves this condition, so $F^{\mathrm{op}}$ is faithful whenever $F$ is. If $F(f)$ is epic, $F^{\mathrm{op}}(f^{\mathrm{op}})$ is monic by @thm-epi-dual. Reflection of monomorphisms by @prp-mono-reflection makes $f^{\mathrm{op}}$ monic. Translating back shows that $f$ is epic.
+:::
+
+### Why preservation can fail {#sec-epi-failure}
+
+If $m$ is monic but $F(m)$ fails to be monic, then $m^{\mathrm{op}}$ is epic and $F^{\mathrm{op}}(m^{\mathrm{op}})$ fails to be epic. Thus any counterexample to preservation of monicity yields one for epimorphicity.
+
+The original functor of @exm-mono-functor already fails both tests. It takes the strict comparison $p:0\to 1$ to
+$$
+q:\{a,b\}\longrightarrow\{0,1,2\},\qquad q(a)=q(b)=0.
+$$
+The source category is thin, so $p$ is epic and the functor is faithful. Yet $q$ misses $1$ and $2$. A constant zero function and the indicator of $\{1\}$ agree after composition with $q$. This pair of distinct outgoing arrows has no counterpart in the order category.
+
+Even the faithful forgetful functor $\mathbf{Ring}\to\mathbf{Set}$ fails to preserve epimorphisms, by @exm-epi-rings. Forgetting the operations allows functions out of $\mathbb{Q}$ that would violate the inverse equations.
+
+For locally small $\mathcal{C}$ the variance matters. By @thm-epi-hom each $H^X$ sends epic arrows of $\mathcal{C}$ to injections. Its actual source is $\mathcal{C}^{\mathrm{op}}$, where those arrows are monic. Thus as a covariant functor on its source it preserves monomorphisms, just as in @sec-mono-functors.
+
+## Surjections and quotients {#sec-epi-quotient}
+
+In @sec-mono-subobjects an injective linear map gave coordinates on a subspace of its codomain. A surjective linear map $T:V\to W$ gives a description of $W$ in terms of its domain. Which vectors of $V$ should describe the same point of $W$?
+
+Put $K=\ker T$. By @eq-mono-difference,
+$$
+T(u)=T(v)\iff u-v\in K\iff u+K=v+K.
+$$
+For the last equivalence, translating $K$ by one of its own elements leaves it unchanged. Conversely, if the translates agree, then $u\in v+K$. Thus every nonempty fibre is a **coset** $v+K$. Surjectivity makes every fibre nonempty.
+
+### Computing with whole fibres {#sec-epi-cosets}
+
+For any subspace $K\subseteq V$, the **quotient vector space** $V/K$ consists of all cosets $v+K$, with operations
+$$
+\begin{aligned}
+(u+K)+(v+K)&=(u+v)+K,\\
+\alpha(v+K)&=(\alpha v)+K.
+\end{aligned}
+$$
+Replacing $u,v$ by $u+k,v+l$ with $k,l\in K$ changes the representatives on the right by $k+l$ and $\alpha l$, both in $K$. Hence both operations are well-defined. Each vector space law reduces to the same law on representatives in $V$. The zero vector is $K$ itself and the negative of $v+K$ is $-v+K$.
+
+::: {#prp-epi-quotient}
+### The codomain of a surjective linear map
+
+If $T:V\to W$ is surjective and $K=\ker T$, the rule
+$$
+\overline T:V/K\longrightarrow W,\qquad v+K\longmapsto T(v)
+$$
+defines a linear bijection. In particular $V/\ker T\cong W$.
+:::
+
+::: {.proof}
+Equality of cosets implies equality of the corresponding values of $T$, giving well-definedness. The reverse implication gives injectivity. The definitions of the operations give
+$$
+\begin{aligned}
+\overline T\bigl(\alpha(u+K)+\beta(v+K)\bigr)
+ &=T(\alpha u+\beta v)\\
+ &=\alpha\overline T(u+K)+\beta\overline T(v+K).
+\end{aligned}
+$$
+Finally, for each $w\in W$ choose $v$ with $T(v)=w$. Then $\overline T(v+K)=w$. The inverse is linear because linear combinations of preimages are preimages of the corresponding linear combinations and these preimages are unique in $V/K$.
+:::
+
+Write $\pi_K(v)=v+K$. This is linear by the definitions and onto by construction. The factorization
+$$
+\begin{array}{ccc}
+V&\xrightarrow{\quad\pi_K\quad}&V/K\\
+ &{\scriptstyle T}\,\searrow &\big\downarrow{\scriptstyle\overline T}\\
+ &&W
+\end{array}
+\qquad T=\overline T\circ\pi_K
+$$ {#eq-epi-quotient}
+separates the identification of vectors from the labelling of the resulting cosets. In @eq-mono-image we separated the parametrization of a subspace from its inclusion.
+
+For $N$ in @fig-epi-fibres the points $(x,y,0)$ and $(x,y,x+y)$ generally differ. Both represent the same vector of $\mathbb{R}^3/\ker N$, namely the entire vertical line through them. The plane $L$ selects a representative of every line. The quotient itself makes no such selection.
+
+We can now give a second proof of @thm-epi-vectors for an arbitrary linear map $T:V\to W$. If $U=\operatorname{im}T$ is proper, then $\pi_U:W\to W/U$ sends any $w\notin U$ to a nonzero coset, yet $\pi_U\circ T=0_{V,W/U}$. Comparing $\pi_U$ with $0_{W,W/U}$ proves failure of epimorphicity without any choice of basis. Allowing the target to depend on $T$ removes the choice assumption from the equivalence between epimorphicity and surjectivity. Testing only with $\mathbb{F}$ used the stronger separation argument.
+
+Later, the study of universal properties and cokernels will ask how much of this construction can be recovered solely from the maps that factor through $\pi_K$.
+
+## Central synthesis {#sec-epi-synthesis}
+
+Surjectivity of a function guarantees that agreement on its image is agreement on the entire codomain. Right cancellation keeps precisely the resulting uniqueness statement. For linear surjections, the quotient by the kernel explains what the codomain records, one point for each fibre.
+
+### Reference tables {#sec-epi-reference}
+
+Monomorphisms and epimorphisms exchange roles in the opposite category. The row on injectivity of Hom-set functions assumes local smallness.
+
+| For $f:A\to B$ | Monic | Epic |
+|:------------------|:-------------------------|:-------------------------|
+| Arrows tested | $g,h:X\to A$ | $g,h:B\to X$ |
+| Composition | Postcompose by $f$ | Precompose by $f$ |
+| Cancellation | Left, from $f\circ g=f\circ h$ | Right, from $g\circ f=h\circ f$ |
+| Injective function | $\operatorname{Hom}(X,f)$ for all $X$ | $\operatorname{Hom}(f,X)$ for all $X$ |
+| At most one $u$ | $f\circ u=k$ | $u\circ f=k$ |
+| Sufficient inverse | Left, $r\circ f=\operatorname{id}_A$ | Right, $f\circ s=\operatorname{id}_B$ |
+| If $g\circ f$ has the property | So does $f$ | So does $g$ |
+
+The categorical implications hold independently of any underlying sets. The following criteria depend on the arrows of each category.
+
+| Setting | Monic | Epic |
+|:----------------------|:----------------------|:--------------------------|
+| $\mathbf{Set}$, $\mathbf{Top}$, $\mathbf{Grp}$ | Injective | Surjective |
+| $\mathbf{Vect}_{\mathbb{F}}$ | Zero kernel | Image equals codomain |
+| $\mathbf{Mat}_{\mathbb{F}}$ | Full column rank | Full row rank |
+| Thin category | Every arrow | Every arrow |
+| $\mathcal{B}M$ | Left-cancellable | Right-cancellable |
+| $\mathbf{Ring}$ | Injective (see @exr-epi-ring) | Surjectivity suffices. The inclusion $\mathbb{Z}\to\mathbb{Q}$ is epic too. |
+
+For the matrix row, @prp-fun-matrices identifies the arrows between coordinate spaces with matrices and respects composition. A nontrivial kernel is detected by a column, and a proper image by a nonzero row vanishing on it. Thus the witnesses already belong to the matrix category.
+
+Duality transfers entire proofs by reversing the paths in them. The two Hom-functors turn the resulting cancellation properties into the same familiar test on functions, with a different argument of $\operatorname{Hom}$ held fixed.
+
+## Exercises {#sec-epi-exercises}
+
+Unless otherwise indicated, work over an arbitrary field $\mathbb{F}$. When disproving epimorphicity, give a common target, two distinct outgoing arrows and the equality of their composites.
+
+### Images, fibres and functionals {#sec-epi-ex-linear}
+
+::: {#exr-epi-squares}
+### Changing the target
+
+Consider $s:\mathbb{R}\to\mathbb{R}$ and $p:\mathbb{R}\to[0,\infty)$, both given by $x\mapsto x^2$. Decide which are epic in $\mathbf{Set}$. For each of $k(x)=|x|$ and $k(x)=x$, find all functions $u:[0,\infty)\to\mathbb{R}$ with $u\circ p=k$. Which of these equations acquires more solutions if we replace $p$ by $s$ and allow $u$ to be defined on $\mathbb{R}$?
+:::
+
+::: {#exr-epi-rank}
+### Losing a pivot
+
+For $t\in\mathbb{F}$ consider
+$$
+M_t=\begin{pmatrix}1&0&1\\t&t-1&t\end{pmatrix}.
+$$
+Classify $M_t:3\to2$ and $M_t^{\mathsf T}:2\to3$ in $\mathbf{Mat}_{\mathbb{F}}$ by monicity and epimorphicity. Whenever $M_t$ is epic, solve $M_t x=(a,b)^{\mathsf T}$ for arbitrary $a,b$. When it fails to be epic, give a witness with target $1$.
+:::
+
+::: {#exr-epi-separate}
+### How much freedom does a separating functional have?
+
+Let $U\subseteq\mathbb{F}^4$ be spanned by $(1,0,1,1)$ and $(0,1,1,-1)$. Find all functionals that vanish on $U$ and take value $1$ at $e_3$. Explain the number of free parameters by completing a basis. Use your answer to disprove epimorphicity of the inclusion $U\to\mathbb{F}^4$.
+:::
+
+::: {#exr-epi-polynomials}
+### Two evaluations
+
+On the vector space of polynomials over $\mathbb{F}$ consider
+$$
+E:\mathbb{F}[t]\longrightarrow\mathbb{F}^2,\qquad
+p\longmapsto(p(0),p(1)).
+$$
+Show that $E$ is linear and onto. Determine its kernel and the fibre over $(a,b)$. Prove that every coset modulo $\ker E$ contains exactly one polynomial of degree at most one, allowing the zero polynomial. Give the inverse of the induced map $\overline E$ explicitly.
+
+You may use division with remainder by the monic polynomial $t(t-1)$. Subtracting a suitable multiple of it removes the leading term whenever the degree is at least two.
+:::
+
+::: {#exr-epi-same-kernel}
+### When do two surjections make the same identifications?
+
+Let $P:V\to W$ and $Q:V\to Z$ be surjective linear maps. Prove that a linear map $a:W\to Z$ with $a\circ P=Q$ exists exactly when $\ker P\subseteq\ker Q$. Prove uniqueness using cancellation. If the kernels agree, construct the inverse of $a$ and verify both inverse equations by cancellation. Compare with @exr-mono-copy.
+:::
+
+### Reversing arrows and proofs {#sec-epi-ex-dual}
+
+::: {#exr-epi-finite}
+### One relation in a finite category
+
+Take three distinct objects $A,B,C$, their identities and exactly four further arrows
+$$
+f:A\to B,\qquad u,v:B\to C,\qquad k:A\to C
+$$
+with $u\ne v$ and $u\circ f=k=v\circ f$. Check that this specifies a category. Classify every arrow as monic or epic or both. Construct the opposite category, give its nonidentity composition table and obtain the new classification by duality. Which arrows have two-sided inverses?
+:::
+
+::: {#exr-epi-order}
+### A reversed diamond
+
+Let $\mathcal{P}$ be the divisibility category of $\{1,2,3,6\}$ from @exr-cat-divisors. List the nonidentity arrows in $\mathcal{P}^{\mathrm{op}}$ and the paths of length two there using only those arrows.
+
+In $\mathcal{P}$ let $p:2\to6$. For each $x$ describe the domain and codomain of $H^x(p)$. Which tests are surjective? Explain why every one is injective.
+:::
+
+::: {#exr-epi-monoid}
+### The opposite multiplication
+
+In the monoid $M$ of all functions $\mathbb{N}_0\to\mathbb{N}_0$ under composition take $s(n)=n+1$ and $p(n)=\max\{n-1,0\}$ from @exr-mono-monoid. Compute $p\cdot_{\mathrm{op}}s$ and $s\cdot_{\mathrm{op}}p$. Determine which of $p,s$ are epic in $\mathcal{B}M$ and which are monic in $\mathcal{B}(M^{\mathrm{op}})$. Give the failed cancellation explicitly.
+:::
+
+::: {#exr-epi-factors}
+### How much does a composite determine?
+
+1. For $A\xrightarrow{f}B\xrightarrow{g}C$, prove that if $f$ is epic, then $g\circ f$ is epic exactly when $g$ is epic. Give the dual statement and deduce it by duality.
+2. Give a pair of linear maps for which $g\circ f$ is both monic and epic while neither factor has both properties.
+3. Suppose $s:B\to A$ satisfies $f\circ s\circ f=f$. Which inverse equation follows if $f$ is epic? Derive the monic case by duality.
+:::
+
+::: {#exr-epi-rectangle}
+### Recovering a missing square
+
+Consider the following statement for arbitrary categories. If the outer rectangle and the right square commute and $s$ is monic, then the left square commutes.
+$$
+\begin{array}{ccccc}
+A&\xrightarrow{\ p\ }&B&\xrightarrow{\ q\ }&C\\
+{\scriptstyle u}\big\downarrow&&{\scriptstyle v}\big\downarrow&&
+\big\downarrow{\scriptstyle w}\\
+D&\xrightarrow{\ r\ }&E&\xrightarrow{\ s\ }&F
+\end{array}
+$$ {#eq-epi-rectangle}
+
+1. Prove the statement.
+2. Formulate its dual using the **same displayed diagram** after relabelling. Identify the arrow on which cancellation is needed. Derive the dual proof from part 1 by applying it in the opposite category.
+3. Give an example in $\mathbf{Set}$ in which the dual conclusion fails when the cancellation hypothesis is dropped.
+:::
+
+### Functions on Hom-sets {#sec-epi-ex-hom}
+
+::: {#exr-epi-count}
+### One map, two functions on arrows
+
+Take $q:A\to B$ from @sec-epi-failure, $D=\{0,1\}$ and $S=\{*\}$. Compute the image and all fibre sizes of
+$$
+q_*:\operatorname{Hom}(S,A)\to\operatorname{Hom}(S,B),
+\qquad
+q^*:\operatorname{Hom}(B,D)\to\operatorname{Hom}(A,D)
+$$
+in $\mathbf{Set}$. For a general function $f:A\to B$ between finite sets, characterize the image of $\operatorname{Hom}(f,D)$ and count the preimages of each member of that image.
+:::
+
+::: {#exr-epi-colours}
+### Two disjoint subsets
+
+Let $C(A)$ be the set of ordered pairs $(U,V)$ of disjoint subsets of $A$. For $f:A\to B$, define
+$$
+C(f)(U,V)=(f^{-1}[U],f^{-1}[V])\qquad ((U,V)\in C(B)).
+$$
+Verify that this defines a contravariant functor on sets. Find a three-element set $X$ and explicit bijections $C(A)\cong\operatorname{Hom}(A,X)$ under which $C(f)$ becomes precomposition. Determine exactly when $C(f)$ is injective.
+:::
+
+::: {#exr-epi-cycle}
+### A relation among three measurements
+
+Let $R:\mathbb{F}^3\to\mathbb{F}^3$ send $(x,y,z)$ to $(x-y,y-z,z-x)$. Determine $\operatorname{im}R$ and compute $R^*$ on a functional with coefficients $(a,b,c)$. Describe $\ker R^*$ and give a witness against epimorphicity of $R$. If we restrict the codomain to $\operatorname{im}R$, what happens to the dual map and to your witness?
+:::
+
+### Changing the category {#sec-epi-ex-structure}
+
+::: {#exr-epi-ring}
+### Detecting one ring element
+
+For a unital ring $R$ and $r\in R$, define
+$$
+e_r:\mathbb{Z}[t]\longrightarrow R,\qquad
+\sum_i n_i t^i\longmapsto\sum_i(n_i1_R)r^i.
+$$
+Here $n1_R$ denotes the integer multiple of $1_R$ in the additive group. Explain why these multiples commute with every element of $R$. Prove that $e_r$ is a unital ring homomorphism, even if $R$ is noncommutative. Deduce that monomorphisms in $\mathbf{Ring}$ are precisely the injective homomorphisms.
+:::
+
+::: {#exr-epi-fractions}
+### Forgetting multiplication
+
+For $i:\mathbb{Z}\to\mathbb{Q}$ prove directly that every pair of unital ring maps $\mathbb{Q}\to R$ agrees on the integers, and hence on all rationals. Explain why the two inverse equations for $2$ rule out a unital ring map $\mathbb{Q}\to\mathbb{Z}$.
+
+Now apply the functor $U:\mathbf{Ring}\to\mathbf{Grp}$ taking additive groups. Exhibit two homomorphisms out of $(\mathbb{Q},+)$ that witness failure of epimorphicity of $U(i)$. You may use the additive cosets $x+\mathbb{Z}$ with addition induced from $\mathbb{Q}$. Verify the group construction and explain why $U$ is faithful.
+:::
+
+::: {#exr-epi-all}
+### Which epimorphisms survive every functor?
+
+Let $\mathcal{C}$ be locally small and $f:A\to B$.
+
+1. Prove that $F(f)$ is surjective for **every** functor $F:\mathcal{C}\to\mathbf{Set}$ if and only if $f$ admits a right inverse. Find a single covariant Hom-functor that proves the difficult implication.
+2. Deduce that this is also equivalent to every covariant functor from $\mathcal{C}$ into any category sending $f$ to an epimorphism.
+3. Apply @exr-mono-all-functors in the opposite category to obtain a criterion involving **all contravariant** set-valued functors. Explain why testing only the contravariant Hom-functors is weaker.
+:::
+
+{{< pagebreak >}}
+
+## Solutions {#sec-epi-solutions}
+
+### Images, fibres and functionals {#sec-epi-sol-linear}
+
+::: {.solution}
+### @exr-epi-squares
+
+Every $y\ge0$ has preimage $\sqrt y$, so $p$ is epic by @prp-epi-sets. The function $s$ misses $-1$. The zero function and $\chi_{\{-1\}}$ from $\mathbb{R}$ to $\{0,1\}$ differ there but both composites with $s$ are zero.
+
+For $k(x)=|x|$, evaluating $u(p(x))=|x|$ at $x=\sqrt y$ forces $u(y)=\sqrt y$ on $[0,\infty)$. This works since $\sqrt{x^2}=|x|$. With $s$ we may assign arbitrary real values for $y<0$, independently of each other. For $k(x)=x$, the inputs $1,-1$ have equal squares and unequal $k$-values. Neither equation has a solution.
+:::
+
+::: {.solution}
+### @exr-epi-rank
+
+Subtract $t$ times the first row from the second. The new second row is $(0,t-1,0)$. For $t\ne1$, $M_t$ has full row rank two and $M_t^{\mathsf T}$ has full column rank two. The first is epic and fails to be monic. Its transpose is monic and fails to be epic. The equations become $x_1+x_3=a$ and $(t-1)x_2=b-ta$, giving all solutions
+$$
+x=\left(a-c,\frac{b-ta}{t-1},c\right)^{\mathsf T},
+\qquad c\in\mathbb{F}.
+$$
+
+For $t=1$ the rank is one in both directions. Neither matrix is monic or epic. The distinct rows $(1,-1)$ and $(0,0)$ from $2$ to $1$ give the same zero row after multiplication by $M_1$ on the right. For completeness, $(-1,0,1)M_t^{\mathsf T}=0$ for every $t$, giving a witness against epimorphicity of the transpose together with the zero row.
+:::
+
+::: {.solution}
+### @exr-epi-separate
+
+Write $\varphi(x)=a x_1+b x_2+c x_3+d x_4$. The requirements say
+$$
+a+c+d=0,\qquad b+c-d=0,\qquad c=1.
+$$
+Thus the coefficient rows are $(-1-d,-1+d,1,d)$ for $d\in\mathbb{F}$. The two given vectors followed by $e_3,e_4$ form a basis. In a zero linear combination the first two coordinates force the first two coefficients to vanish, then the last two vanish too. There are four vectors in dimension four. We prescribed the first three functional values as $0,0,1$, leaving the value $d$ at $e_4$ free.
+
+Take $d=0$. The functional $x\mapsto x_3-x_1-x_2$ and the zero functional differ at $e_3$ and agree on $U$, so both their composites with the inclusion are zero.
+:::
+
+::: {.solution}
+### @exr-epi-polynomials
+
+Evaluation at either point respects linear combinations, so $E$ is linear. The polynomial $l_{a,b}(t)=a+(b-a)t$ has values $a,b$ at $0,1$ respectively, proving surjectivity.
+
+Division gives $p=t(t-1)q+c+dt$. Its two values are $c,c+d$. Both vanish precisely when $c=d=0$, so
+$$
+\ker E=t(t-1)\mathbb{F}[t],\qquad
+E^{-1}(\{(a,b)\})=l_{a,b}+\ker E.
+$$
+The second equality also follows from @eq-mono-difference. Among polynomials $c+dt$ the two values force $c=a$ and $d=b-a$. This proves uniqueness in each coset. The inverse sends $(a,b)$ to $l_{a,b}+\ker E$. Evaluating gives back $(a,b)$, and replacing $p$ with $l_{p(0),p(1)}$ leaves its coset unchanged.
+:::
+
+::: {.solution}
+### @exr-epi-same-kernel
+
+If $a\circ P=Q$ then $P(v)=0$ implies $Q(v)=a(0)=0$. Conversely, suppose $\ker P\subseteq\ker Q$. Since $P$ is onto, the rule
+$$
+a(P(v))=Q(v)
+$$
+covers $W$. If $P(v)=P(v')$, then $v-v'\in\ker P\subseteq\ker Q$, so the rule is well-defined. It is linear since
+$$
+\begin{aligned}
+a(\alpha P(v)+\beta P(w))
+ &=a(P(\alpha v+\beta w))\\
+ &=Q(\alpha v+\beta w)=\alpha Q(v)+\beta Q(w).
+\end{aligned}
+$$
+Any other solution agrees after precomposition with $P$ and hence agrees everywhere by epimorphicity.
+
+For equal kernels the same construction gives $b:Z\to W$ with $b\circ Q=P$. Now
+$$
+(b\circ a)\circ P=P=\operatorname{id}_W\circ P,\qquad
+(a\circ b)\circ Q=Q=\operatorname{id}_Z\circ Q.
+$$
+Cancel $P$ and $Q$ on the right to obtain $b\circ a=\operatorname{id}_W$ and $a\circ b=\operatorname{id}_Z$. In @exr-mono-copy the common object was the codomain and equality of images allowed a change of parameters. Here the common object is the domain and equality of kernels allows a change of output coordinates.
+:::
+
+### Reversing arrows and proofs {#sec-epi-sol-dual}
+
+::: {.solution}
+### @exr-epi-finite
+
+The two specified products and the unit laws cover all composable pairs. Every composable triple contains an identity, so both parenthesizations reduce to the same product. The distinct arrows $u,v$ give a witness against $f$ being epic, and there is only one possible incoming arrow to $A$, its identity. Thus $f$ is monic only.
+
+Every pair of parallel arrows into $B$ already agrees, and only the identity leaves $C$. Hence $u,v$ are both monic and epic. The same holds for $k$ by the observations at $A,C$ and for all identities by the identity laws.
+
+The opposite has the same objects and identities, with $u^{\mathrm{op}},v^{\mathrm{op}}:C\to B$, $f^{\mathrm{op}}:B\to A$ and $k^{\mathrm{op}}:C\to A$. Its complete list of products of two nonidentities is
+$$
+\begin{aligned}
+f^{\mathrm{op}}\circ_{\mathrm{op}}u^{\mathrm{op}}&=k^{\mathrm{op}},\\
+f^{\mathrm{op}}\circ_{\mathrm{op}}v^{\mathrm{op}}&=k^{\mathrm{op}}.
+\end{aligned}
+$$
+By @thm-epi-dual only $f^{\mathrm{op}}$ fails to be monic, and every arrow is epic. In each category only identities have inverses since no nonidentity has any arrow in the reverse direction.
+:::
+
+::: {.solution}
+### @exr-epi-order
+
+The opposite has $6\to2$, $6\to3$, $2\to1$, $3\to1$ and $6\to1$ besides the identities. The paths $6\to2\to1$ and $6\to3\to1$ both give the last arrow.
+
+In the original order $H^x(p)$ has domain $\operatorname{Hom}(6,x)$ and codomain $\operatorname{Hom}(2,x)$. Each is a singleton if the indicated source divides $x$ and empty otherwise. Thus
+$$
+\begin{array}{c|c|c}
+x & \text{domain} & \text{codomain}\\ \hline
+1,3 & \varnothing & \varnothing\\
+2 & \varnothing & \{\operatorname{id}_2\}\\
+6 & \{\operatorname{id}_6\} & \{p\}
+\end{array}
+$$
+All four functions are injective because their domains have at most one element. Only $x=2$ fails surjectivity. The missing preimage of $\operatorname{id}_2$ would have to be an arrow $6\to2$.
+:::
+
+::: {.solution}
+### @exr-epi-monoid
+
+In $M$ we have $p\circ s=\operatorname{id}$, whereas $e=s\circ p$ sends $0$ to $1$ and fixes every positive integer. Hence $p\cdot_{\mathrm{op}}s=e$ and $s\cdot_{\mathrm{op}}p=\operatorname{id}$.
+
+In $\mathcal{B}M$, $p$ has right inverse $s$ and is epic. The arrow $s$ fails right cancellation since $e\ne\operatorname{id}$ but $e\circ s=s=\operatorname{id}\circ s$. Accordingly $p$ alone of the two is monic in $\mathcal{B}(M^{\mathrm{op}})$. In the reversed product the failure of left cancellation reads $s\cdot_{\mathrm{op}}e=s\cdot_{\mathrm{op}}\operatorname{id}$.
+:::
+
+::: {.solution}
+### @exr-epi-factors
+
+1. If $f$ is epic, then $g$ epic implies $g\circ f$ epic by composition. The reverse implication is the factor assertion of @prp-epi-composition. Apply this equivalence to the path $C\xrightarrow{g^{\mathrm{op}}}B\xrightarrow{f^{\mathrm{op}}}A$ in the opposite category. Translating by @thm-epi-dual gives the dual. If $g$ is monic, then $g\circ f$ is monic exactly when $f$ is monic.
+2. Take $f=T$ and $g=N$ from @eq-epi-nt. The composite is an identity. The first arrow misses $e_3$ and the second kills $e_3$, so the first fails to be epic and the second fails to be monic.
+3. Write $(f\circ s)\circ f=\operatorname{id}_B\circ f$. Right cancellation gives $f\circ s=\operatorname{id}_B$. The hypothesis $f\circ s\circ f=f$ has the same form after reversal. Applying the epic result to $f^{\mathrm{op}}$ when $f$ is monic gives $s\circ f=\operatorname{id}_A$.
+:::
+
+::: {.solution}
+### @exr-epi-rectangle
+
+Commutativity of the right square and of the outer rectangle gives
+$$
+s\circ(v\circ p)=(w\circ q)\circ p=s\circ(r\circ u).
+$$
+Cancel $s$ on the left. The result $v\circ p=r\circ u$ is the left square.
+
+The dual states that **if the outer rectangle and the left square commute and $p$ is epic, the right square commutes**. To see the relabelling, reverse all arrows and rotate the diagram through half a turn. In $\mathcal{C}^{\mathrm{op}}$ the top row now reads $F\to E\to D$ and the bottom row $C\to B\to A$. Its right square is the original left square reversed. Its last bottom arrow is $p^{\mathrm{op}}$, monic by hypothesis and @thm-epi-dual. Part 1 applies, giving commutativity of its left square. In the original category the translated calculation is
+$$
+(w\circ q)\circ p=s\circ(r\circ u)=(s\circ v)\circ p,
+$$
+so right cancellation yields $w\circ q=s\circ v$.
+
+For a counterexample take $A=D=\{0\}$ and $B=C=E=F=\{0,1\}$. Let $p,r$ be the inclusions, $u,q,v,s$ identities at their respective objects, and $w$ constant zero. Both routes through the left square and both outer paths send $0$ to $0$. In the right square the two paths differ at $1$. The omitted hypothesis fails since $p$ misses $1$.
+:::
+
+
+### Functions on Hom-sets {#sec-epi-sol-hom}
+
+::: {.solution}
+### @exr-epi-count
+
+The two points of $A$ both go to $0$, so $q_*$ has image $\{h_0\}$, where $h_0:S\to B$ picks $0$. The fibres over the points picking $0,1,2$ have sizes $2,0,0$ respectively.
+
+For precomposition use the value strings of @sec-epi-hom-picture. Then
+$$
+q^*(u_0u_1u_2)=u_0u_0.
+$$
+The image is $\{00,11\}$. Each of these has four preimages since $u_1,u_2$ are arbitrary. The fibres over $01$ and $10$ are empty.
+
+In general $k:A\to D$ in the image has the form $k=u\circ f$, so it is constant on each fibre of $f$. Conversely, for such a $k$, define $u(f(a))=k(a)$ on $f[A]$. Constancy makes this well-defined, and these values are forced. Each point outside $f[A]$ permits either value independently. Thus each function constant on fibres has $2^{|B\setminus f[A]|}$ preimages and every other function has none. This also covers $A=\varnothing$.
+:::
+
+::: {.solution}
+### @exr-epi-colours
+
+The inverse images are disjoint because an input in both would have a value in $U\cap V$. The identity fixes both subsets, and applying @eq-fun-variance to each component gives $C(g\circ f)=C(f)\circ C(g)$ for $A\xrightarrow{f}B\xrightarrow{g}E$.
+
+Take $X=\{0,1,2\}$. Assign to $(U,V)$ the function that takes value $1$ on $U$, $2$ on $V$ and $0$ elsewhere. The inverse takes the fibres over $1,2$, in that order. For a pair on $B$ with corresponding function $c$, the function for its two inverse images takes value $c(f(a))$ at $a$. Hence the function for $C(f)(U,V)$ is $c\circ f$.
+
+Surjectivity of $f$ therefore gives injectivity of $C(f)$ by right cancellation. If $b_0$ is missed, the distinct pairs $(\{b_0\},\varnothing)$ and $(\varnothing,\varnothing)$ have the same image. Thus $C(f)$ is injective exactly when $f$ is onto.
+:::
+
+::: {.solution}
+### @exr-epi-cycle
+
+The three outputs sum to zero. Conversely, if $u+v+w=0$, then
+$$
+R(u+v,v,0)=(u,v,-u-v)=(u,v,w).
+$$
+Hence the image is the plane $L=\{(u,v,w)\mid u+v+w=0\}$. For $\varphi(u,v,w)=au+bv+cw$ we obtain
+$$
+(R^*\varphi)(x,y,z)=(a-c)x+(b-a)y+(c-b)z.
+$$
+The coefficients vanish exactly when $a=b=c$. Thus $\ker R^*$ is spanned by the sum functional $\sigma(u,v,w)=u+v+w$. It differs from zero at $(1,0,0)$ and gives zero after $R$, as does the zero functional.
+
+With codomain $L$ the map $\widetilde R:\mathbb{F}^3\to L$ is onto. Its dual $\widetilde R^*:L^*\to(\mathbb{F}^3)^*$ is injective by @cor-epi-tests. The old witness disappears because $\sigma|_L=0_{L,\mathbb{F}}$. The two restrictions are now the very same input.
+:::
+
+### Changing the category {#sec-epi-sol-structure}
+
+::: {.solution}
+### @exr-epi-ring
+
+Distributivity gives $(n1_R)x=nx=x(n1_R)$ by repeated addition for $n\ge0$, and taking negatives gives the same formula for $n<0$. These integer multiples of $1_R$ commute with $r$ and all its powers. Addition of polynomials is coefficientwise, so $e_r$ preserves addition, and the constant polynomial $1$ goes to $1_R$ using $r^0=1_R$. For $p=\sum_i n_i t^i$ and $q=\sum_j m_j t^j$ we have
+$$
+\begin{aligned}
+e_r(p)e_r(q)
+ &=\sum_{i,j}(n_i1_R)r^i(m_j1_R)r^j\\
+ &=\sum_{i,j}(n_i m_j)1_R\,r^{i+j}=e_r(pq).
+\end{aligned}
+$$
+This uses only commutation with integer coefficients.
+
+If $f:R\to S$ is a unital ring map, preservation of integer multiples of $1$ and of powers gives $f\circ e_r=e_{f(r)}$. If $f(r)=f(r')$ and $f$ is monic, we obtain $e_r=e_{r'}$, so evaluation at the polynomial $t$ gives $r=r'$. Conversely, an injective homomorphism is monic by @lem-mono-underlying.
+:::
+
+::: {.solution}
+### @exr-epi-fractions
+
+Every unital ring map $g:\mathbb{Q}\to R$ sends $1$ to $1_R$ and hence sends each integer $n$ to $n1_R$ by addition and negation. Any two such maps agree on $\mathbb{Z}$. Since each nonzero integer has an inverse in $\mathbb{Q}$, both maps send $m/n$ to $(m1_R)(n1_R)^{-1}$. In $\mathbb{Z}$ no integer $a$ satisfies $2a=1=a2$, so the image of $1/2$ could not be chosen there.
+
+In the additive group of cosets $\mathbb{Q}/\mathbb{Z}$ define
+$$
+(x+\mathbb{Z})+(y+\mathbb{Z})=(x+y)+\mathbb{Z}.
+$$
+Changing representatives by integers changes the sum by an integer. Associativity and commutativity follow from addition in $\mathbb{Q}$. The identity is $\mathbb{Z}$ and the inverse of $x+\mathbb{Z}$ is $-x+\mathbb{Z}$.
+
+The maps $x\mapsto x+\mathbb{Z}$ and $x\mapsto\mathbb{Z}$ are additive by this formula. They agree on all integers and differ at $1/2$. They witness that $U(i)$ fails to be epic. The functor $U$ retains the underlying function of every homomorphism, so equality of parallel additive maps in its image implies equality of the original ring maps. Thus $U$ is faithful.
+:::
+
+::: {.solution}
+### @exr-epi-all
+
+If $f$ has a right inverse $s$, every $F(f)$ has the right inverse $F(s)$ by @prp-epi-functors. In $\mathbf{Set}$ this implies surjectivity. Conversely, use the covariant Hom-functor $H_B$ of @def-fun-hom, which exists by local smallness. For
+$$
+H_B(f):\operatorname{Hom}_{\mathcal{C}}(B,A)
+\longrightarrow\operatorname{Hom}_{\mathcal{C}}(B,B),
+\qquad s\longmapsto f\circ s
+$$
+surjectivity supplies a preimage of $\operatorname{id}_B$. Such a preimage is precisely a right inverse of $f$.
+
+A right inverse makes $F(f)$ epic in every target category by @prp-epi-right. Conversely, the condition for all target categories includes $\mathbf{Set}$, so @prp-epi-sets and part 1 apply.
+
+Finally, @exr-mono-all-functors applied to $f^{\mathrm{op}}$ in $\mathcal{C}^{\mathrm{op}}$ says that every functor $\mathcal{C}^{\mathrm{op}}\to\mathbf{Set}$ sends $f^{\mathrm{op}}$ to an injection exactly when $f^{\mathrm{op}}$ has a left inverse. This last condition is precisely that $f$ have a right inverse. The contravariant Hom-functors alone detect epimorphicity by @thm-epi-hom. A strict comparison $a<b$ passes every such test but has no right inverse because no arrow goes back.
+:::
+
+{{< pagebreak >}}
+
+## Mastery checklist and outlook {#sec-epi-outlook}
+
+### Mastery checklist {#sec-epi-mastery}
+
+- [ ] Relate surjectivity to nonempty fibres, spanning columns, full row rank and solvability for every right-hand side.
+- [ ] State right cancellation with all endpoints and quantifiers, and exhibit a witness when it fails.
+- [ ] Use a missed point or a separating functional to construct two outgoing arrows. Identify where basis extension enters.
+- [ ] Construct the opposite category and translate a proof, including the order of every composite.
+- [ ] Derive the factor, right inverse and idempotence laws by duality.
+- [ ] Distinguish $f^{\mathrm{op}}$, an inverse, an inverse image function and a dual linear map.
+- [ ] Compute $f_*$ and $f^*$ and explain why both cancellation tests ask for injectivity.
+- [ ] Explain which changes of category affect epimorphicity and why faithfulness gives reflection.
+- [ ] Identify a linear surjection's codomain with the space of cosets of its kernel.
+
+### Is cancellation on both sides enough? {#sec-epi-next}
+
+A function that is both monic and epic in $\mathbf{Set}$ has exactly one preimage for each output. Sending each output to that preimage defines its inverse. For a bijective linear map this inverse is linear by the same uniqueness argument as in @prp-epi-quotient.
+
+A strict comparison in a poset and the inclusion $\mathbb{Z}\hookrightarrow\mathbb{Q}$ both cancel on either side. Neither has a two-sided inverse. The distinction can be expressed in one equation. If $f:A\to B$ is monic, then $f\circ s=\operatorname{id}_B$ has at most one solution. Epimorphicity alone does not supply one.
+
+If such an $s$ exists, then
+$$
+f\circ(s\circ f)=(f\circ s)\circ f=f=f\circ\operatorname{id}_A,
+$$
+so monicity gives $s\circ f=\operatorname{id}_A$. **Chapter 5 — Isomorphisms** begins with the existence of an arrow satisfying both inverse equations.
+

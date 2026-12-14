@@ -1,0 +1,1140 @@
+# Injective Maps and Monomorphisms {#sec-mono-injective}
+
+<!--
+Module II. This file follows 02-functors-and-their-axioms.qmd.
+The figures use a Python 3 Jupyter kernel, NumPy and Matplotlib.
+Run the cells in order. All coordinates and drawings are local to this chapter.
+-->
+
+```{=html}
+<style>
+[id^="fig-mono-"] figure img { max-width: 100%; height: auto; }
+@media (max-width: 46rem) {
+  section[id^="sec-mono-"] span.math.display {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 90%;
+  }
+  section[id^="sec-mono-"] mjx-container[display="true"] {
+    min-width: max-content;
+    padding: .18em 0;
+    margin: .4em 0 !important;
+  }
+  #thm-mono-hom .math.display, #thm-mono-vectors .math.display { font-size: 80%; }
+}
+</style>
+```
+
+## What does a map identify? {#sec-mono-motivation}
+
+A function $f:A\to B$ is **injective** if, for all $a,b\in A$,
+
+$$
+f(a)=f(b)\quad\Longrightarrow\quad a=b.
+$$
+
+Suppose we know the value $y=f(a)$ but have lost the input. Injectivity says that there is at most one possible input. For an arbitrary $y\in B$ there may be none. The set of possible inputs is the **fibre** $f^{-1}(\{y\})$, and the values with nonempty fibre form the **image** $f[A]\subseteq B$.
+
+The definition looks inside $A$ to compare two of its elements. In @sec-cat-perspective we represented elements by arrows. The Hom-functor of @sec-fun-hom then gave us a way to apply a map to these arrows by composition. This brings us to the question in @sec-fun-next.
+
+**Can we recognize injectivity using only arrows, composition and equality?** If so, which arrows must we test?
+
+### The kernel records every identification {#sec-mono-kernel}
+
+Fix a field $\mathbb{F}$. For a linear map $T:V\to W$ put
+
+$$
+\begin{aligned}
+\ker T&=\{v\in V\mid T(v)=0_W\},\\
+\operatorname{im}T&=\{T(v)\mid v\in V\}.
+\end{aligned}
+$$
+
+The kernel is a subspace of $V$ and the image a subspace of $W$. Both contain zero. For the kernel, a linear combination of vectors sent to zero is again sent to zero. For the image, $\alpha T(u)+\beta T(v)=T(\alpha u+\beta v)$ supplies a preimage of each linear combination.
+
+For a general function, examining a single fibre tells us little about the others. Here linearity gives $T(u)-T(v)=T(u-v)$, so
+
+$$
+\begin{aligned}
+T(u)=T(v)&\iff T(u-v)=0_W\\
+         &\iff u-v\in\ker T.
+\end{aligned}
+$$ {#eq-mono-difference}
+
+The fibre over $T(v)$ is therefore the translate $v+\ker T=\{v+k\mid k\in\ker T\}$. A single nonzero $k\in\ker T$ gives a second input $v+k$ for *every* output $T(v)$.
+
+::: {#prp-mono-kernel}
+### The kernel criterion
+
+A linear map $T:V\to W$ is injective if and only if $\ker T=\{0_V\}$.
+:::
+
+::: {.proof}
+If $T$ is injective, then $T(k)=0_W=T(0_V)$ forces $k=0_V$. Conversely, if the kernel is trivial and $T(u)=T(v)$, then @eq-mono-difference gives $u-v=0_V$, hence $u=v$.
+:::
+
+### A plane and a family of lines {#sec-mono-geometry}
+
+For the next two examples take $\mathbb{F}=\mathbb{R}$. The matrix $M$ of @exr-cat-mat acts by
+
+$$
+T:\mathbb{R}^2\longrightarrow\mathbb{R}^3,\qquad
+T(x,y)=(x,y,x+y).
+$$
+
+The first two coordinates recover the input, so $T$ is injective. Its image is precisely the plane $z=x+y$. Every output lies there, and every point on the plane is $T(x,y)$ for its first two coordinates $x,y$. The codomain is all of $\mathbb{R}^3$. For example, $(0,0,1)$ has no preimage.
+
+In @fig-mono-plane the two families of grid lines still give independent coordinates on the image plane. Dropping the height recovers the original grid.
+
+```{python}
+#| label: mono-drawing-tools
+#| include: false
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
+
+ink, sea, rust = "#172F46", "#00675F", "#98441D"
+light, mint, line = "#F2F6FA", "#EAF6F3", "#B6C7D1"
+soft = "#72AFA7"
+
+def sheet(height):
+    fig = plt.figure(figsize=(6.4, .64*height), facecolor="white", dpi=180)
+    a = fig.add_axes([0, 0, 1, 1])
+    a.set(xlim=(0, 10), ylim=(0, height), aspect="equal")
+    a.axis("off")
+    return a
+
+def note(a, x, y, s, size=12, col=ink, align="center", bold=False):
+    a.text(x, y, s, ha=align, va="center", color=col, fontsize=size,
+           family="DejaVu Sans", math_fontfamily="cm",
+           weight="semibold" if bold else "normal", zorder=8)
+
+def box(a, x, y, w, h, fill=light, edge=line):
+    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.13",
+                              facecolor=fill, edgecolor=edge, lw=.85, zorder=0))
+
+def arrow(a, p, q, col=ink, style="-", lw=1.35, bend=0, head=11, layer=4):
+    a.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=head,
+                                color=col, linestyle=style, lw=lw, zorder=layer,
+                                shrinkA=0, shrinkB=0,
+                                connectionstyle=f"arc3,rad={bend}"))
+
+def seg(a, p, q, col=line, lw=1, style="-", layer=2):
+    a.plot(*np.array([p, q]).T, color=col, lw=lw, ls=style, zorder=layer)
+
+def dot(a, p, col=ink, mark="o", size=5.2):
+    a.plot(*p, marker=mark, ms=size, color=col, zorder=6, clip_on=False)
+```
+
+```{python}
+#| label: fig-mono-plane
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "The unit square and its image in the plane $z=x+y$. The marked corner maps to $(1,1,2)$. Dashed segments show the projection back onto the grey square at height zero."
+#| fig-alt: "The square with sides e1 and e2 maps to a parallelogram spanned by (1,0,1) and (0,1,1). Its far corner (1,1,2) projects vertically to (1,1,0)."
+a = sheet(4.65)
+# Parallel projection of a real 3-D grid, using the matrix of the example.
+M = np.array([[1., 0.], [0., 1.], [1., 1.]])
+view = np.array([[1.72, -1.42, 0.], [-.40, -.58, 1.68]])
+o = np.array([7.24, 1.43])
+def ground(x, y):
+    return o + view @ np.array([x, y, 0.])
+def lifted(x, y):
+    return o + view @ M @ np.array([x, y])
+def square(x, y):
+    return np.array([.78 + 2.45*x, .98 + 2.45*y])
+corners = [(0, 0), (1, 0), (1, 1), (0, 1)]
+a.add_patch(Polygon([ground(*p) for p in corners], fc=light, ec=line, lw=1))
+for p in corners[1:]:
+    seg(a, ground(*p), lifted(*p), rust, 1, "--", 1)
+for p, s in [((1, 0), "$x$"), ((0, 1), "$y$")]:
+    tip = ground(*(1.35*np.array(p)))
+    arrow(a, o, tip, ink, lw=.9, head=8, layer=2)
+    note(a, tip[0], tip[1]-.23, s, 11)
+arrow(a, o, o+np.array([0., 2.85]), ink, lw=.9, head=8, layer=2)
+note(a, 7.03, 4.29, "$z$", 11)
+for coord in [square, lifted]:
+    a.add_patch(Polygon([coord(*p) for p in corners], fc=mint,
+                        alpha=.9, ec=sea, lw=1, zorder=3))
+    for t in np.arange(1, 4)/4:
+        seg(a, coord(t, 0), coord(t, 1), soft, .8, layer=4)
+        seg(a, coord(0, t), coord(1, t), soft, .8, layer=4)
+    for p, style in [((1, 0), "-"), ((0, 1), (0, (4, 2)))]:
+        arrow(a, coord(0, 0), coord(*p), sea, style, 2, head=12, layer=5)
+    dot(a, coord(1, 1), ink)
+    dot(a, coord(0, 0), ink, size=3.5)
+note(a, .52, .78, "$0$")
+note(a, 2.12, .62, "$e_1$", 13, sea)
+note(a, .41, 2.27, "$e_2$", 13, sea)
+note(a, 3.13, 3.83, "$e_1+e_2$", 13)
+arrow(a, (3.77, 2.28), (5.00, 2.28))
+note(a, 4.38, 2.62, "$T$", 14)
+note(a, 7.26, 1.13, "$0$")
+note(a, 8.19, 4.17, "$(1,1,2)$", 12)
+note(a, 9.16, 3.03, "$T(e_1)$", 12, sea)
+note(a, 5.61, 2.85, "$T(e_2)$", 12, sea)
+note(a, 7.54, .20, "$(1,1,0)$", 11)
+plt.show()
+```
+
+What if we discard a coordinate of the input itself? Consider the projection
+$$
+P:\mathbb{R}^2\longrightarrow\mathbb{R},\qquad P(x,y)=x.
+$$
+Its output is a scalar. Following $P$ with $x\mapsto(x,0)$ gives the endomorphism $(x,y)\mapsto(x,0)$ of @exm-fun-projection. The two maps have different codomains.
+
+The kernel of $P$ is the vertical axis. Each fibre is a vertical line, since
+
+$$
+P^{-1}(\{c\})=\{(c,y)\mid y\in\mathbb{R}\}=(c,0)+\ker P.
+$$
+
+Take $u=(1,1)$ and $v=(1,-1)$. Their difference $(0,2)$ belongs to $\ker P$. In @fig-mono-fibres one can move from $v$ to $u$ without changing the output.
+
+```{python}
+#| label: fig-mono-fibres
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "Three fibres of $P$. The arrows from the origin end at different points in the fibre over $1$. Their difference is parallel to the kernel. The lower line is the separate codomain."
+#| fig-alt: "In the plane, u equals (1,1) and v equals (1,−1). Both lie on the vertical line above 1. A vertical arrow from v to u shows the difference (0,2). The vertical axis is the fibre over zero."
+a = sheet(5.52)
+def xy(x, y):
+    return np.array([4.05 + 1.53*x, 3.19 + 1.53*y])
+arrow(a, xy(-1.75, 0), xy(2.42, 0), ink, lw=.85, head=8)
+note(a, 7.98, 3.17, "$x$", 12)
+for k in [-1, 0, 1]:
+    p, q = xy(k, -1.25), xy(k, 1.25)
+    seg(a, p, q, sea if k == 0 else line, 2.1 if k == 0 else 1.05)
+    arrow(a, p-[0, .08], (p[0], .67), rust, (0,(2,2)), 1.05, head=8)
+    dot(a, (p[0], .52), sea if k == 0 else ink, size=4.5)
+    note(a, p[0], .19, "$"+str(k)+"$", 11)
+note(a, 4.05, 5.33, r"$\ker P$", 12, sea)
+note(a, 1.28, 4.88, r"$\mathbb{R}^2$", 14)
+note(a, 3.81, 2.95, "$0$", 11)
+u, v = xy(1, 1), xy(1, -1)
+for w, mark, style in [(u, "o", "-"), (v, "s", (0,(4,2)))]:
+    arrow(a, xy(0, 0), w, ink, style, lw=1.65)
+    dot(a, w, ink, mark)
+arrow(a, v+[0,.10], u-[0,.10], rust, lw=1.7)
+note(a, 5.95, 4.72, "$u=(1,1)$", 12, ink, "left")
+note(a, 5.95, 1.64, "$v=(1,-1)$", 12, ink, "left")
+note(a, 5.95, 3.54, "$u-v=(0,2)$", 12, rust, "left")
+arrow(a, (1.38,.52), (7.77,.52), ink, lw=.95, head=9)
+note(a, 8.23, .52, r"$\mathbb{R}$", 14)
+note(a, 1.65, .94, "$P$", 13, rust)
+plt.show()
+```
+
+### What the columns tell us {#sec-mono-rank}
+
+Suppose now that $V,W$ are finite-dimensional over our arbitrary field $\mathbb{F}$. Choose a basis $(b_1,\ldots,b_n)$ of $V$ and a basis of $W$. The columns of the matrix $M$ of $T$ are the coordinates of $T(b_1),\ldots,T(b_n)$. Their span describes the image because
+$$
+T\left(\sum_{i=1}^n c_i b_i\right)=\sum_{i=1}^n c_i T(b_i).
+$$
+
+A nontrivial relation on the right gives a nonzero vector in the kernel on the left, and every nonzero kernel vector gives such a relation. Hence $T$ is injective exactly when the images of the basis vectors are linearly independent. In matrix language the rank, the dimension of the column space, must equal the number $n$ of columns. This is **full column rank**.
+
+The same argument counts how many dimensions are lost. Extend a basis $k_1,\ldots,k_r$ of $\ker T$ to a basis of $V$ by adjoining $v_1,\ldots,v_s$. The $T(v_j)$ span the image since every $T(k_i)$ vanishes. If $\sum_j c_jT(v_j)=0$, then $\sum_j c_jv_j$ is a combination of the $k_i$. Independence of the extended basis forces all $c_j=0$. Thus the $T(v_j)$ form a basis of the image. Counting gives **rank–nullity**,
+
+$$
+\dim V=\dim\ker T+\dim\operatorname{im}T.
+$$ {#eq-mono-rank}
+
+In particular, injectivity requires $\dim V\leq\dim W$. The inequality alone is insufficient. A square matrix with two equal columns already fails the test.
+
+## Cancelling a common last arrow {#sec-mono-cancellation}
+
+Let $f:A\to B$ be an injective function. Suppose that two functions $g,h:X\to A$ satisfy $f\circ g=f\circ h$. At any $x\in X$ we have
+
+$$
+f(g(x))=f(h(x))\quad\Longrightarrow\quad g(x)=h(x).
+$$
+
+Thus $g=h$. The conclusion holds for *every* set $X$, including the empty set, from which there is only one function into $A$.
+
+The proof used elements twice, first to evaluate the functions and then to apply injectivity. Its conclusion uses only the arrows in @fig-mono-cancel and the equality of two composites. We can ask whether it holds in any category.
+
+```{python}
+#| label: fig-mono-cancel
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "The cancellation test. On the left, follow either incoming arrow by the same $f$. On the right, compare the two paths after composition. Equality on the right is the hypothesis."
+#| fig-alt: "The parallel arrows g and h from X to A are followed by f from A to B. The two resulting arrows from X to B are labelled f after g and f after h."
+a = sheet(2.42)
+for x, w, heading in [(.10, 5.3, "Before composition"),
+                      (5.66, 4.24, "After composition")]:
+    box(a, x, .10, w, 2.22, light if x < 1 else mint)
+    note(a, x+.24, 2.00, heading, 9.5, ink, "left", True)
+for x, s in [(.61,"X"), (2.91,"A"), (4.9,"B"), (6.24,"X"), (9.34,"B")]:
+    note(a, x, 1.05, "$"+s+"$", 15)
+for x, z, names in [(.61, 2.91, ["g","h"]), (6.24, 9.34, [r"f\circ g",r"f\circ h"])]:
+    for s, d, style in zip(names, [1,-1], ["-", (0,(4,2))]):
+        y=1.05+.19*d
+        arrow(a, (x+.22,y),(z-.22,y),sea,style,1.35)
+        note(a, (x+z)/2, 1.05+.48*d, "$"+s+"$", 13, sea)
+arrow(a,(3.18,1.05),(4.62,1.05))
+note(a,3.90,1.35,"$f$",13)
+plt.show()
+```
+
+::: {#def-mono-morphism}
+### Monomorphism
+
+A morphism $f:A\to B$ in a category $\mathcal{C}$ is a **monomorphism**, or is **monic**, if for every object $X$ and every pair of morphisms $g,h:X\to A$,
+
+$$
+f\circ g=f\circ h\quad\Longrightarrow\quad g=h.
+$$ {#eq-mono-cancel}
+
+One often writes $f:A\hookrightarrow B$ for a monomorphism.
+:::
+
+This is **left cancellation** because $f$ is the left factor in the written composite. In travel order it comes last. The common target $A$ allows both composites to be formed. The common source $X$ makes $g,h$ parallel, so that both equalities in @eq-mono-cancel compare arrows of the same type.
+
+We have made no assumption about elements of $A$ or a preferred source from which to describe them. To disprove monicity it suffices to find **one witness**, namely an object $X$ and two distinct arrows $g,h:X\to A$ with equal composites. To prove monicity by testing just one $X$, we must explain why it detects every possible failure.
+
+The hook in $A\hookrightarrow B$ expresses a property of the arrow. A literal inclusion of sets requires $A\subseteq B$ and sends each $a$ to itself. The map $T$ in @fig-mono-plane changes an ordered pair into a triple.
+
+::: {#lem-mono-underlying}
+### Injective underlying functions
+
+In any category of the form described in @lem-cat-functions, an arrow whose underlying function is injective is monic.
+:::
+
+::: {.proof}
+For $f\circ g=f\circ h$, the underlying functions satisfy $|f|\circ |g|=|f|\circ |h|$. The pointwise argument above gives $|g|=|h|$. Equality of functions with fixed endpoints is equality of arrows in such a category.
+:::
+
+## When one source suffices {#sec-mono-one-source}
+
+### Sets {#sec-mono-sets}
+
+::: {#prp-mono-sets}
+### Cancellation in sets
+
+A function $f:A\to B$ is monic in $\mathbf{Set}$ if and only if it is injective. Testing cancellation with $X=S=\{*\}$ suffices.
+:::
+
+::: {.proof}
+An injective function is monic by @lem-mono-underlying, and a monomorphism passes the test with $X=S$.
+
+Suppose just that this single test holds. By @prp-cat-points, each $a\in A$ corresponds to $g_a:S\to A$ with $g_a(*)=a$. If $f(a)=f(b)$, then @eq-cat-elements gives
+
+$$
+f\circ g_a=g_{f(a)}=g_{f(b)}=f\circ g_b.
+$$
+
+Cancellation gives $g_a=g_b$. Evaluation at $*$ gives $a=b$. This proves injectivity.
+:::
+
+If $A=\varnothing$, there are no elements to compare and no arrows $S\to A$. The singleton test holds vacuously. For the full test, only $X=\varnothing$ admits an arrow into $A$, and that arrow is unique.
+
+### Vector spaces {#sec-mono-vectors}
+
+The one-element vector space $Z=\{0\}$ cannot play the role of $S$. For every $V$ there is exactly one linear map $Z\to V$. Even the zero map $\mathbb{F}\to Z$ passes the test from $Z$. What we need is freedom to choose one vector, which a basis of length one provides.
+
+::: {#thm-mono-vectors}
+### Cancellation in vector spaces
+
+For any linear map $T:V\to W$ in $\mathbf{Vect}_{\mathbb{F}}$,
+
+$$
+\boxed{T\text{ is monic}\Leftrightarrow T\text{ is injective}\Leftrightarrow\ker T=\{0_V\}.}
+$$
+
+Cancellation with source $\mathbb{F}$ alone suffices.
+:::
+
+::: {.proof}
+The kernel criterion is @prp-mono-kernel. Injectivity gives monicity by @lem-mono-underlying, and a monomorphism passes the test from $\mathbb{F}$.
+
+Assume just this last test. By @prp-cat-vectors, $v\in V$ corresponds to $S_v:\mathbb{F}\to V$, $\lambda\mapsto\lambda v$. If $T(u)=T(v)$, then @eq-cat-vectors gives
+
+$$
+T\circ S_u=S_{T(u)}=S_{T(v)}=T\circ S_v.
+$$
+
+Cancelling $T$ gives $S_u=S_v$. Evaluating at $1$ gives $u=v$, so $T$ is injective and its kernel is trivial.
+:::
+
+A kernel calculation produces a witness immediately. For $0\ne k\in\ker T$, take $S_k$ and the zero map $S_{0_V}$. They differ at $1$, but both composites with $T$ are the zero map $\mathbb{F}\to W$.
+
+::: {#exm-mono-two-lines}
+### Two different lines giving the same scalar
+
+For the points in @fig-mono-fibres, the corresponding arrows $g=S_u$ and $h=S_v$ are
+
+$$
+g,h:\mathbb{R}\longrightarrow\mathbb{R}^2,\qquad
+g(t)=(t,t),\quad h(t)=(t,-t).
+$$
+
+Their images are the two diagonals $y=x$ and $y=-x$. At each $t$, the difference $g(t)-h(t)=(0,2t)$ is vertical. Hence
+
+$$
+P\circ g=\operatorname{id}_{\mathbb{R}}=P\circ h,\qquad g\ne h.
+$$
+
+At $t=1$ we recover the original pair of points. Linearity propagates their agreement after projection to every scalar multiple.
+:::
+
+### Generalized elements {#sec-mono-generalized}
+
+::: {#def-mono-generalized}
+### Generalized element
+
+A **generalized element** of $A$ with source $X$ is a morphism $x:X\to A$. We call $X$ the **probe**. Applying $f:A\to B$ gives the generalized element $f\circ x:X\to B$.
+:::
+
+A monomorphism never identifies two distinct generalized elements of the same source. The choice of source determines what we get to compare.
+
+- In $\mathbf{Set}$, a map from $S$ chooses one element. A map from a two-element set chooses an ordered pair once we order the two inputs.
+- In $\mathbf{Vect}_{\mathbb{F}}$, a map from $\mathbb{F}$ chooses a vector. From $\mathbb{F}^2$ it chooses two vectors, the images of the standard basis vectors, as in @sec-fun-columns.
+- In $\mathbf{Grp}$, the additive group $\mathbb{Z}$ is generated by $1$. A homomorphism from it chooses a group element and records all its integer powers.
+- In $\mathbf{Top}$, a continuous map $[0,1]\to A$ from the usual real interval is a **path**. It records the motion between its endpoints. In $\mathbb{R}$ the paths $t\mapsto t$ and $t\mapsto t^2$ have the same endpoints but differ at $1/2$.
+
+In @cor-cat-detection, incoming arrows from a single source sufficed to distinguish parallel arrows. This gives a way to turn an arbitrary witness into one from a prescribed source.
+
+::: {#prp-mono-probe}
+### Reducing a witness to one source
+
+Suppose an object $Q$ has the following property. For all distinct parallel arrows $g,h:X\to A$ there is an arrow $s:Q\to X$ with $g\circ s\ne h\circ s$. Then an arrow $f$ is monic if and only if it passes the cancellation test with source $Q$.
+:::
+
+::: {.proof}
+Every monomorphism passes that test. Conversely, if $f$ fails to be monic, choose a witness $g,h:X\to A$ and an $s$ as in the hypothesis. Associativity gives
+
+$$
+f\circ(g\circ s)=(f\circ g)\circ s
+=(f\circ h)\circ s=f\circ(h\circ s).
+$$
+
+The arrows $g\circ s,h\circ s$ are still distinct. They witness failure with source $Q$.
+:::
+
+The arrow $s$ must enter $X$, the source of the witness. For two distinct functions it picks an input where they differ. For two distinct linear maps it sends $1$ to such an input.
+
+## The Hom-functor test {#sec-mono-hom}
+
+Fix an object $X$ of a **locally small** category $\mathcal{C}$. By @def-cat-size the arrows from $X$ to any one target form a set. We may therefore apply the covariant Hom-functor of @def-fun-hom,
+
+$$
+H_X=\operatorname{Hom}_{\mathcal{C}}(X,-):
+\mathcal{C}\longrightarrow\mathbf{Set}.
+$$
+
+For $f:A\to B$, its value $H_X(f)=\operatorname{Hom}_{\mathcal{C}}(X,f)$ is the function of @eq-fun-post,
+
+$$
+\begin{aligned}
+f_*:\operatorname{Hom}_{\mathcal{C}}(X,A)
+ &\longrightarrow\operatorname{Hom}_{\mathcal{C}}(X,B),\\
+g&\longmapsto f\circ g.
+\end{aligned}
+$$
+
+The inputs to this function are precisely the arrows we compared in @fig-mono-cancel. We can now apply ordinary injectivity to them.
+
+::: {#thm-mono-hom}
+### Detection by covariant Hom-functors
+
+Let $\mathcal{C}$ be locally small and $f:A\to B$ a morphism in $\mathcal{C}$. Then
+
+$$
+\boxed{f\text{ is monic}
+\Leftrightarrow
+\operatorname{Hom}_{\mathcal{C}}(X,f)
+\text{ is injective for all }X.}
+$$
+:::
+
+::: {.proof}
+Fix $X$. For $g,h\in H_X(A)$,
+
+$$
+f_*(g)=f_*(h)\quad\Longleftrightarrow\quad f\circ g=f\circ h.
+$$
+
+If $f$ is monic, the right side implies $g=h$, proving injectivity of $f_*$. Conversely, if each $f_*$ is injective, take any $g,h:X\to A$ with equal composites. Use injectivity of the function belonging to this $X$ to obtain $g=h$.
+:::
+
+Local smallness lets us speak of ordinary functions in $\mathbf{Set}$. The cancellation condition itself makes sense without it. Even in a locally small category the objects $X$ may form a proper class. The theorem tests one function at a time.
+
+### What changes in the Hom-sets? {#sec-mono-hom-picture}
+
+Take $S=\{*\}$, $A=\{a,b\}$ and $B=\{0,1,2\}$. Define $j,q:A\to B$ by
+
+$$
+j(a)=0,\quad j(b)=2,\qquad q(a)=q(b)=0.
+$$
+
+The map $q$ is the restriction to $\{a,b\}$ of the function in @fig-fun-post. Write $h_i:S\to B$ for the point with $h_i(*)=i$. By @eq-cat-elements both induced functions send $g_a$ to $h_0$. They differ at $g_b$, which $j_*$ sends to $h_2$ and $q_*$ sends to $h_0$, as shown in @fig-mono-hom.
+
+```{python}
+#| label: fig-mono-hom
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "Arrows above, elements of Hom-sets below. Each dot stands for a whole function out of $S$. The lower arrows between boxes are functions in $\\mathbf{Set}$. Dotted arrows show their values. Both functions miss $h_1$."
+#| fig-alt: "The original arrows g sub a and g sub b run from S to A. From A to B one can use j or q. The induced j star sends the two inputs separately to h zero and h two. The induced q star sends both to h zero. All three possible outputs are displayed on both sides."
+a = sheet(5.83)
+box(a, .09, 3.75, 9.82, 1.99)
+note(a, .34, 5.42, "Arrows", 9.5, ink, "left", True)
+for x, name in [(1.48, "S"), (5, "A"), (8.52, "B")]:
+    note(a, x, 4.70, "$"+name+"$", 15)
+for s, t, d in [("g_a","j",1),("g_b","q",-1)]:
+    y=4.70+.18*d
+    arrow(a, (1.76,y), (4.72,y))
+    note(a, 3.24, 4.70+.48*d, "$"+s+"$", 13)
+    arrow(a, (5.28,y), (8.24,y))
+    note(a, 6.76, 4.70+.48*d, "$"+t+"$", 13)
+for x, name, values in [(0.09, "j", [0,2]), (5.17,"q",[0,0])]:
+    b, c = x+.90, x+3.84
+    for v, label in [(b,"A"),(c,"B")]:
+        box(a,v-.90,.16,1.8,3.20,mint)
+        note(a,v,2.95,"$H_S("+label+")$",12.5,sea)
+        seg(a,(v-.76,2.59),(v+.76,2.59),line,.8)
+    arrow(a, (b+.94,2.82), (c-.94,2.82),sea)
+    note(a, (b+c)/2,3.16,"$"+name+"_{*}$",14,sea)
+    ys=[2.10,1.38,.66]
+    for i, y in enumerate(ys):
+        dot(a,(c-.36,y),sea)
+        note(a,c+.17,y,"$h_"+str(i)+"$",13.5,sea)
+    for i, s in enumerate(["a","b"]):
+        y=ys[2*i]
+        note(a,b-.16,y,"$g_"+s+"$",13.5,sea)
+        dot(a,(b+.36,y),sea)
+        arrow(a,(b+.45,y),(c-.48,ys[values[i]]),
+              rust,(0,(2.3,2)),1.18,head=10)
+plt.show()
+```
+
+Read the right panel backwards from $h_0$. There are two solutions of $q\circ u=h_0$. In the left panel $j\circ u=h_0$ has exactly one solution, while $j\circ u=h_1$ has none. This is the fibre interpretation from the opening paragraph, now applied to $f_*$.
+
+For an arbitrary arrow $k:X\to B$ we can therefore express monicity as a **uniqueness** statement. In the triangle
+
+$$
+\begin{array}{ccc}
+X & \xrightarrow{\quad u\quad} & A\\
+ & {\scriptstyle k}\,\searrow & \big\downarrow{\scriptstyle f}\\
+ & & B
+\end{array}
+$$ {#eq-mono-lift}
+
+there is **at most one** $u:X\to A$ making $f\circ u=k$, for every $X$ and $k$. Indeed, two solutions are precisely the pair compared by cancellation. Conversely, for $f\circ g=f\circ h$ take their common value as $k$ and apply uniqueness. Whether a solution exists is a separate question.
+
+The evaluation square in @prp-fun-evaluation gives the linear version of this picture. With $X=\mathbb{F}$, evaluation at $1$ identifies the inputs of $T_*$ with vectors in $V$ and its outputs with vectors in $W$. The fibre of $T_*$ over $S_{T(v)}$ therefore consists of exactly the maps $S_{v+k}$ with $k\in\ker T$.
+
+Keep the two levels of @eq-fun-two-levels distinct. We have tested injectivity of $g\mapsto f\circ g$ for a fixed $f$. Injectivity of $f\mapsto f_*$ would compare *different* arrows $A\to B$. For example, $j_*\ne q_*$ because their values at $g_b$ differ, even though $q_*$ itself fails to be injective.
+
+## How the category affects cancellation {#sec-mono-categories}
+
+### Groups and topological spaces {#sec-mono-grp-top}
+
+::: {#prp-mono-grp-top}
+### Two more tests by points
+
+In $\mathbf{Grp}$ and $\mathbf{Top}$ a morphism is monic exactly when its underlying function is injective.
+:::
+
+::: {.proof}
+In both categories injectivity suffices by @lem-mono-underlying. For the converse we turn two different points with the same image into two different allowed arrows.
+
+In $\mathbf{Grp}$ let $\varphi:G\to K$ be monic. For $a\in G$ recall the homomorphism of @exr-cat-group-points,
+
+$$
+\phi_a:(\mathbb{Z},+)\longrightarrow G,\qquad n\longmapsto a^n.
+$$
+
+Here $a^0=1_G$ and $a^{-n}=(a^n)^{-1}$. The law $a^{m+n}=a^ma^n$ makes $\phi_a$ a homomorphism, and every homomorphism from $\mathbb{Z}$ has this form since its value at $1$ determines all powers. A homomorphism preserves these powers, so $\varphi\circ\phi_a=\phi_{\varphi(a)}$. If $\varphi(a)=\varphi(b)$, cancellation gives $\phi_a=\phi_b$. Evaluation at $1$ gives $a=b$.
+
+In $\mathbf{Top}$ give $S=\{*\}$ its unique topology. Every map $S\to A$ is continuous because the inverse image of an open set is either $\varnothing$ or $S$, both open. All the arrows used in the singleton proof of @prp-mono-sets are therefore available. For a monic $f$, the equality $f(a)=f(b)$ gives $f\circ g_a=f\circ g_b$, hence $g_a=g_b$ and $a=b$.
+:::
+
+A **topological embedding** must in addition recover the topology on its domain. More precisely, for a continuous injection $f:A\to B$, give $f[A]$ the subspace topology, whose open sets are $f[A]\cap O$ for $O$ open in $B$. The map is an embedding if the inverse $f[A]\to A$ is continuous.
+
+::: {#exm-mono-top}
+### A continuous bijection that is not an embedding
+
+Give $D=\{0,1\}$ the discrete topology, in which every subset is open. Give the same set $I$ the indiscrete topology, in which only $\varnothing$ and $I$ are open. The function $d:D\to I$, $x\mapsto x$, is continuous because the only two open sets have open inverse images. It is injective and hence monic. Although it fixes both points, its source and target are different spaces.
+
+Its image is all of $I$. Under the inverse function $I\to D$ the open set $\{0\}$ of $D$ has inverse image $\{0\}$, which is not open in $I$. Thus $d$ fails to be an embedding.
+:::
+
+### Order and multiplication {#sec-mono-order-monoid}
+
+In the category of a poset an arrow $a\to b$ records $a\leq b$. Any two arrows $g,h:x\to a$ already agree by uniqueness of the comparison. Thus **every arrow is monic**. The argument applies to every category with at most one arrow between each ordered pair of objects, as in @prp-cat-thin.
+
+At the other extreme, all arrows of the one-object category $\mathcal{B}M$ of @prp-cat-monoid are parallel. With the convention $b\circ a=b\cdot a$, an arrow $m$ is monic exactly when it is a **left-cancellable element** of the monoid $M$,
+
+$$
+m\cdot x=m\cdot y\quad\Longrightarrow\quad x=y
+\qquad (x,y\in M).
+$$
+
+This is ordinary injectivity of left multiplication $x\mapsto m\cdot x$, the single Hom-set function in @thm-mono-hom. For $(\mathbb{N}_0,+,0)$ every element cancels. For $(\mathbb{N}_0,\cdot,1)$ the element $0$ fails since $0\cdot 1=0\cdot 2$.
+
+### A monic map that identifies two elements {#sec-mono-restricted}
+
+Return to $q:A\to B$ from @fig-mono-hom. In $\mathbf{Set}$ we disproved monicity using $g_a$ and $g_b$. What happens if only one of these points is available?
+
+::: {#exm-mono-restricted}
+### Restricting the arrows
+
+Take the three sets $S,A,B$ of @sec-mono-hom-picture as objects of a category $\mathcal{E}$. Allow their identity functions and just three other arrows,
+
+$$
+g_a:S\to A,\qquad q:A\to B,\qquad h_0:S\to B.
+$$
+
+The only composite of two nonidentity arrows is $q\circ g_a=h_0$, which is included. Composition with identities is closed, and associativity and the unit laws hold by ordinary function composition. This verifies the axioms and makes $\mathcal{E}$ a subcategory of $\mathbf{Set}$ in the sense of @def-fun-subcategory.
+
+There is at most one arrow between each ordered pair. In particular, into $A$ we have only $g_a$ from $S$, $\operatorname{id}_A$ from $A$ and no arrow from $B$. Thus $q$ is monic in $\mathcal{E}$, although $q(a)=q(b)$ and $a\ne b$.
+:::
+
+Adjoin $g_b:S\to A$ to obtain $\mathcal{E}'$. The only new composite of nonidentity arrows is $q\circ g_b=h_0$, so the enlarged collection is still closed. As @fig-mono-restricted shows, this one addition creates a witness against $q$ without changing any of its values.
+
+```{python}
+#| label: fig-mono-restricted
+#| echo: false
+#| fig-pos: "!htbp"
+#| fig-cap: "The same sets and the same function $q$ in two subcategories. Identities are suppressed. Each route from $S$ through $A$ has composite $h_0$. The extra dashed arrow on the right makes cancellation fail."
+#| fig-alt: "The left triangle has one arrow g sub a from S to A. On the right a second arrow g sub b is added. Both continue by q to the same arrow h zero from S to B."
+a = sheet(3.47)
+for x, name, extra in [(.10,r"$\mathcal{E}$",False),(5.12,r"$\mathcal{E}'$",True)]:
+    box(a,x,.1,4.78,3.27,light if not extra else mint)
+    note(a,x+.38,3.02,name,14)
+    s=x+.61
+    t=x+4.10
+    note(a,s,2.25,"$S$",14)
+    note(a,t,2.25,"$A$",14)
+    note(a,t,.61,"$B$",14)
+    arrow(a,(t,1.96),(t,.91))
+    note(a,t+.29,1.43,"$q$",13)
+    arrow(a,(s+.20,2.06),(t-.28,.65))
+    note(a,x+2.10,1.13,"$h_0$",13)
+    y=2.40 if extra else 2.25
+    arrow(a,(s+.25,y),(t-.27,y),sea)
+    note(a,x+2.34,y+.28,"$g_a$",13,sea)
+    if extra:
+        arrow(a,(s+.25,2.10),(t-.27,2.10),rust,(0,(4,2)))
+        note(a,x+2.54,1.81,"$g_b$",13,rust)
+plt.show()
+```
+
+An underlying function is injective or non-injective once its values are fixed. To decide monicity we must also know which arrows can enter its domain. A **concrete category** comes with an underlying-set functor that distinguishes parallel arrows, as in @lem-mono-underlying. This ensures that equality of functions detects equality of parallel arrows. It does not ensure that every function we might use as a witness is allowed.
+
+Even $X=A$ misses the failure in $\mathcal{E}'$, since the only endomorphism of $A$ is its identity. In @sec-cat-detect we could compare two arrows *out of* $A$ by precomposing with $\operatorname{id}_A$. Here we need two distinct arrows *into* $A$. The source of such a pair need not be $A$ itself.
+
+## Laws of cancellation {#sec-mono-laws}
+
+We now work in an arbitrary category. Apart from the counterexample, the arguments in this section use only the category axioms and cancellation.
+
+::: {#prp-mono-composition}
+### Identities, composites and factors
+
+For $A\xrightarrow{f}B\xrightarrow{g}C$ the following statements hold.
+
+1. Every identity is monic.
+2. If $f$ and $g$ are monic, then $g\circ f$ is monic.
+3. If $g\circ f$ is monic, then $f$ is monic.
+:::
+
+::: {.proof}
+For $u,v:X\to A$, the equation $\operatorname{id}_A\circ u=\operatorname{id}_A\circ v$ reduces to $u=v$ by the identity law.
+
+Suppose $f$ and $g$ are monic and $(g\circ f)\circ u=(g\circ f)\circ v$. By associativity,
+$$
+g\circ(f\circ u)=g\circ(f\circ v).
+$$
+Cancel $g$ to obtain $f\circ u=f\circ v$, then cancel $f$ to obtain $u=v$.
+
+Finally suppose only that $g\circ f$ is monic. Given $f\circ u=f\circ v$, postcompose with $g$ and regroup. This gives $(g\circ f)\circ u=(g\circ f)\circ v$, whence $u=v$.
+:::
+
+Must the second arrow $g$ also be monic? The composite tests $g$ only on arrows into $B$ of the form $f\circ u$. Use the two linear maps represented by the matrices of @exr-cat-mat. Over any field they are
+
+$$
+\begin{aligned}
+T:\mathbb{F}^2&\longrightarrow\mathbb{F}^3,& T(x,y)&=(x,y,x+y),\\
+N:\mathbb{F}^3&\longrightarrow\mathbb{F}^2,& N(x,y,z)&=(x,y).
+\end{aligned}
+$$
+
+Here $N\circ T=\operatorname{id}_{\mathbb{F}^2}$ is monic, yet $N$ kills $(0,0,1)$. In @fig-mono-plane each vertical line meets the image plane exactly once. Discarding height is harmless on that plane, although it identifies distinct points of the surrounding space.
+
+::: {#prp-mono-left}
+### Recovering the input
+
+A **left inverse** of $f:A\to B$ is an arrow $r:B\to A$ with $r\circ f=\operatorname{id}_A$. Every arrow with a left inverse is monic. In particular, every arrow with a two-sided inverse is monic.
+:::
+
+::: {.proof}
+If $f\circ u=f\circ v$ for $u,v:X\to A$, then
+$$
+\begin{aligned}
+u&=\operatorname{id}_A\circ u=(r\circ f)\circ u
+ =r\circ(f\circ u)\\
+ &=r\circ(f\circ v)=(r\circ f)\circ v
+ =\operatorname{id}_A\circ v=v.
+\end{aligned}
+$$
+A two-sided inverse satisfies the required equation as well as $f\circ r=\operatorname{id}_B$.
+:::
+
+We could also apply @prp-mono-composition directly to $r\circ f=\operatorname{id}_A$. The converse fails even in an order category. For $0<1$ the arrow $0\to 1$ is monic and there is no arrow $1\to 0$ at all.
+
+::: {#prp-mono-idempotent}
+### A monic idempotent
+
+If an endomorphism $e:A\to A$ is monic and $e\circ e=e$, then $e=\operatorname{id}_A$.
+:::
+
+::: {.proof}
+Write the idempotence equation as $e\circ e=e\circ\operatorname{id}_A$ and cancel $e$.
+:::
+
+For the reverse product $e=T\circ N$, the equation $N\circ T=\operatorname{id}_{\mathbb{F}^2}$ gives $e^2=e$. Since $e(0,0,1)=0$, it differs from the identity. The proof itself now produces a witness against monicity, namely $e$ and $\operatorname{id}_{\mathbb{F}^3}$.
+
+## What survives a functor? {#sec-mono-functors}
+
+A functor $F:\mathcal{C}\to\mathcal{D}$ **preserves** monomorphisms if $f$ monic implies $F(f)$ monic. It **reflects** monomorphisms if $F(f)$ monic implies $f$ monic.
+
+By @thm-fun-diagrams a functor preserves equations between paths. For instance, if $r\circ f=\operatorname{id}_A$, then
+$$
+F(r)\circ F(f)=F(r\circ f)=\operatorname{id}_{F(A)}.
+$$
+As in @eq-fun-retraction, the translated equation supplies a left inverse, so $F(f)$ is monic by @prp-mono-left.
+
+For a general monomorphism we have an implication quantified over arrows. To prove $F(f)$ monic we would have to compare **all** $u,v:Y\to F(A)$ in $\mathcal{D}$. The functor laws alone give no way to bring such a pair back to $\mathcal{C}$.
+
+::: {#exm-mono-functor}
+### A single comparison can become any function
+
+Let $\mathcal{P}$ be the order category on $0<1$, with strict comparison $p:0\to 1$. Define $F:\mathcal{P}\to\mathbf{Set}$ by
+$$
+F(0)=\{a,b\},\qquad F(1)=\{0,1,2\},\qquad F(p)=q
+$$
+with $q$ from @fig-mono-hom. Send each identity to the corresponding identity function. These assignments respect endpoints. Every composable pair contains an identity, so the identity laws in $\mathbf{Set}$ verify preservation of composition. The assignment is a functor.
+
+The arrow $p$ is monic because $\mathcal{P}$ is an order category. Its image $q$ is not monic, as witnessed by $g_a,g_b:S\to F(0)$. There is no pair of distinct parallel arrows in $\mathcal{P}$ that could have supplied these two points.
+:::
+
+Each covariant Hom-functor $H_X$ preserves monomorphisms by @thm-mono-hom and @prp-mono-sets. The whole family also detects monicity. The zero-space example in @sec-mono-vectors shows why an individual member of the family may fail to reflect it.
+
+::: {#prp-mono-reflection}
+### Reflection by a faithful functor
+
+A faithful functor reflects monomorphisms.
+:::
+
+::: {.proof}
+Recall from @sec-fun-local-tests that faithfulness means $F(u)=F(v)$ implies $u=v$ for parallel arrows. Suppose $F(f)$ is monic. If $f\circ u=f\circ v$, then
+$$
+F(f)\circ F(u)=F(f\circ u)=F(f\circ v)=F(f)\circ F(v).
+$$
+Cancelling $F(f)$ gives $F(u)=F(v)$, and faithfulness gives $u=v$.
+:::
+
+The functor in @exm-mono-functor is itself faithful. Each source Hom-set has at most one element, so its function on that Hom-set is injective. Thus faithfulness alone does not ensure preservation.
+
+## A subspace and its parametrizations {#sec-mono-subobjects}
+
+If $U$ is a subspace of $V$, the inclusion $i:U\hookrightarrow V$ sends each vector to itself. For any linear $k:X\to V$, the triangle in @eq-mono-lift with $f=i$ has a solution precisely when every value of $k$ lies in $U$. In that case we simply regard $k$ as a map to $U$. Its linearity follows from the inherited operations, and monicity of $i$ gives uniqueness.
+
+More generally, let $T:U\to V$ be any injective linear map. Write $L=\operatorname{im}T$ and let $i_L:L\hookrightarrow V$ be the inclusion. The following factorization separates the parametrization of the image from its inclusion in $V$.
+
+$$
+\begin{array}{ccc}
+U&\xrightarrow{\quad \widetilde{T}\quad}&L\\
+ &{\scriptstyle T}\,\searrow &\big\downarrow{\scriptstyle i_L}\\
+ &&V
+\end{array}
+\qquad
+\widetilde{T}(u)=T(u),\qquad T=i_L\circ\widetilde{T}.
+$$ {#eq-mono-image}
+
+The map $\widetilde{T}$ is linear and injective, and every element of $L$ has a preimage by definition. Its inverse is linear because the unique preimage of $\alpha T(u)+\beta T(v)$ is $\alpha u+\beta v$.
+
+For the plane in @fig-mono-plane the inverse on $L$ simply discards the last coordinate. The distinct map $(x,y)\mapsto(y,x,x+y)$ describes the very same plane, with the two parameters exchanged. The plane alone does not record which point corresponds to $(1,0)$.
+
+This suggests the question behind **subobjects**. Given two monomorphisms into a fixed object, when should they count as the same part of it? In the example we can pass between the two descriptions by an invertible change of parameters that leaves the resulting point of $V$ unchanged. We will formalize this comparison after studying isomorphisms.
+
+## Central synthesis {#sec-mono-synthesis}
+
+In any category, $f$ is monic precisely when it distinguishes generalized elements from every source. Equivalently, for each $k:X\to B$, the equation $f\circ u=k$ has at most one solution $u:X\to A$. In a locally small category these statements say that every fibre of every $H_X(f)$ has at most one element. A single probe suffices in sets and vector spaces. Linearity goes one step further by reducing the test to a single fibre, the kernel.
+
+### Reference table {#sec-mono-reference}
+
+| Setting | Criterion or consequence |
+|:---------------------|:----------------------------------------------------|
+| Function $f:A\to B$ | Each fibre has at most one element. |
+| Linear map $T$ | Test $\ker T=\{0\}$ or, in finite dimensions, full column rank. |
+| Arbitrary category | For all $g,h:X\to A$, cancel $f$ from $f\circ g=f\circ h$. |
+| Locally small category | Each $H_X(f):g\mapsto f\circ g$ is injective. |
+| $\mathbf{Set}$ and $\mathbf{Top}$ | A singleton detects monicity. A continuous injection need not be an embedding. |
+| $\mathbf{Vect}_{\mathbb{F}}$ and $\mathbf{Grp}$ | Test from $\mathbb{F}$ and $(\mathbb{Z},+)$, respectively. |
+| Poset and $\mathcal{B}M$ | Every comparison is monic. In $\mathcal{B}M$ test left multiplication. |
+| Restricted arrows | In @fig-mono-restricted the same function is monic only on the left. |
+| Composition | Monomorphisms compose. If $g\circ f$ is monic, so is $f$. |
+| Inverses and idempotents | A left inverse suffices. A monic idempotent is an identity. |
+| Functors | Preservation can fail. Every $H_X$ preserves monicity and every faithful functor reflects it. |
+
+## Exercises {#sec-mono-exercises}
+
+Unless a field is specified, work over an arbitrary field $\mathbb{F}$. When disproving monicity, specify the source of the two arrows and check their composites. The last problem asks how far the functor argument of @sec-mono-functors can be reversed.
+
+### Kernels, columns and witnesses {#sec-mono-ex-linear}
+
+::: {#exr-mono-diagonal}
+### Recovering a missing coordinate
+
+Consider $D:\mathbb{F}^3\to\mathbb{F}^2$ given by $D(x,y,z)=(x-z,y-z)$.
+
+1. Find its kernel, describe the fibre over $(s,t)$ and give two distinct arrows from $\mathbb{F}$ witnessing failure of cancellation.
+2. Adjoin a third output $\alpha x+\beta y+\gamma z$ to obtain $L:\mathbb{F}^3\to\mathbb{F}^3$. For which $\alpha,\beta,\gamma$ is $L$ monic? For those choices, recover $(x,y,z)$ from the output.
+3. Does adjoining $x+y+z$ always work?
+:::
+
+::: {#exr-mono-polynomials}
+### Can differentiation be made injective?
+
+Use the formal polynomial spaces $P_n$ of @sec-cat-motivation. For $p=a+bt+ct^2$ we have $p'=b+2ct$. Consider the linear map
+$$
+J:P_2\longrightarrow\mathbb{F}\times P_1,\qquad J(p)=(p(0),p').
+$$
+
+Compute $\ker J$ and decide when $J$ is monic. If it fails, give a witness using the maps $S_p$. Does recording $p(1)$ as well make the map injective over every field? Recall that in characteristic two, $1+1=0$.
+:::
+
+::: {#exr-mono-lifts}
+### All solutions of a triangle
+
+Let $P:\mathbb{R}^2\to\mathbb{R}$ be first-coordinate projection and $k:\mathbb{R}^2\to\mathbb{R}$ be $k(s,t)=s+t$. Find every linear $u:\mathbb{R}^2\to\mathbb{R}^2$ satisfying $P\circ u=k$.
+
+Generalize the answer. Given linear maps $T:V\to W$, $k:X\to W$ and one solution $u_0:X\to V$ of $T\circ u_0=k$, describe all solutions using $\ker T$. Which part of the argument would be unavailable in an arbitrary category?
+:::
+
+::: {#exr-mono-matrices}
+### How many columns are needed?
+
+In $\mathbf{Mat}_{\mathbb{F}}$ take $M:n\to m$, an $m\times n$ matrix. For each object $r$ consider
+$$
+H_r(M):\mathbb{F}^{n\times r}\longrightarrow\mathbb{F}^{m\times r},
+\qquad C\longmapsto MC.
+$$
+
+Prove that for any fixed $r\geq 1$, injectivity of this one function is equivalent to full column rank of $M$. Deduce the criterion for $M$ to be monic in the matrix category. Explain both edge cases $r=0$ and $n=0$.
+:::
+
+### The choice of probe {#sec-mono-ex-probes}
+
+::: {#exr-mono-count}
+### Counting the ways to obtain a function
+
+Return to $f:\{a,b,c\}\to\{0,1,2\}$ of @fig-fun-post, with $f(a)=f(b)=0$ and $f(c)=2$. Use a singleton to exhibit a witness against monicity.
+
+Now fix $X=\{s,t\}$, writing a function out of $X$ as its ordered pair of values at $s,t$. Determine the domain, codomain, image and size of each nonempty fibre of $H_X(f)$. How does the singleton witness reappear in this calculation?
+:::
+
+::: {#exr-mono-cyclic}
+### A nontrivial test that misses a kernel
+
+Write $C_n=\mathbb{Z}/n\mathbb{Z}$ for the additive group of residues modulo $n$. Consider reduction modulo two,
+$$
+\rho:C_6\longrightarrow C_2,\qquad [k]_6\longmapsto[k]_2.
+$$
+
+Check that this defines a homomorphism. Use @exr-fun-group-hom, or argue from the image of $[1]_2$, to compute $H_{C_2}(\rho)$. Show that it is bijective, yet $\rho$ is not monic. Exhibit a witness from $\mathbb{Z}$.
+:::
+
+::: {#exr-mono-paths}
+### What paths detect
+
+Let $J=[0,1]$ have the usual topology. Prove that $H_J(f)$ is injective exactly when $f$ is monic in $\mathbf{Top}$.
+
+For the bijection $d:D\to I$ in @exm-mono-top find a path in $I$ that is not $d\circ u$ for any continuous $u:J\to D$. You may use the intermediate value theorem, which says that a continuous real function on an interval takes every value between any two of its values.
+:::
+
+::: {#exr-mono-poset}
+### A missed comparison
+
+Let $p:a\to b$ be a comparison in a poset category. For every $x$ describe $H_x(p)$, including all cases in which either Hom-set is empty. Show that $p$ is always monic. Prove that $H_x(p)$ is surjective for every $x$ exactly when $a=b$. Which one choice of $x$ forces this conclusion?
+:::
+
+::: {#exr-mono-monoid}
+### The side of cancellation matters
+
+Let $M$ be the monoid of functions $\mathbb{N}_0\to\mathbb{N}_0$ under composition. In $\mathcal{B}M$ consider
+$$
+s(n)=n+1,\qquad p(n)=\max\{n-1,0\}.
+$$
+
+Compute $p\circ s$ and $s\circ p$. Decide which of $s,p$ are monic. Find distinct $u,v\in M$ with $u\circ s=v\circ s$. Why does this equality leave your answer about $s$ unchanged?
+:::
+
+### Cancellation, diagrams and functors {#sec-mono-ex-structure}
+
+::: {#exr-mono-square}
+### How much of a diagram is needed?
+
+Suppose both squares in the following diagram commute and the horizontal composites satisfy $r\circ i=\operatorname{id}_A$ and $s\circ j=\operatorname{id}_B$.
+
+$$
+\begin{array}{ccccc}
+A&\xrightarrow{\ i\ }&C&\xrightarrow{\ r\ }&A\\
+{\scriptstyle f}\big\downarrow&&{\scriptstyle g}\big\downarrow&&
+\big\downarrow{\scriptstyle f}\\
+B&\xrightarrow{\ j\ }&D&\xrightarrow{\ s\ }&B
+\end{array}
+$$ {#eq-mono-ex-square}
+
+If $g$ is monic, prove that $f$ is monic. Identify which equations your proof uses. Give an example in $\mathbf{Set}$ in which only the requirement $r\circ i=\operatorname{id}_A$ is dropped and the conclusion fails.
+:::
+
+::: {#exr-mono-powerset}
+### Direct images and intersections
+
+For $f:A\to B$ let $\mathcal{P}(f)$ be the direct image function of @prp-fun-powerset. Prove that the following are equivalent.
+
+1. $f$ is monic in $\mathbf{Set}$.
+2. $\mathcal{P}(f)$ is monic in $\mathbf{Set}$.
+3. $f[U\cap V]=f[U]\cap f[V]$ for all $U,V\subseteq A$.
+
+Which inclusion in the last equation holds for every $f$? Give a minimal example in which it is strict.
+:::
+
+::: {#exr-mono-copy}
+### Two descriptions of one subspace
+
+Let $T:U\to V$ and $R:W\to V$ be injective linear maps. Show that there exists a linear $a:U\to W$ with $R\circ a=T$ exactly when $\operatorname{im}T\subseteq\operatorname{im}R$. Prove uniqueness using cancellation.
+
+If the images agree, construct the inverse of $a$ and verify the inverse equations using only cancellation and the category axioms once both maps have been constructed. Compute $a$ for $T(x,y)=(x,y,x+y)$ and $R(s,t)=(t,s,s+t)$.
+:::
+
+::: {#exr-mono-all-functors}
+### Which arrows stay monic under every functor?
+
+Let $\mathcal{C}$ be locally small and $f:A\to B$. Prove that every functor $F:\mathcal{C}\to\mathbf{Set}$ sends $f$ to an injection if and only if $f$ has a left inverse.
+
+For the difficult direction, construct a functor as follows. At an object $Y$, take two labelled copies $(u,0),(u,1)$ of each arrow $u:A\to Y$. Identify the two copies precisely when $u$ **factors through** $f$, meaning $u=w\circ f$ for some $w:B\to Y$. Keep different arrows distinct. Write $[u,i]$ for the resulting element.
+
+1. For $k:Y\to Z$ use $[u,i]\mapsto[k\circ u,i]$. Check that this is well-defined and gives a functor.
+2. Compare the images under $F(f)$ of $[\operatorname{id}_A,0]$ and $[\operatorname{id}_A,1]$. What does their equality in $F(A)$ mean?
+:::
+
+{{< pagebreak >}}
+
+## Solutions {#sec-mono-solutions}
+
+### Kernels, columns and witnesses {#sec-mono-sol-linear}
+
+::: {.solution}
+### @exr-mono-diagonal
+
+Solving $x-z=s$ and $y-z=t$ leaves $z$ free. Thus
+$$
+D^{-1}(\{(s,t)\})=(s,t,0)+\mathbb{F}(1,1,1),\qquad
+\ker D=\mathbb{F}(1,1,1).
+$$
+The arrows $\lambda\mapsto(\lambda,\lambda,\lambda)$ and $\lambda\mapsto(0,0,0)$ from $\mathbb{F}$ differ at $1$ and both give zero after composition with $D$.
+
+For a vector in this fibre the third output is
+$$
+w=\alpha(s+z)+\beta(t+z)+\gamma z
+  =\alpha s+\beta t+(\alpha+\beta+\gamma)z.
+$$
+If $\alpha+\beta+\gamma=0$, the same witness works for $L$. Otherwise we recover
+$$
+z=\frac{w-\alpha s-\beta t}{\alpha+\beta+\gamma},
+\qquad x=s+z,\qquad y=t+z.
+$$
+Hence $L$ is monic exactly when the sum of the coefficients is nonzero. Taking all three coefficients equal to $1$ fails precisely in characteristic three, for instance over the field of residues modulo $3$.
+:::
+
+::: {.solution}
+### @exr-mono-polynomials
+
+The equations for the kernel are $a=0$, $b=0$ and $2c=0$, by comparing coefficients of formal polynomials. If $2\ne 0$ in $\mathbb{F}$ it has a multiplicative inverse, so $c=0$ and $J$ is monic. In characteristic two the kernel is $\mathbb{F}t^2$. The distinct maps $S_{t^2},S_0:\mathbb{F}\to P_2$ have equal zero composites with $J$.
+
+The augmented output determines $a=p(0)$ and $b=p'(0)$, then $c=p(1)-a-b$. This recovery works over every field, including the field of two elements. It uses no division by $2$.
+:::
+
+::: {.solution}
+### @exr-mono-lifts
+
+The equation fixes the first coordinate of $u$. Its second coordinate can be any linear function on $\mathbb{R}^2$, hence is determined by two values on the standard basis. All solutions are
+$$
+u(s,t)=(s+t,\alpha s+\beta t),\qquad \alpha,\beta\in\mathbb{R}.
+$$
+Each such formula is linear and has the prescribed first coordinate.
+
+In general $T\circ u=T\circ u_0$ holds exactly when $T(u(x)-u_0(x))=0$ for every $x$. Thus $u-u_0$ takes values in $\ker T$. With $i:\ker T\hookrightarrow V$ the inclusion, all solutions have the form
+$$
+u=u_0+i\circ d,\qquad d:X\to\ker T\text{ linear}.
+$$
+Indeed, the difference map gives such a $d$, and conversely $T\circ i$ is zero, so every displayed $u$ solves the equation. Subtracting arrows and adding a correction use vector space operations on the Hom-sets. An arbitrary category supplies no such operations.
+:::
+
+::: {.solution}
+### @exr-mono-matrices
+
+Write $C=(c_1,\ldots,c_r)$ in columns. By @sec-fun-columns, $MC$ has columns $Mc_j$. Full column rank of $M$ makes the map $v\mapsto Mv$ injective. Thus equality of two products gives equality in every column, so the two input matrices agree.
+
+Conversely, if $M$ lacks full column rank, choose a nonzero $v$ with $Mv=0$. For any $r\geq 1$ the matrix $(v,0,\ldots,0)$ and the zero matrix are distinct arrows $r\to n$ with equal products. This proves the equivalence for each positive $r$.
+
+For $r=0$ there is exactly one matrix with zero columns of each prescribed height. The test is always passed. By @thm-mono-hom, $M$ is therefore monic exactly when it has full column rank. For $n=0$, the empty family of columns is independent and the rank is $0=n$. For every $r$ there is just one $0\times r$ input, so every arrow out of the object $0$ is monic.
+:::
+
+### The choice of probe {#sec-mono-sol-probes}
+
+::: {.solution}
+### @exr-mono-count
+
+The distinct maps $g_a,g_b:\{*\}\to\{a,b,c\}$ both give the point $h_0$ after composition with $f$. With $X=\{s,t\}$, evaluation at the two inputs identifies $H_X(f)$ with
+$$
+\{a,b,c\}^2\longrightarrow\{0,1,2\}^2,\qquad
+(u,v)\longmapsto(f(u),f(v)).
+$$
+The image is $\{0,2\}^2$. Each output coordinate equal to $0$ permits two independent choices, $a$ or $b$, and each $2$ forces $c$. Hence the fibre sizes are
+$$
+\begin{array}{c|cccc}
+\text{output}&(0,0)&(0,2)&(2,0)&(2,2)\\ \hline
+\text{size}&4&2&2&1
+\end{array}
+$$
+and sum to $9$. The other five fibres are empty. For instance, $(a,c)$ and $(b,c)$ give the same output. Precomposing these two arrows with the point of $X$ selecting $s$ recovers $g_a$ and $g_b$.
+:::
+
+::: {.solution}
+### @exr-mono-cyclic
+
+Representatives of a class modulo $6$ differ by a multiple of $6$, hence by a multiple of $2$. This proves well-definedness. Reducing $k+\ell$ modulo $2$ gives $[k]_2+[\ell]_2$, so $\rho$ is a homomorphism.
+
+A map $C_2\to C_n$ is determined by the image $x$ of $[1]_2$, which must satisfy $2x=0$. Conversely this equation makes $[k]_2\mapsto kx$ well-defined and additive. In $C_6$ the choices are $[0]_6,[3]_6$. In $C_2$ they are $[0]_2,[1]_2$. Under these identifications $H_{C_2}(\rho)$ sends $[0]_6$ to $[0]_2$ and $[3]_6$ to $[1]_2$, a bijection.
+
+The element $[2]_6$ is nonzero and is sent to zero. It could not occur as the image of $[1]_2$ since $2[2]_6=[4]_6\ne[0]_6$. From $\mathbb{Z}$ take $k\mapsto[2k]_6$ and $k\mapsto[0]_6$. These homomorphisms differ at $1$ but have identical zero composites with $\rho$.
+:::
+
+::: {.solution}
+### @exr-mono-paths
+
+If $f$ is monic, @thm-mono-hom gives injectivity for the particular probe $J$. Conversely suppose $H_J(f)$ is injective. For $f(a)=f(b)$ take the constant paths at $a$ and $b$. They are continuous since an open set has inverse image either $J$ or $\varnothing$. Their composites with $f$ agree, so the paths agree. Evaluating at $0$ gives $a=b$. Now @prp-mono-grp-top applies.
+
+Every function into $I$ is continuous, since the only open sets are $\varnothing$ and $I$. In particular $\gamma:J\to I$ given by
+$$
+\gamma(t)=
+\begin{cases}
+0,&t<1/2,\\
+1,&t\geq 1/2
+\end{cases}
+$$
+is a path. If $d\circ u=\gamma$, the values of $u$ are forced. Composing $u$ with the inclusion $D\to\mathbb{R}$, continuous because $D$ is discrete, would give a continuous real function with endpoint values $0,1$ taking no value $1/2$. This contradicts the intermediate value theorem.
+:::
+
+::: {.solution}
+### @exr-mono-poset
+
+If $x\leq a$, transitivity gives $x\leq b$ and $H_x(p)$ is the unique function between two singletons. If $x\nleq a$ but $x\leq b$, it is the empty function into a singleton. If $x\nleq b$, then $x\nleq a$ and it is the function $\varnothing\to\varnothing$. These exhaust the possibilities. All three are injective, so $p$ is monic.
+
+Only the second case fails surjectivity. For $x=b$, the target contains $\operatorname{id}_b$, so surjectivity forces $b\leq a$. Together with $a\leq b$ this gives $a=b$ by antisymmetry. Conversely if $a=b$, then $p$ is an identity and each $H_x(p)$ is an identity.
+:::
+
+::: {.solution}
+### @exr-mono-monoid
+
+We have $p(s(n))=n$ for every $n$. The reverse product $e=s\circ p$ sends $0$ to $1$ and fixes every positive integer. Thus $s$ has a left inverse and is monic. The arrows $e$ and $\operatorname{id}_*$, where $\operatorname{id}_*$ is the identity function on $\mathbb{N}_0$, are distinct. However,
+$$
+p\circ e=(p\circ s)\circ p=p=p\circ\operatorname{id}_*,
+$$
+so $p$ is not monic. Taking $u=e$ and $v=\operatorname{id}_*$ also gives $u\circ s=s=v\circ s$. Here $s$ occurs on the right, whereas monicity of $s$ permits cancelling it on the left.
+:::
+
+### Cancellation, diagrams and functors {#sec-mono-sol-structure}
+
+::: {.solution}
+### @exr-mono-square
+
+Since $r\circ i=\operatorname{id}_A$, the arrow $i$ is monic. Thus $g\circ i$ is monic. The left square gives $g\circ i=j\circ f$, and monicity of $j\circ f$ implies monicity of $f$ by @prp-mono-composition. Neither the right square nor $s\circ j=\operatorname{id}_B$ was needed.
+
+Let $A=\{0,1\}$ and $B=C=D=\{*\}$. Use the unique functions into the singletons and let $r(*)=0$. Both squares commute since their paths end in singletons. Also $s\circ j=\operatorname{id}_B$, and $g$ is the identity of the singleton. But $r\circ i$ is constant with value $0$ and $f$ identifies $0$ and $1$. Thus the remaining equations do not suffice.
+:::
+
+::: {.solution}
+### @exr-mono-powerset
+
+By @prp-mono-sets we may test both functions for injectivity. If $f$ is injective and $f[U]=f[V]$, then for each $x\in U$ there is $y\in V$ with $f(x)=f(y)$. Thus $x=y\in V$, and reversing the roles gives $U=V$. Conversely if $\mathcal{P}(f)$ is injective, $f(a)=f(b)$ gives $f[\{a\}]=f[\{b\}]$, hence $\{a\}=\{b\}$ and $a=b$.
+
+Always $f[U\cap V]\subseteq f[U]\cap f[V]$. If $z$ belongs to the right side, write $z=f(u)=f(v)$ with $u\in U$ and $v\in V$. Injectivity gives $u=v\in U\cap V$, proving equality. Conversely if $a\ne b$ and $f(a)=f(b)$, the sets $\{a\},\{b\}$ have empty intersection while their images meet. The constant map from a two-element set to a singleton realizes this failure with the fewest possible inputs and outputs, since two distinct inputs and one common value are necessary.
+:::
+
+::: {.solution}
+### @exr-mono-copy
+
+The equation $R\circ a=T$ implies the image inclusion. Conversely, for $u\in U$ the inclusion guarantees a $w\in W$ with $R(w)=T(u)$, unique by injectivity of $R$. Define $a(u)=w$. Then
+$$
+R\bigl(\alpha a(u)+\beta a(v)\bigr)
+=\alpha T(u)+\beta T(v)=T(\alpha u+\beta v).
+$$
+Uniqueness of the preimage gives linearity of $a$. If $a'$ is another solution then $R\circ a=R\circ a'$, so monicity of $R$ gives $a=a'$.
+
+When the images agree, reversing the construction gives $b:W\to U$ with $T\circ b=R$. Thus
+$$
+\begin{aligned}
+T\circ(b\circ a)&=(T\circ b)\circ a=R\circ a=T\circ\operatorname{id}_U,\\
+R\circ(a\circ b)&=(R\circ a)\circ b=T\circ b=R\circ\operatorname{id}_W.
+\end{aligned}
+$$
+Cancel $T$ in the first equation and $R$ in the second. This proves both inverse equations. In the example $R(y,x)=(x,y,x+y)$, so $a(x,y)=(y,x)$.
+:::
+
+::: {.solution}
+### @exr-mono-all-functors
+
+If $r\circ f=\operatorname{id}_A$, then $F(r)\circ F(f)=\operatorname{id}_{F(A)}$ for every functor to $\mathbf{Set}$. Hence $F(f)$ is monic and therefore injective.
+
+Conversely, construct the proposed functor. Local smallness ensures that $\operatorname{Hom}_{\mathcal{C}}(A,Y)\times\{0,1\}$ is a set. For each fixed $u$ put its two labels in one class if $u$ factors through $f$ and in two singleton classes otherwise. These disjoint classes partition the set and define $F(Y)$.
+
+If $u=w\circ f$, then $k\circ u=(k\circ w)\circ f$. Thus any labels identified at $Y$ remain identified at $Z$, proving that $F(k)[u,i]=[k\circ u,i]$ is well-defined. An identity leaves each class unchanged. For $Y\xrightarrow{k}Z\xrightarrow{\ell}W$,
+$$
+\begin{aligned}
+F(\ell)\bigl(F(k)[u,i]\bigr)
+&=[\ell\circ(k\circ u),i]\\
+&=[(\ell\circ k)\circ u,i]\\
+&=F(\ell\circ k)[u,i].
+\end{aligned}
+$$
+This verifies functoriality.
+
+Now $f=\operatorname{id}_B\circ f$ factors through itself. Consequently
+$$
+F(f)[\operatorname{id}_A,0]=[f,0]=[f,1]=F(f)[\operatorname{id}_A,1].
+$$
+By hypothesis $F(f)$ is injective. The two classes in $F(A)$ therefore coincide. By construction this says precisely that $\operatorname{id}_A=r\circ f$ for some $r:B\to A$.
+:::
+
+## Mastery checklist and outlook {#sec-mono-outlook}
+
+### Mastery checklist {#sec-mono-mastery}
+
+- [ ] Obtain every nonempty fibre of a linear map from its kernel.
+- [ ] Derive the full column rank criterion and the dimension bound.
+- [ ] State the cancellation condition with all types and quantifiers, and negate it to specify a witness.
+- [ ] Use a singleton, the ground field and $\mathbb{Z}$ to detect failures of monicity.
+- [ ] Prove the Hom-functor test and explain why one fixed source may miss a witness.
+- [ ] Distinguish an injection, a monomorphism, an inclusion and a topological embedding.
+- [ ] Prove the composition, left inverse and idempotence results using the category axioms.
+- [ ] Give a functor that fails to preserve monicity and prove reflection under faithfulness.
+- [ ] Compare two injective linear maps with the same image by changing parameters.
+
+### What happens when we reverse the arrows? {#sec-mono-next}
+
+For a monomorphism we compared arrows entering the domain. Reverse the direction of every arrow and relabel the common arrow $f:A\to B$. We now compare $u,v:B\to Y$ by asking whether
+$$
+u\circ f=v\circ f\quad\Longrightarrow\quad u=v.
+$$
+
+For functions, the hypothesis tells us that $u$ and $v$ agree on $f[A]$. If $f$ is surjective, this is all of $B$. If a point is missed, can we choose two functions that disagree there and agree everywhere else? What if the arrows must preserve algebraic structure?
+
+**Chapter 4 — Surjective Maps, Epimorphisms and Categorical Duality** begins with this reversal.
+
