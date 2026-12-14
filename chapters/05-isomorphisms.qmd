@@ -1,0 +1,1555 @@
+# Isomorphisms {#sec-iso-isomorphisms}
+
+<!--
+Module II. Place after 04-surjective-maps-epimorphisms-and-categorical-duality.qmd.
+Run in order using the book's Python 3 Jupyter kernel, NumPy and Matplotlib.
+All figures are generated here. Cross-references use the original Chapters 1–4.
+-->
+
+```{=html}
+<style>
+[id^="fig-iso-"] figure img { width: 100%; max-width: 46rem; height: auto; }
+.glightbox-container .gslide-image img[src*="fig-iso-"] {
+  width: min(88vw, 64rem);
+  object-fit: contain;
+}
+@media (max-width: 64rem) {
+  section[id^="sec-iso-"] span.math.display {
+    display: block; max-width: 100%; overflow-x: auto; font-size: 90%;
+  }
+  section[id^="sec-iso-"] mjx-container[display="true"] {
+    min-width: max-content; padding: .18em 0; margin: .4em 0 !important;
+  }
+}
+@media (max-width: 35rem) {
+  section[id^="sec-iso-"] table {
+    max-width: 100%; display: block; overflow-x: auto; font-size: .85em;
+  }
+  section[id^="sec-iso-"] :is(th,td) { padding: .38rem .22rem; hyphens: auto; }
+}
+</style>
+```
+
+## When do two objects have the same structure? {#sec-iso-motivation}
+
+At the end of @sec-epi-next we had an equation with **at most one** solution,
+$$
+f\circ g=\operatorname{id}_B,\qquad f:A\to B,\quad g:B\to A.
+$$
+Monicity of $f$ gives this uniqueness. Even if $f$ is also epic, what supplies the arrow $g$?
+
+For a bijection of sets, each $b$ has a unique preimage. Sending $b$ there reverses the function. What would it mean to reverse a change of mathematical description?
+
+Fix a field $\mathbb{F}$. Recall the coefficient map from @exm-cat-coordinate-square,
+$$
+K_2:P_2(\mathbb{F})\longrightarrow\mathbb{F}^3,\qquad
+a+bt+ct^2\longmapsto(a,b,c).
+$$
+The elements of $P_2(\mathbb F)$ are formal polynomials of degree at most two, including zero. Those of $\mathbb F^3$ are columns. The coefficient map pairs them bijectively, so the two sets have the same cardinality. It also preserves linear combinations. We get the same answer whether we combine the polynomials first or take their coefficients first. The reverse rule $(a,b,c)\mapsto a+bt+ct^2$ has the same property.
+
+This lets us move a *calculation* between the two descriptions. Write $K_1$ for the analogous map on $P_1$. For differentiation $D:P_2\to P_1$ the square from Chapter 1 gives
+$$
+K_1\circ D=\delta\circ K_2,\qquad \delta(a,b,c)=(b,2c).
+$$
+We can now solve for either description of differentiation,
+$$
+\delta=K_1\circ D\circ K_2^{-1},
+\qquad D=K_1^{-1}\circ\delta\circ K_2.
+$$ {#eq-iso-polynomial}
+The two coefficient maps must be reversible for these translations. Differentiation itself kills constants. This distinction between an operation and a change of description will recur throughout the chapter.
+
+## Inverse functions and inverse linear maps {#sec-iso-classical}
+
+::: {#prp-iso-functions}
+### Inverse functions
+
+A function $f:A\to B$ has a function $g:B\to A$ satisfying
+$$
+g\circ f=\operatorname{id}_A,\qquad f\circ g=\operatorname{id}_B
+$$ {#eq-iso-inverse}
+if and only if $f$ is bijective.
+:::
+
+::: {.proof}
+If $f(a)=f(a')$, applying $g$ gives $a=a'$ by the first equation. For each $b\in B$, the second equation exhibits $g(b)$ as a preimage.
+
+Conversely, for each $b$, surjectivity supplies a preimage and injectivity makes it unique. Define $g(b)$ to be that preimage. Then $f(g(b))=b$. Since $a$ is the unique preimage of $f(a)$, we also have $g(f(a))=a$.
+:::
+
+The two equations play different roles. A **left inverse** recovers each input. A **right inverse** selects a preimage for each output. Either equation can hold alone, as $T$ and $N$ in @eq-epi-nt show.
+
+Two other constructions require no inverse. The **inverse image** $f^{-1}(S)=\{a\in A\mid f(a)\in S\}$ exists for every $S\subseteq B$, even when the inverse *function* $f^{-1}:B\to A$ does not exist. The **opposite arrow** $f^{\mathrm{op}}:B\to A$ always exists in $\mathcal{C}^{\mathrm{op}}$ for an arrow $f$ in $\mathcal{C}$ (@sec-epi-inversion). An inverse must go back in $\mathcal{C}$ itself.
+
+::: {#prp-iso-linear}
+### Linearity of the inverse
+
+A linear map $T:V\to W$ has a linear inverse exactly when it is bijective, in any dimension.
+:::
+
+::: {.proof}
+An inverse implies bijectivity by @prp-iso-functions. Conversely, let $u,v\in W$ have unique preimages $x,y$. For $\alpha,\beta\in\mathbb{F}$,
+$$
+T(\alpha x+\beta y)=\alpha u+\beta v.
+$$
+Uniqueness of this last preimage gives
+$$
+T^{-1}(\alpha u+\beta v)=\alpha T^{-1}(u)+\beta T^{-1}(v).
+$$
+:::
+
+### Where dimension enters {#sec-iso-square}
+
+For finite-dimensional $V$ and $W$, recall that the rank is $\dim\operatorname{im}T$. Extending a basis of $\ker T$ to one of $V$ proves
+$$
+\dim V=\dim\ker T+\operatorname{rank}T.
+$$
+Indeed, the images of the added vectors span the image. A relation between them would put a combination of the added vectors in the kernel, forcing all its coefficients to vanish by independence of the extended basis.
+
+If $\dim V=\dim W=n$, either injectivity or surjectivity now forces rank $n$, hence both. For unequal finite dimensions a bijection is impossible. In coordinates this combines the column test of @sec-mono-rank with the row test of @sec-epi-rank.
+
+::: {#prp-iso-matrix}
+### The square matrix test
+
+For $M\in\mathbb{F}^{n\times n}$ and $T_M(x)=Mx$ the following are equivalent.
+
+1. $M$ has a two-sided matrix inverse.
+2. $T_M$ is bijective.
+3. $\ker T_M=\{0\}$.
+4. $\operatorname{rank}M=n$.
+5. The columns of $M$ are linearly independent.
+6. The columns of $M$ form a basis of $\mathbb{F}^n$.
+7. $\det M\ne 0$.
+:::
+
+::: {.proof}
+By @prp-fun-matrices, matrix products represent composites and each linear map between coordinate spaces has a unique matrix. Apply @prp-iso-linear to pass between the first two conditions. The equation $Mx=0$ is a relation on the columns with coefficients $x_j$. Thus the kernel is trivial exactly when the $n$ columns are independent, equivalently when they span a space of dimension $n$ and form a basis. The dimension argument above connects this to bijectivity.
+
+For the determinant, recall that swapping rows changes its sign, scaling a row by a nonzero scalar multiplies it by that scalar, and adding a multiple of another row leaves it unchanged. These rules follow from alternation and multilinearity. Row reduction therefore preserves whether the determinant vanishes. The reduced matrix is $I_n$ in full rank and has a zero row otherwise. Their determinants are $1$ and $0$, respectively.
+:::
+
+### Two shifts on an infinite basis {#sec-iso-shifts}
+
+Let $V$ have basis $e_0,e_1,\ldots$. Its elements are **finite** sums of multiples of these vectors. Equivalently, take polynomials with $e_j=t^j$. Define linear maps on this basis by
+$$
+R(e_j)=e_{j+1},\qquad L(e_0)=0,\qquad L(e_{j+1})=e_j.
+$$
+Then $L\circ R=\operatorname{id}_V$. The right shift $R$ is injective but misses $e_0$. The left shift $L$ is onto but kills $e_0$. On a polynomial, $R$ multiplies by $t$ and $L$ removes the constant term before dividing by $t$. Thus
+$$
+(R\circ L)(p)=p-p(0).
+$$
+The proper subspace $t\mathbb{F}[t]$ has a basis as large as that of $\mathbb{F}[t]$. This is precisely where the finite-dimensional inference from equal dimensions to equality of nested spaces breaks down.
+
+
+## Following a grid in both directions {#sec-iso-grid}
+
+Take the first transformation in @fig-epi-rank over $\mathbb{R}$. Solving $u=2x+y$, $v=y$ gives
+$$
+A(x,y)=(2x+y,y),\qquad A^{-1}(u,v)=\left(\frac{u-v}{2},v\right).
+$$
+The columns $Ae_1=(2,0)$ and $Ae_2=(1,1)$ determine every grid point. In @fig-iso-grid the circle marks their sum after applying $A$, and the square marks their difference. Follow either symbol from left to right.
+
+```{python}
+#| label: iso-drawing-tools
+#| include: false
+import os
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
+from matplotlib.patches import FancyArrowPatch, Polygon, FancyBboxPatch
+from matplotlib_inline.backend_inline import set_matplotlib_formats
+
+set_matplotlib_formats("pdf" if os.environ.get("QUARTO_FIG_FORMAT") == "pdf"
+                       else "svg", bbox_inches=None)
+
+ink, sea, rust = "#172F46", "#00675F", "#98441D"
+light, mint, line, soft = "#F2F6FA", "#EAF6F3", "#B6C7D1", "#72AFA7"
+violet = "#664E8A"
+E = np.eye(2)
+e1, e2 = E
+A = np.array([[2., 1.], [0., 1.]])
+Ai = np.array([[.5, -.5], [0., 1.]])
+B = np.array([[1., 1.], [1., -1.]])
+assert np.allclose(Ai @ A, E) and np.allclose(A @ Ai, E)
+
+def sheet(h):
+    fig = plt.figure(figsize=(6.4, .64*h), facecolor="white", dpi=180)
+    a = fig.add_axes([0, 0, 1, 1])
+    a.set(xlim=(0, 10), ylim=(0, h), aspect="equal")
+    a.axis("off")
+    return a
+
+def note(a, x, y, s, size=12, col=ink, align="center", bold=False, halo=False):
+    obj = a.text(x, y, s, ha=align, va="center", color=col, fontsize=size,
+                 family="DejaVu Sans", math_fontfamily="cm",
+                 weight="semibold" if bold else "normal", zorder=10)
+    if halo:
+        obj.set_path_effects([pe.withStroke(linewidth=2.8, foreground="white")])
+
+def seg(a, p, q, col=line, lw=1, style="-", z=2):
+    a.plot(*np.array([p, q]).T, color=col, lw=lw, ls=style, zorder=z)
+
+def arrow(a, p, q, col=ink, style="-", lw=1.35, head=11, bend=0, z=5):
+    a.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=head,
+                    color=col, linestyle=style, lw=lw, zorder=z,
+                    shrinkA=0, shrinkB=0, connectionstyle=f"arc3,rad={bend}"))
+
+def dot(a, p, col=ink, mark="o", size=5.5, hollow=False):
+    a.plot(*p, marker=mark, ms=size, mec=col, mew=1.1, ls="none",
+           mfc="white" if hollow else col, zorder=7)
+
+def box(a, x, y, w, h, fill=light):
+    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.12",
+                              fc=fill, ec=line, lw=.8, zorder=0))
+
+def chart(origin, scale, matrix=E):
+    return lambda v: np.asarray(origin) + scale*(matrix @ np.asarray(v))
+
+def grid(a, f, bounds=(0, 1, 0, 1), n=4, fill=mint, edge=sea):
+    x0, x1, y0, y1 = bounds
+    corners = [f(t) for t in [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]]
+    a.add_patch(Polygon(corners, fc=fill, ec=edge, lw=1.0, zorder=1))
+    for t in np.linspace(0, 1, n+1)[1:-1]:
+        x, y = x0 + t*(x1-x0), y0 + t*(y1-y0)
+        for p,q in [((x,y0),(x,y1)),((x0,y),(x1,y))]:
+            seg(a, f(p), f(q), soft if edge==sea else line, .65)
+
+# Use the parallel projection from Chapter 4. Only planar plots use a
+# Euclidean scale. Three-dimensional coordinates are projected after mapping.
+view = np.array([[1., -.77, 0.], [-.21, -.37, .88]])
+def embed(v):
+    x, y = v
+    return np.array([x, y, x+y])
+```
+
+```{python}
+#| label: fig-iso-grid
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
+#| fig-cap: 'One scale throughout. The solid and dashed arrows are the successive images of $e_1$ and $e_2$. The circle starts at $(1,1)$ and the square at $(1,-1)$. Applying the inverse recovers every line of the grid.'
+#| fig-alt: 'A square grid becomes a parallelogram and returns to a square. The circle moves to (3,1) and back. The square at (1,−1) stays fixed. The two basis arrows are restored.'
+a = sheet(3.9)
+for j,(x,M,title) in enumerate([(1.15,E,"Input"),(5.,A,"Image"),(8.85,Ai@A,"Recovered")]):
+    f = chart((x,1.92), .71, M)
+    note(a,x,3.55,title,10.7,bold=True)
+    grid(a,f,(-1,1,-1,1),4,light,ink)
+    grid(a,f,(0,1,0,1),2)
+    for v,m,c in [(e1+e2,"o",rust),(e1-e2,"s",violet)]:
+        seg(a,f([0,0]),f(v),c,1.1,":",3)
+        dot(a,f(v),c,m,5)
+    for k,(v,c,ls) in enumerate([(e1,ink,"-"),(e2,sea,"--")]):
+        arrow(a, f([0,0]), f(v), c, ls, 1.75, 10)
+        dx,dy = [(0.23,-.09),(-.07,.24)][k]
+        if j==1 and k==0:
+            dx,dy=.36,-.17
+        note(a,*(f(v)+[dx,dy]),("$Ae_" if j==1 else "$e_")+str(k+1)+"$",11,c,halo=True)
+    dot(a,f([0,0]),size=2.6)
+    note(a,x,.43,[r"$[-1,1]^2$",r"$A([-1,1]^2)$",r"$A^{-1}A([-1,1]^2)$"][j],12)
+for x,lab in [(2.63,"$A$"),(7.37,"$A^{-1}$")]:
+    arrow(a,(x-.57,3.29),(x+.57,3.29),ink)
+    note(a,x,3.59,lab,13)
+plt.show()
+```
+
+Starting instead in the middle, apply $A^{-1}$ and then $A$. Direct substitution verifies both round trips on the entire plane,
+$$
+\begin{aligned}
+A^{-1}(2x+y,y)&=(x,y), & A^{-1}\circ A&=\operatorname{id}_{\mathbb{R}^2},\\
+A\bigl((u-v)/2,v\bigr)&=(u,v), & A\circ A^{-1}&=\operatorname{id}_{\mathbb{R}^2}.
+\end{aligned}
+$$
+The first basis vector doubles in length, the right angle becomes $45^\circ$, and the unit square becomes a parallelogram of area $2$. Linear combinations survive all three changes.
+
+By contrast, $P(x,y)=(x,0)$ sends both marked vectors to $(1,0)$. A putative inverse would have to send this one point to two different inputs. The last row of @fig-epi-rank shows the entire family of such collisions.
+
+## An inverse in the category {#sec-iso-definition}
+
+::: {#def-iso-morphism}
+### Isomorphism
+
+A morphism $f:A\to B$ in a category $\mathcal{C}$ is an **isomorphism** if there is a morphism $g:B\to A$ in $\mathcal{C}$ such that
+$$
+A\ \mathrel{\substack{\xrightarrow{\quad f\quad}\\[-2pt]\xleftarrow[\quad g\quad]{}}}\ B
+\qquad
+\begin{aligned}
+g\circ f&=\operatorname{id}_A,\\
+f\circ g&=\operatorname{id}_B.
+\end{aligned}
+$$
+Then $g$ is an **inverse** of $f$. We write $A\cong B$ if there exists an isomorphism $A\to B$.
+:::
+
+Each equation checks a round trip at one endpoint. The shift maps show why we must check both, even when the endpoints coincide. The definition uses only arrows, composition, equality and identities. It applies as readily to a comparison in an order as to a function.
+
+::: {#prp-iso-unique}
+### A left inverse and a right inverse must agree
+
+If $\ell,r:B\to A$ satisfy $\ell\circ f=\operatorname{id}_A$ and $f\circ r=\operatorname{id}_B$, then $\ell=r$. In particular the inverse of an isomorphism is unique.
+:::
+
+::: {.proof}
+Insert the identity at $B$ and reassociate,
+$$
+\ell=\ell\circ\operatorname{id}_B
+=\ell\circ(f\circ r)
+=(\ell\circ f)\circ r
+=\operatorname{id}_A\circ r=r.
+$$
+Any two two-sided inverses can serve as $\ell$ and $r$.
+:::
+
+We may therefore write $f^{-1}$ for the inverse of a specified isomorphism $f$. The assertion $A\cong B$ alone supplies no preferred $f$. Even for $A=B=\mathbb{F}^2$, the identity and the coordinate swap are distinct isomorphisms.
+
+## Isomorphism as an equivalence relation {#sec-iso-laws}
+
+::: {#prp-iso-laws}
+### Reversing a composite
+
+Every identity is its own inverse, and $(f^{-1})^{-1}=f$ for every isomorphism $f$. For isomorphisms $A\xrightarrow{f}B\xrightarrow{g}C$ the composite is invertible with
+$$
+(g\circ f)^{-1}=f^{-1}\circ g^{-1}.
+$$ {#eq-iso-reverse}
+:::
+
+::: {.proof}
+The identity laws give the first assertion. Interchanging $f$ and $f^{-1}$ exchanges the inverse equations, giving the second. To return from $C$ we must undo $g$ first. In the two orders the composites reduce to
+$$
+\begin{aligned}
+f^{-1}\circ(g^{-1}\circ g)\circ f&=f^{-1}\circ f=\operatorname{id}_A,\\
+g\circ(f\circ f^{-1})\circ g^{-1}&=g\circ g^{-1}=\operatorname{id}_C.
+\end{aligned}
+$$
+:::
+
+These three constructions witness reflexivity, symmetry and transitivity of $\cong$ on objects. The **isomorphism class** of $A$ consists of all objects isomorphic to $A$. Under the size conventions of @sec-cat-size this collection can be a proper class, even in a locally small category. For example, all singleton sets are isomorphic.
+
+Classifying objects up to isomorphism lets us solve a problem once for a convenient representative, provided we can transport the problem and its answer along the chosen isomorphism. The two formulas in @eq-iso-polynomial illustrate both directions.
+
+
+## What must the correspondence preserve? {#sec-iso-categories}
+
+### Sets and vector spaces {#sec-iso-dimension}
+
+By @prp-iso-functions the isomorphisms in $\mathbf{Set}$ are the bijections. Two sets are isomorphic exactly when they have the same cardinality. In $\mathbf{Vect}_{\mathbb{F}}$ the isomorphisms are the bijective linear maps by @prp-iso-linear. Here the size of a *basis* plays the role of cardinality.
+
+::: {#thm-iso-dimension}
+### Classification in finite dimension
+
+For finite-dimensional spaces over the same field,
+$$
+V\cong W\quad\Longleftrightarrow\quad\dim V=\dim W.
+$$
+:::
+
+::: {.proof}
+A linear bijection takes a basis to a basis. Its images span by surjectivity, and a relation on the images pulls back to a relation on the original vectors by injectivity.
+
+Conversely, given bases $(v_1,\ldots,v_n)$ and $(w_1,\ldots,w_n)$, send
+$$
+\sum_{j=1}^n a_jv_j\longmapsto\sum_{j=1}^n a_jw_j.
+$$
+Unique basis expansions make this a well-defined linear map. Interchanging the two bases gives its inverse. The empty bases give the same conclusion for zero spaces.
+:::
+
+With the usual axiom of choice, arbitrary vector spaces have bases of well-defined cardinality. A bijection of bases extends by the same finite-sum rule, so basis cardinality classifies these spaces too. The field is part of the specification. For instance, $\mathbb{C}$ has dimension one over $\mathbb{C}$ and two over $\mathbb{R}$. A comparison in $\mathbf{Vect}_{\mathbb{F}}$ requires the same scalars on both sides.
+
+### Groups and rings {#sec-iso-algebra}
+
+A group homomorphism $h:G\to H$ satisfies $h(xy)=h(x)h(y)$. If $h$ is bijective, write $u=h(x)$ and $v=h(y)$. Then
+$$
+h^{-1}(uv)=h^{-1}(h(xy))=xy=h^{-1}(u)h^{-1}(v).
+$$
+Hence a bijective group homomorphism is an isomorphism. The same calculation works separately for each binary operation a bijection preserves.
+
+In $\mathbf{Ring}$ apply it to addition and multiplication. Also $h(1_R)=1_S$ implies $h^{-1}(1_S)=1_R$. This covers all the rings of @exm-cat-ring, including noncommutative rings and the zero ring. In both categories an isomorphism is necessarily bijective since its inverse equations hold for the underlying functions.
+
+::: {#exm-iso-cyclic}
+### Addition as multiplication
+
+Let $C_4=\mathbb{Z}/4\mathbb{Z}$ with addition modulo four and let $\mu_4=\{1,i,-1,-i\}$ with complex multiplication. The map
+$$
+h:C_4\longrightarrow\mu_4,\qquad [k]\longmapsto i^k
+$$
+is well-defined because $i^4=1$. The first four powers are distinct and exhaust $\mu_4$. The identity $i^{j+k}=i^ji^k$ proves the homomorphism law.
+:::
+
+The **order** of a group element $a$ is the least positive $m$ with $a^m=1$, or infinity if none exists. In additive notation the equation is $ma=0$. An isomorphism preserves all powers and reflects equality, so $a^m=1$ and $h(a)^m=1$ are equivalent for every $m$. In particular it preserves element orders.
+
+In $C_2\times C_2$, with $C_2=\mathbb{Z}/2\mathbb{Z}$, adding any nonzero element twice gives zero. Since $[1]\in C_4$ has order four, $C_4\not\cong C_2\times C_2$ despite their equal cardinalities. In @fig-iso-cycles a single repeated operation visits all four elements in each of the first two groups. In the third it returns after two steps, whichever nonzero step we choose.
+
+```{python}
+#| label: fig-iso-cycles
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'Translation by one element. Under $[k]\mapsto i^k$ the first cycle becomes the second. Translation by $(1,0)$ in the last group gives two disjoint cycles of length two.'
+#| fig-alt: 'Adding one modulo four and multiplying by i both give four-step cycles. Flipping the first coordinate in a pair of bits exchanges the two points in each row.'
+a = sheet(3.35)
+for x,title,op,labels in [
+    (1.60,r"$C_4$",r"$+[1]$",[r"$[0]$",r"$[1]$",r"$[2]$",r"$[3]$"]),
+    (4.90,r"$\mu_4$",r"$\times\,i$",["$1$","$i$","$-1$","$-i$"])]:
+    note(a,x,3.04,title,14)
+    note(a,x,1.43,op,13,sea)
+    pts = np.array([[x-.84,2.26],[x+.84,2.26],[x+.84,.60],[x-.84,.60]])
+    for k,p in enumerate(pts):
+        q = pts[(k+1)%4]
+        note(a,*p,labels[k],13)
+        v = (q-p)/np.linalg.norm(q-p)
+        gap = .34 if v[0] else .27
+        arrow(a,p+gap*v,q-gap*v,sea,lw=1.5)
+note(a,8.26,3.04,r"$C_2\times C_2$",14)
+note(a,8.26,1.43,r"$+(1,0)$",13,rust)
+for j,y in enumerate([2.26,.60]):
+    for i,x in enumerate([7.21,9.31]):
+        note(a,x,y,f"$({i},{j})$",11.8)
+    arrow(a,(7.68,y+.085),(8.84,y+.085),rust,head=10,bend=-.28)
+    arrow(a,(8.84,y-.085),(7.68,y-.085),rust,head=10,bend=-.28)
+for x in [3.25,6.52]:
+    seg(a,(x,.28),(x,3.16))
+plt.show()
+```
+
+### Topological spaces {#sec-iso-top}
+
+An isomorphism in $\mathbf{Top}$ is a **homeomorphism**, a continuous bijection with continuous inverse. Recall that continuity asks for the inverse image of each open set to be open. It gives a condition in one direction on the two collections of open sets.
+
+Take $d:D\to I$ from @exm-mono-top. Both spaces have points $0,1$. In $D$ every subset is open, while in $I$ only $\varnothing$ and $I$ are open. The function $d(x)=x$ is a continuous bijection. For its inverse function $g:I\to D$, the set $g^{-1}(\{0\})=\{0\}$ fails to be open in $I$. Thus $g$ is unavailable as a morphism in $\mathbf{Top}$. The fact that $d$ fixes each point does not make it an identity arrow either. Its endpoints differ.
+
+### Order and multiplication {#sec-iso-thin}
+
+In a preorder regarded as a category, $a\cong b$ exactly when $a\le b$ and $b\le a$. Indeed, with arrows both ways, each composite is an endomorphism and hence the identity by thinness. In a **poset** antisymmetry reduces the condition to $a=b$. In a preorder two distinct elements may be comparable in both directions, as in @sec-cat-examples.
+
+This differs from considering posets *as objects* with monotone maps as arrows. There an isomorphism is a bijection preserving and reflecting order, since the inverse must also be monotone. Two differently labelled two-element chains are isomorphic in this sense.
+
+For the one-object category $\mathcal{B}M$ of @prp-cat-monoid the convention $b\circ a=b\cdot a$ turns the inverse equations into
+$$
+ba=1_M,\qquad ab=1_M.
+$$
+Thus the isomorphisms are precisely the **units** of the monoid $M$. Every arrow of $\mathcal{B}G$ is invertible when $G$ is a group. In $\mathbf{Grp}$ the arrows are homomorphisms between groups. The unique homomorphism from a nontrivial group to the trivial group already fails injectivity.
+
+## When does cancellation suffice? {#sec-iso-balanced}
+
+::: {#def-iso-balanced}
+### Bimorphisms and balanced categories
+
+A **bimorphism** is a morphism that is both monic and epic. A category is **balanced** if every bimorphism in it is an isomorphism.
+:::
+
+Every isomorphism is a bimorphism. Its inverse is a left inverse, so @prp-mono-left gives monicity. It is also a right inverse, so @prp-epi-right gives epimorphicity.
+
+In $\mathbf{Set}$ and $\mathbf{Vect}_{\mathbb{F}}$ the cancellation tests of Chapters 3 and 4 characterize injectivity and surjectivity. Their conjunction gives bijectivity and hence invertibility. Both categories are balanced. In each remaining row of the table, a particular bimorphism shows why the converse can fail.
+
+| Setting | Bimorphism | Does an inverse exist? |
+|:------------------|:-------------------|:---------------------------------|
+| $\mathbf{Set}$ | Any bijection | Yes, by unique preimages. |
+| $\mathbf{Vect}_{\mathbb{F}}$ | Any linear bijection | Yes, the inverse is linear. |
+| Poset with $a<b$ | $a\to b$ | No comparison $b\le a$ exists. |
+| $\mathbf{Top}$ | $d:D\to I$ | The inverse is discontinuous. |
+| $\mathbf{Ring}$ | $\mathbb{Z}\hookrightarrow\mathbb{Q}$ | The image misses $1/2$. |
+
+Thinness gives both cancellation laws in the third row. The next row uses @prp-mono-grp-top and @prp-epi-top. In the last row, agreement on integers forces agreement on rational numbers because ring maps preserve multiplicative inverses (@exm-epi-rings).
+
+For a bimorphism $f:A\to B$, each of $f\circ g=\operatorname{id}_B$ and $g\circ f=\operatorname{id}_A$ has at most one solution. Even **one** solution to **either** equation would suffice. For instance, if $f\circ g=\operatorname{id}_B$, then
+$$
+f\circ(g\circ f)=f=f\circ\operatorname{id}_A,
+$$
+so monicity gives the other equation. The dual argument uses epicity. All three counterexamples lack such a solution.
+
+
+## A basis is a choice of isomorphism {#sec-iso-basis}
+
+An ordered list $\mathcal{B}=(b_1,\ldots,b_n)$ of vectors of $V$ determines a linear **synthesis map**
+$$
+S_{\mathcal{B}}:\mathbb{F}^n\longrightarrow V,\qquad
+(a_1,\ldots,a_n)\longmapsto\sum_{j=1}^n a_jb_j.
+$$
+Its image is the span of the list. Its kernel consists of all coefficient lists giving relations among the $b_j$. Thus spanning gives surjectivity and linear independence gives injectivity. A basis is exactly a list for which $S_{\mathcal{B}}$ is an isomorphism. Its inverse is the **coordinate map**
+$$
+C_{\mathcal{B}}=S_{\mathcal{B}}^{-1}:V\longrightarrow\mathbb{F}^n,
+\qquad v\longmapsto[v]_{\mathcal{B}}.
+$$
+
+Conversely, an isomorphism $S:\mathbb{F}^n\to V$ supplies the ordered basis $(S(e_1),\ldots,S(e_n))$, and linearity recovers $S$ as its synthesis map. Choosing the basis and choosing the isomorphism are equivalent data.
+
+### Which way do the coordinates move? {#sec-iso-coordinates}
+
+Given another ordered basis $\mathcal{B}'$, first recover the vector from the old coordinates, then read off its new coordinates,
+$$
+[v]_{\mathcal{B}'}
+=(C_{\mathcal{B}'}\circ S_{\mathcal{B}})([v]_{\mathcal{B}}).
+$$ {#eq-iso-change}
+By @prp-fun-matrices this map between coordinate spaces is represented by a unique matrix. Its $j$th column is the new coordinate column of $b_j$, since $S_{\mathcal B}(e_j)=b_j$. Write it as $P_{\mathcal{B}'\leftarrow\mathcal{B}}$, with the **input basis on the right**. Interchanging the bases gives the inverse.
+
+::: {#exm-iso-basis}
+### One vector, two coefficient lists
+
+Over $\mathbb{R}$ take the standard basis $\mathcal E$ and the basis $\mathcal B=(b_1,b_2)$ with $b_1=(1,1)$, $b_2=(1,-1)$. Then
+$$
+P_{\mathcal E\leftarrow\mathcal B}=
+\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+P_{\mathcal B\leftarrow\mathcal E}=
+\frac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+$$
+For $v=(3,1)$ the two decompositions are
+$$
+v=3e_1+e_2=2b_1+b_2,\qquad
+[v]_{\mathcal E}=(3,1),\quad [v]_{\mathcal B}=(2,1).
+$$
+:::
+
+In @fig-iso-basis the solid arrow from the origin to $v$ stays fixed. Count the steps along each broken path. The unit steps in the second picture are longer and point in different directions.
+
+```{python}
+#| label: fig-iso-basis
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
+#| fig-cap: 'Two decompositions of $v$. The first leg consists of three copies of $e_1$ or two copies of $b_1$. The last step is respectively $e_2$ or $b_2$, translated to the end of the first leg.'
+#| fig-alt: 'The same vector runs from the origin to (3,1) in both panels. The first path goes through (3,0) and the second through (2,2). Small step arrows show the two bases.'
+a = sheet(4.87)
+v = np.array([3.,1.])
+for j, (M,name) in enumerate([(E,"e"), (B,"b")]):
+    x = .87 + 5.02*j
+    f = chart((x,1.62),.97)
+    coeff = np.linalg.solve(M,v)
+    k,l = map(int,coeff)
+    u,w = M[:,0],M[:,1]
+    assert np.allclose(k*u+l*w,v)
+    note(a,x+1.57,4.52,["Standard basis","Rotated and scaled basis"][j],10.7,bold=True)
+    for t in range(4):
+        seg(a,f([t,-1.15]),f([t,2.25]),line,.55)
+    for t in range(-1,3):
+        seg(a,f([-.25,t]),f([3.38,t]),line,.55)
+    for i in range(k):
+        arrow(a,f(i*u),f((i+1)*u),sea,lw=1.8,head=10.4)
+    arrow(a,f([0,0]),f(w),rust,"--",1.5,10)
+    arrow(a,f(k*u),f(v),rust,"--",1.65,11)
+    arrow(a,f([0,0]),f(v),ink,lw=1.75,head=11)
+    dot(a,f([0,0]),ink,size=3)
+    note(a,*(f([0,0])+[-.19,-.17]),"$0$",11)
+    note(a,*(f(v)+[.23,.12]),"$v$",13,halo=True)
+    note(a,*(f(.50*u)+([0,-.24] if j==0 else [-.25,.12])),
+         "$"+name+"_1$",12,sea,halo=True)
+    note(a,*(f(.53*w)+([-.23,0] if j==0 else [-.26,-.04])),
+         "$"+name+"_2$",12,rust,halo=True)
+    note(a,*(f(k*u)+([.14,-.27] if j==0 else [.02,.26])),
+         r"$"+str(k)+name+"_1$",12,sea,halo=True)
+    note(a,*(f(k*u+.52*w)+([.28,0] if j==0 else [.23,.18])),
+         "$"+name+"_2$",12,rust,halo=True)
+    note(a,x+1.52,.23,[r"$[v]_{\mathcal{E}}=(3,1)$",r"$[v]_{\mathcal{B}}=(2,1)$"][j],13)
+seg(a,(4.96,.14),(4.96,4.7))
+plt.show()
+```
+
+A **passive** change of coordinates takes $(3,1)$ to $(2,1)$ and describes the same $v$. If we interpret that very matrix $P_{\mathcal B\leftarrow\mathcal E}$ as an **active** transformation, using $\mathcal E$ for both input and output, it moves the endpoint to the different vector $(2,1)$. The entries of the matrix alone do not tell us how its input and output columns are to be read.
+
+## Equality, isomorphism and canonical identification {#sec-iso-canonical}
+
+Equality $A=B$ permits substitution without a comparison map. An isomorphism $f:A\to B$ gives a specific translation. The statement $A\cong B$ says only that some translation exists. For example, how should we answer the question “Which vector of $V$ corresponds to $(1,0)$?”
+
+- For an abstract two-dimensional space, any nonzero vector can be the answer. Extend it to an ordered basis.
+- For $P_1(\mathbb{F})$ written in powers of $t$, the usual coefficient convention picks out the constant polynomial $1$. More generally $(1,t,\ldots,t^n)$ distinguishes a coefficient map $P_n(\mathbb F)\cong\mathbb F^{n+1}$ relative to this polynomial presentation.
+
+There is a different way to describe a vector that works for **every** $V$ without selecting a basis. Recall @prp-cat-vectors. Put $H_V=\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V)$. The mutually inverse functions are
+$$
+\begin{aligned}
+\sigma_V:|V|&\longrightarrow H_V, &v&\longmapsto S_v,\quad S_v(\lambda)=\lambda v,\\
+\varepsilon_V:H_V&\longrightarrow |V|, &S&\longmapsto S(1).
+\end{aligned}
+$$
+Indeed, $S_v(1)=v$ and $S(\lambda)=\lambda S(1)$. So far this is a bijection of underlying sets. Give $H_V$ its pointwise operations, so $(\alpha S+\beta R)(\lambda)=\alpha S(\lambda)+\beta R(\lambda)$. Evaluation at $1$ is then linear and @prp-iso-linear gives an isomorphism of vector spaces
+$$
+V\cong\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V).
+$$
+
+What distinguishes these identifications is how they fit together. For *any* linear $T:V\to W$ the evaluation square of @prp-fun-evaluation commutes in $\mathbf{Set}$,
+$$
+\begin{array}{ccc}
+ H_V&\xrightarrow{\quad T_*\quad}&H_W\\
+ {\scriptstyle\varepsilon_V}\,\big\downarrow\,\phantom{\scriptstyle\varepsilon_V}
+ &&\phantom{\scriptstyle\varepsilon_W}\,\big\downarrow\,{\scriptstyle\varepsilon_W}\\
+ |V|&\xrightarrow{\quad |T|\quad}&|W|.
+\end{array}
+\qquad (T\circ S)(1)=T(S(1)).
+$$
+The corresponding identity for the inverses is $T\circ S_v=S_{T(v)}$.
+
+We use **canonical** here for an identification distinguished by the specified structure, independent of arbitrary auxiliary choices. The word depends on what data are given. It makes no claim that there is only one isomorphism between the two objects. Later, natural transformations will make compatibility across objects such as the evaluation square precise.
+
+## From a quotient to an image {#sec-iso-quotients}
+
+There are two ways a linear map can fail to be a bijection. We can deal with each at a different endpoint.
+
+- For an injection $T:U\to V$, restrict its codomain to $L=\operatorname{im}T$. Then $\widetilde T:U\to L$ is a linear bijection and $T=i_L\circ\widetilde T$ by @eq-mono-image. The two maps have the same values but different targets when $L\ne V$. Only $\widetilde T$ is then invertible.
+- For a surjection $T:V\to W$, @prp-epi-quotient identifies $V/\ker T$ with $W$ by $v+\ker T\mapsto T(v)$. The inverse assigns to $w$ the **whole fibre** $T^{-1}(\{w\})$, which is a single coset. Neither a complement to the kernel nor a choice of one point per fibre is needed.
+
+::: {#thm-iso-first}
+### First isomorphism theorem for vector spaces
+
+For any linear $T:V\to W$ put $K=\ker T$ and $L=\operatorname{im}T$. There is a unique isomorphism
+$$
+\boxed{\ \overline T:V/K\xrightarrow{\ \cong\ }L,\qquad v+K\longmapsto T(v)\ }
+$$
+for which the following composite is $T$,
+$$
+V\xrightarrow{\quad\pi_K\quad}V/K
+ \xrightarrow{\quad\overline T\quad}L
+ \xrightarrow{\quad i_L\quad}W.
+$$ {#eq-iso-first}
+Here $\pi_K(v)=v+K$ and $i_L$ is inclusion.
+:::
+
+::: {.proof}
+The map $\widetilde T:V\to L$ with rule $v\mapsto T(v)$ is onto by construction and still has kernel $K$. Apply @prp-epi-quotient to it. This gives the indicated linear bijection and $\widetilde T=\overline T\circ\pi_K$. Now use @prp-iso-linear and compose with $i_L$. Uniqueness follows by cancelling $i_L$ on the left and $\pi_K$ on the right, since the former is monic and the latter epic.
+:::
+
+The arrows in @eq-iso-first perform three distinct operations. The quotient identifies precisely the vectors with equal images. The isomorphism labels the resulting classes by distinct outputs. The inclusion places those outputs in the specified codomain. The middle arrow is determined by $T$ even when the kernel is nonzero and the image is proper.
+
+### A whole vertical line as one vector {#sec-iso-fibres}
+
+In @sec-epi-plane we met $T:\mathbb{F}^2\to\mathbb{F}^3$ and $N:\mathbb{F}^3\to\mathbb{F}^2$. To keep their types visible, call the composite in the other order $Q=T\circ N$. Over $\mathbb{R}$ it is
+$$
+Q:\mathbb{R}^3\to\mathbb{R}^3,\quad Q(x,y,z)=(x,y,x+y).
+$$
+Its kernel is $K=\mathbb{R}e_3$ and its image is the plane $L=\{(x,y,z)\mid z=x+y\}$. For each pair $(x,y)$ put
+$$
+C_{x,y}=\{(x,y,t)\mid t\in\mathbb R\}=(x,y,0)+K.
+$$
+Follow the circle through @fig-iso-fibres. Both $(1,0,0)$ and $(1,0,2)$ belong to $C_{1,0}$. Its label in $L$ is $(1,0,1)$, the unique point of that vertical line lying on the plane. The open circle at $2e_3$ marks a point of the codomain that $Q$ misses.
+
+
+```{python}
+#| label: fig-iso-fibres
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
+#| fig-cap: 'Read clockwise from the upper left. The quotient map turns each line into one element. The upper right plots these elements in the chart $C_{x,y}\mapsto(x,y)$. The isomorphism sends them to $L$. Inclusion keeps every point fixed and enlarges the target to $\mathbb R^3$.'
+#| fig-alt: 'A solid vertical line through (1,0,0) also contains (1,0,2). Both go to the circle labelled C one zero, then to (1,0,1) in the image plane. The same point appears in the ambient space, where an open circle marks the missed vector twice e three.'
+a = sheet(9.05)
+samples = [((0,0),ink,"s","--"), ((1,0),rust,"o","-"),
+           ((0,1),violet,"^",":"), ((1,1),sea,"D","-.")]
+scale = 1.29
+proj = chart((2.06,5.93),scale,view)
+note(a,2.27,8.75,r"Domain  $\mathbb{R}^3$",11.1,bold=True)
+note(a,7.63,8.75,r"Quotient  $\mathbb{R}^3/K$",11.1,bold=True)
+grid(a,lambda v:proj([*v,0]),n=4,fill=light,edge=ink)
+for (x,y),c,m,ls in samples:
+    seg(a,proj([x,y,-.35]),proj([x,y,2.16]),c,1.65,ls,4)
+    for z in [0,2]:
+        dot(a,proj([x,y,z]),c,m,5)
+note(a,*(proj([0,0,2])+[-.28,.01]),"$K$",12,ink)
+for z in [0,2]:
+    note(a,*(proj([1,0,z])+[.14,0]),f"$(1,0,{z})$",10.8,rust,"left")
+note(a,1.08,4.74,r"$z=0$",10.7)
+# The coordinate square is a chart of cosets, drawn apart from the domain.
+chartK = chart((6.56,5.77),1.98)
+grid(a,chartK,n=4,fill=light,edge=ink)
+for (x,y),c,m,ls in samples:
+    p = chartK([x,y])
+    dot(a,p,c,m,6)
+    lab = r"$C_{0,0}=K$" if (x,y)==(0,0) else "$C_{"+f"{x},{y}"+"}$"
+    note(a,*(p+[0,.31 if y else -.32]),lab,11.8,c)
+# Keep exactly the same projection, scale and four plane points after inclusion.
+for ambient,ox in [(False,7.42),(True,2.06)]:
+    f = chart((ox,1.34),scale,view)
+    F = lambda v:f(embed(v))
+    if ambient:
+        for i,t in enumerate([1.51,1.65,2.32]):
+            end = f(t*np.eye(3)[i])
+            arrow(a,f([0,0,0]),end,ink,lw=.95,head=8,z=.7)
+            note(a,*(end+[(.16,0),(-.15,0),(.05,.18)][i]),"$"+"xyz"[i]+"$",11)
+        dot(a,f([0,0,2]),ink,"o",5,True)
+        note(a,*(f([0,0,2])+[-.35,.02]),r"$2e_3$",11,ink,halo=True)
+    grid(a,F)
+    for v,c,m,ls in samples:
+        dot(a,F(v),c,m,5.6)
+    note(a,*(F([1,0])+[.02,-.35]),r"$(1,0,1)$",11.3,rust,halo=True)
+    if not ambient:
+        note(a,*(F([1,1])+[0,.31]),r"$(1,1,2)$",11.3,sea)
+        note(a,*(F([0,1])+[-.06,.32]),r"$(0,1,1)$",11.3,violet)
+        note(a,*(F([0,0])+[0,-.25]),"$0$",11)
+    note(a,ox+.2,.30,[r"Image  $L$",r"Codomain  $\mathbb{R}^3$"][ambient],11.1,bold=True)
+for p,q,xy,s,verb in [
+    ((4.29,6.78),(5.65,6.78),(4.97,7.12),r"$\pi_K$","Identify"),
+    ((5.65,2.02),(4.29,2.02),(4.97,2.38),r"$i_L$","Include")]:
+    arrow(a,p,q,ink,lw=1.6)
+    note(a,*xy,s,13)
+    note(a,xy[0],p[1]-.34,verb,9.9)
+arrow(a,(7.55,5.04),(7.55,3.83),sea,lw=1.7)
+note(a,7.18,4.45,r"$\overline{Q}$",14,sea)
+note(a,7.83,4.45,"Relabel",10.2,sea,"left")
+plt.show()
+```
+
+The upper right uses the linear coordinates $C_{x,y}\mapsto(x,y)$. For instance, $C_{1,0}+C_{0,1}=C_{1,1}$ becomes ordinary addition of pairs. Under $\overline Q$ the same equation becomes
+$$
+(1,0,1)+(0,1,1)=(1,1,2).
+$$
+The plane $z=0$ and the plane $z=x+y$ each supply one representative per coset. The quotient element $C_{1,0}$ is the entire line in either description. The particular map $Q$ determines the label $(1,0,1)$ without our having to choose either representative plane.
+
+## Automorphisms and symmetries {#sec-iso-automorphisms}
+
+::: {#def-iso-aut}
+### Automorphism
+
+An **automorphism** of $A$ is an isomorphism $A\to A$. In a locally small category put
+$$
+\operatorname{Aut}_{\mathcal C}(A)=
+\{f\in\operatorname{Hom}_{\mathcal C}(A,A)\mid f\text{ is an isomorphism}\}.
+$$
+:::
+
+::: {#prp-iso-aut}
+### The automorphism group
+
+Under composition, $\operatorname{Aut}_{\mathcal C}(A)$ is the group of units of the endomorphism monoid $\operatorname{End}_{\mathcal C}(A)$.
+:::
+
+::: {.proof}
+A group is a monoid in which every element has a two-sided inverse. By @prp-iso-laws the automorphisms contain the identity and are closed under composition and inversion. Associativity is inherited from $\mathcal C$. The unit equations in the monoid of @sec-cat-monoids are exactly the inverse equations for an arrow $A\to A$.
+:::
+
+For an $n$-element set the automorphisms are the permutations, giving the symmetric group $S_n$ after labelling the elements. For $\mathbb F^n$ the matrices of the automorphisms form the **general linear group** $\operatorname{GL}_n(\mathbb F)$ under matrix multiplication.
+
+For the poset of subsets of $\{1,2\}$ ordered by inclusion, an order automorphism fixes the least and greatest elements and may exchange the two singletons. Both possibilities work. If we instead regard the same poset as a thin category, each individual object has only the identity automorphism.
+
+### Which symmetries survive extra structure? {#sec-iso-symmetry}
+
+In the real plane consider the four maps
+$$
+\begin{aligned}
+R(x,y)&=(-y,x), & H(x,y)&=(x,-y),\\
+S(x,y)&=(x+y,y), & D(x,y)&=(2x,y/2).
+\end{aligned}
+$$
+Their determinants are $1,-1,1,1$, respectively. All four are automorphisms of the vector space, and even the unsigned area is the same in all four pictures of @fig-iso-symmetries.
+
+```{python}
+#| label: fig-iso-symmetries
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'Four images of the same unit square. The dotted outline is the starting position. The circle tracks $e_1$ and the square tracks $e_2$. Only the rotation and reflection preserve all lengths and angles.'
+#| fig-alt: 'A quarter-turn and a reflection keep a unit square square. The shear produces a parallelogram. The last transformation gives a rectangle of width two and height one half, on the same scale.'
+a = sheet(6.54)
+cases = [("Rotation", [[0,-1],[1,0]], r"$R$"),
+         ("Reflection", [[1,0],[0,-1]], r"$H$"),
+         ("Shear", [[1,1],[0,1]], r"$S$"),
+         ("Unequal scaling", [[2,0],[0,.5]], r"$D$")]
+for j,(name,mat,letter) in enumerate(cases):
+    M = np.array(mat,dtype=float)
+    assert np.isclose(abs(np.linalg.det(M)),1)
+    cx,cy = 2.48 + 5.02*(j%2), 4.65 - 3.29*(j//2)
+    note(a,cx,cy+1.57,name+"  "+letter,10.7,bold=True)
+    # Centre the union of the original and the transformed square.
+    square = np.array([[0,0],[1,0],[1,1],[0,1]])
+    pts = np.vstack((square, square @ M.T))
+    mid = (pts.min(axis=0)+pts.max(axis=0))/2
+    o = np.array([cx,cy]) - 1.04*mid
+    f, g = chart(o,1.04),chart(o,1.04,M)
+    for k in range(2):
+        v = E[k]
+        arrow(a,f(v*(pts[:,k].min()-.30)),f(v*(pts[:,k].max()+.41)),line,lw=.95,head=8,z=.5)
+    grid(a,g)
+    for p,q in zip(square,np.roll(square,-1,axis=0)):
+        seg(a,f(p),f(q),ink,1.05,":",3)
+    for v,c,m,ls in [(e1,rust,"o","-"),(e2,ink,"s","--")]:
+        arrow(a,o,g(v),c,ls,lw=1.5,head=10.5)
+        dot(a,g(v),c,m,5.3)
+    dot(a,o,ink,size=2.6)
+    note(a,*(o+[-.16,-.16]),"$0$",10.4,halo=True)
+seg(a,(5.,.08),(5.,6.47))
+seg(a,(.32,3.22),(9.68,3.22))
+plt.show()
+```
+
+If morphisms must preserve the Euclidean inner product, a linear automorphism $T$ must satisfy $(Tu)\cdot(Tv)=u\cdot v$. This preserves lengths and angles by the dot product formula. Rotation and reflection satisfy the equation by direct substitution. The shear takes perpendicular unit vectors to $(1,0)$ and $(1,1)$, whose dot product is $1$. The last map keeps the axes perpendicular but doubles one unit length and halves the other. Even preserving the angle between a particular pair of basis vectors is weaker than preserving all angles. For example, $D$ takes the perpendicular vectors $(1,1),(1,-1)$ to vectors with dot product $4-1/4$.
+
+
+## Isomorphisms and functors {#sec-iso-functors}
+
+::: {#prp-iso-preserve}
+### Preservation in either variance
+
+Every functor sends isomorphisms to isomorphisms. For a covariant or contravariant functor $F$ and an isomorphism $f:A\to B$,
+$$
+F(f^{-1})=F(f)^{-1}.
+$$
+:::
+
+::: {.proof}
+Write $g=f^{-1}$. A covariant functor transports the two equations to
+$$
+\begin{aligned}
+F(g)\circ F(f)&=F(g\circ f)=F(\operatorname{id}_A)=\operatorname{id}_{F(A)},\\
+F(f)\circ F(g)&=F(f\circ g)=F(\operatorname{id}_B)=\operatorname{id}_{F(B)}.
+\end{aligned}
+$$
+For a contravariant functor the types are $F(f):F(B)\to F(A)$ and $F(g):F(A)\to F(B)$. Reversing composition gives
+$$
+F(f)\circ F(g)=\operatorname{id}_{F(A)},\qquad
+F(g)\circ F(f)=\operatorname{id}_{F(B)}.
+$$
+In each case uniqueness identifies the inverse.
+:::
+
+Why does this proof work when preservation of monomorphisms and epimorphisms can fail (@sec-mono-functors and @sec-epi-functors)? The inverse is an arrow we can send along with $f$, and both equations survive. A cancellation law must hold against *all* suitable arrows in the target category. Some of these arrows may have no source counterpart.
+
+### Can we reason backwards? {#sec-iso-reflection}
+
+A functor **reflects isomorphisms** if $F(f)$ invertible implies $f$ invertible. The forgetful functor $U:\mathbf{Top}\to\mathbf{Set}$ is faithful because a continuous map is determined by its underlying function. Yet $U(d)$ in @sec-iso-top is a bijection and $d$ has no continuous inverse. Faithfulness can detect an equation between two arrows we have. Here we are missing an arrow.
+
+::: {#prp-iso-reflect}
+### Reflection by a full and faithful functor
+
+A full and faithful functor $F:\mathcal C\to\mathcal D$ reflects isomorphisms.
+:::
+
+::: {.proof}
+Recall @sec-fun-local-tests. Fullness means that each function on Hom-sets $F_{X,Y}$ is surjective, and faithfulness means that each is injective. If $F(f):F(A)\to F(B)$ is invertible, fullness at $(B,A)$ supplies $g:B\to A$ with $F(g)=F(f)^{-1}$. Hence
+$$
+F(g\circ f)=F(\operatorname{id}_A),\qquad
+F(f\circ g)=F(\operatorname{id}_B).
+$$
+Faithfulness at $(A,A)$ and $(B,B)$ gives the two inverse equations.
+:::
+
+For instance, @prp-fun-matrices gives both properties for the matrix functor. An inverse between the coordinate spaces comes from a matrix, and its equations hold as matrix equations.
+
+## Detecting isomorphisms with Hom-functors {#sec-iso-hom}
+
+Fix $f:A\to B$ in a locally small category $\mathcal C$ and suppress the category subscript on $\operatorname{Hom}$. There are two ways to ask for a factorization through $f$,
+$$
+\begin{array}{lll}
+k:X\to B, & f\circ u=k, & u:X\to A,\\
+h:A\to X, & v\circ f=h, & v:B\to X.
+\end{array}
+$$
+For fixed $X$ these are ordinary preimage problems for the functions
+$$
+\begin{aligned}
+f_*:\operatorname{Hom}(X,A)&\longrightarrow\operatorname{Hom}(X,B),
+&u&\longmapsto f\circ u,\\
+f^*:\operatorname{Hom}(B,X)&\longrightarrow\operatorname{Hom}(A,X),
+&v&\longmapsto v\circ f.
+\end{aligned}
+$$ {#eq-iso-hom}
+
+For either function, **injectivity** says that for each right-hand side there is *at most one* solution. **Surjectivity** says there is *at least one*. **Bijectivity** says there is *exactly one*. Chapters 3 and 4 used the first condition twice,
+$$
+\begin{aligned}
+f\text{ monic}&\iff f_*\text{ injective for every }X,\\
+f\text{ epic}&\iff f^*\text{ injective for every }X.
+\end{aligned}
+$$
+These are @thm-mono-hom and @thm-epi-hom. To detect invertibility, we can stay in either one of the two rows and ask for existence as well.
+
+::: {#thm-iso-hom}
+### Two Hom-functor tests for invertibility
+
+For $f:A\to B$ the following conditions are equivalent.
+
+1. $f$ is an isomorphism.
+2. For every $X$, postcomposition $f_*=\operatorname{Hom}(X,f)$ is bijective.
+3. For every $X$, precomposition $f^*=\operatorname{Hom}(f,X)$ is bijective.
+:::
+
+::: {.proof}
+**From an inverse to both bijections.** If $g=f^{-1}$, the unique solutions are
+$$
+u=g\circ k,\qquad v=h\circ g.
+$$
+Composing back with $f$ gives $k$ and $h$, respectively. Conversely, substituting $k=f\circ u$ and $h=v\circ f$ recovers $u$ and $v$. Thus $(f_*)^{-1}=g_*$ and $(f^*)^{-1}=g^*$. These are also applications of @prp-iso-preserve to the two Hom-functors.
+
+**From postcomposition to an inverse.** Which arrow should we factor? We need $g:B\to A$ with $f\circ g=\operatorname{id}_B$. Take $X=B$. Surjectivity of
+$$
+f_*:\operatorname{Hom}(B,A)\longrightarrow\operatorname{Hom}(B,B)
+$$
+gives a preimage $g$ of $\operatorname{id}_B$. Now take $X=A$. The two arrows $g\circ f$ and $\operatorname{id}_A$ in $\operatorname{Hom}(A,A)$ have the same image,
+$$
+f_*(g\circ f)=(f\circ g)\circ f=f=f_*(\operatorname{id}_A).
+$$
+Injectivity at $A$ gives $g\circ f=\operatorname{id}_A$.
+
+**From precomposition to an inverse.** Apply the preceding argument to $f^{\mathrm{op}}$ in $\mathcal C^{\mathrm{op}}$ as in @sec-epi-duality. In the original category, surjectivity of $f^*$ at $X=A$ supplies $g:B\to A$ with $g\circ f=\operatorname{id}_A$. At $X=B$ compare
+$$
+f^*(f\circ g)=f\circ(g\circ f)=f=f^*(\operatorname{id}_B).
+$$
+Injectivity gives $f\circ g=\operatorname{id}_B$.
+:::
+
+Read the solid arrows in @fig-iso-hom first. With a fixed source, postcomposition moves in the direction of $f$. With a fixed target, precomposition moves backwards. The dashed arrows use the *same* inverse $g$ in different positions.
+
+```{python}
+#| label: fig-iso-hom
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
+#| fig-cap: 'Mutually inverse arrows above induce mutually inverse functions below. Each entry inside a box is a morphism. Following a solid arrow and returning along a dashed arrow recovers that morphism.'
+#| fig-alt: 'The arrow f from A to B has inverse g. Postcomposition carries u to f composed with u, and g undoes it. Precomposition carries v on the right to v composed with f on the left. Precomposing with g reverses this.'
+a = sheet(6.6)
+def iso_pair(y, forward, backward, direction=1):
+    left,right = (3.40,6.60) if direction==1 else (6.60,3.40)
+    arrow(a,(left,y+.14),(right,y+.14),sea,lw=1.6)
+    arrow(a,(right,y-.14),(left,y-.14),ink,"--",1.3,10)
+    note(a,5,y+.40,forward,13,sea)
+    note(a,5,y-.43,backward,13,ink)
+for x,s in [(2.97,"$A$"),(7.03,"$B$")]:
+    note(a,x,5.88,s,16)
+iso_pair(5.88,r"$f$",r"$g=f^{-1}$")
+for y,title,ends,entries,s1,s2,direction in [
+    (3.72,"Postcomposition",("X,A","X,B"),(r"$u$",r"$f\circ u$"),r"$f_*$",r"$g_*$",1),
+    (1.24,"Precomposition",("A,X","B,X"),(r"$v\circ f$",r"$v$"),r"$f^*$",r"$g^*$",-1)]:
+    seg(a,(.20,y+1.30),(9.80,y+1.30))
+    note(a,5,y+.96,title,10.3,bold=True)
+    for j,x in enumerate([1.66,8.34]):
+        box(a,x-1.42,y-.75,2.84,1.50,(light,mint)[j])
+        note(a,x,y+.33,r"$\mathrm{Hom}("+ends[j]+")$",12.5)
+        seg(a,(x-1.12,y+.01),(x+1.12,y+.01),line,.8)
+        note(a,x,y-.34,entries[j],13.5,sea if j==(direction==1) else ink)
+    iso_pair(y,s1,s2,direction)
+plt.show()
+```
+
+### A column and a row {#sec-iso-hom-linear}
+
+Let $f$ be the transformation $A$ of @fig-iso-grid with matrix $M=\left(\begin{smallmatrix}2&1\\0&1\end{smallmatrix}\right)$, and fix $X=\mathbb R$. An incoming linear map is determined by a column $c$, the image of $1$. An outgoing functional is given by a row $r$. In these coordinates the two functions and their inverses act by
+$$
+\begin{array}{llll}
+f_*: & c\longmapsto Mc, & g_*: & d\longmapsto M^{-1}d,\\
+f^*: & r\longmapsto rM, & g^*: & s\longmapsto sM^{-1}.
+\end{array}
+$$
+For example, $e_2$ goes to $(1,1)^{\mathsf T}$ as in the figure. The functional $(x,y)\mapsto x-y$ goes to $(x,y)\mapsto (2x+y)-y=2x$. Multiplication by $M^{-1}$ on the correct side recovers the original column or row.
+
+The importance of @thm-iso-hom is the converse. Knowing that the relationships of $A$ with all other objects can be transported reversibly **by $f$** recovers an inverse to $f$ itself. Factoring an identity produced the missing arrow. Uniqueness forced the other equation. This pattern will reappear in proofs about universal properties.
+
+Here a specified $f$ induced the functions. Later we will start with a family of bijections between Hom-sets, compatible with changes of $X$, and ask whether a single isomorphism induces them. The compatibility requirement is central to the Yoneda lemma.
+
+
+## Transporting endomorphisms and recognizing invariants {#sec-iso-transport}
+
+An isomorphism $f:A\to B$ lets us describe an endomorphism $u:A\to A$ entirely on $B$. Starting at $B$, return along $f^{-1}$, apply $u$, then go forward along $f$. This gives the unique $u':B\to B$ satisfying $u'\circ f=f\circ u$,
+$$
+\begin{array}{ccc}
+A&\xrightarrow{\quad u\quad}&A\\
+{\scriptstyle f}\,\big\downarrow\,\phantom{\scriptstyle f}
+&&\phantom{\scriptstyle f}\,\big\downarrow\,{\scriptstyle f}\\
+B&\xrightarrow{\quad u'\quad}&B
+\end{array}
+\qquad u'=f\circ u\circ f^{-1}.
+$$ {#eq-iso-conjugate}
+
+This operation is **conjugation** by $f$. In a locally small category it gives a monoid isomorphism $\Phi_f:\operatorname{End}(A)\to\operatorname{End}(B)$. Indeed, $\Phi_f(\operatorname{id}_A)=\operatorname{id}_B$ and
+$$
+\begin{aligned}
+\Phi_f(v)\circ\Phi_f(u)
+ &=f\circ v\circ(f^{-1}\circ f)\circ u\circ f^{-1}\\
+ &=\Phi_f(v\circ u).
+\end{aligned}
+$$
+Conjugating back by $f^{-1}$ cancels the two outer pairs. In particular $\Phi_f$ restricts to a group isomorphism $\operatorname{Aut}(A)\cong\operatorname{Aut}(B)$.
+
+### Similar matrices {#sec-iso-similarity}
+
+Let $T:V\to V$ be linear, with matrices $M$ in the old basis $\mathcal B$ and $M'$ in the new basis $\mathcal B'$. Choose the matrix that converts **new coordinates to old**,
+$$
+P=P_{\mathcal B\leftarrow\mathcal B'},\qquad
+[v]_{\mathcal B}=P[v]_{\mathcal B'}.
+$$
+For $x'=[v]_{\mathcal B'}$, the old coordinates of $T(v)$ are both $MPx'$ and $PM'x'$. Since $x'$ ranges over the entire coordinate space,
+$$
+MP=PM',\qquad \boxed{M'=P^{-1}MP}.
+$$ {#eq-iso-similarity}
+Such matrices are called **similar**. In @eq-iso-conjugate the arrow going from the old description to the new one is represented by $P^{-1}$.
+
+::: {#exm-iso-similarity}
+### A familiar vector as the first column
+
+Take $T=A$ from @fig-iso-grid with old basis $\mathcal E$ and new basis $\mathcal B$ from @exm-iso-basis. Then
+$$
+M=\begin{pmatrix}2&1\\0&1\end{pmatrix},
+\qquad P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},
+\qquad M'=P^{-1}MP=\begin{pmatrix}2&0\\1&1\end{pmatrix}.
+$$
+We can recover both columns without matrix multiplication. The vector $Ab_1=(3,1)$ is exactly the vector $v=2b_1+b_2$ in @fig-iso-basis. Also $Ab_2=b_2$. Their $\mathcal B$-columns are $(2,1)$ and $(0,1)$.
+:::
+
+In @fig-iso-similarity, travelling horizontally applies $A$. Travelling vertically only changes the coordinates. The two routes starting at the bottom left compute $MPe_1$ and $PM'e_1$.
+
+```{python}
+#| label: fig-iso-similarity
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
+#| fig-cap: 'The square $MP=PM''$ on the first new basis vector. Each small grid is a space of coordinate columns. The two left columns describe $b_1$ and the two right columns describe $Ab_1$.'
+#| fig-alt: 'Bottom left (1,0) goes up by P to (1,1) and right by M to (3,1). Alternatively it goes right by M prime to (2,1) and up by P to (3,1).'
+a=sheet(6.34)
+P = B.copy()
+Mp = np.linalg.solve(P,A@P)
+assert np.allclose(Mp,[[2,0],[1,1]]) and np.allclose(A@P,P@Mp)
+for j,(left,right,tag,op) in enumerate([
+    (P@e1,A@P@e1,r"$\mathcal{E}$","$M$"),
+    (e1,Mp@e1,r"$\mathcal{B}$","$M'$")]):
+    y=4.56-3.78*j
+    note(a,5,y+1.47,tag+" coordinates",10.5,bold=True)
+    for k,v in enumerate([left,right]):
+        x = .60+6.07*k
+        f = chart((x,y),.78)
+        for t in range(4):
+            seg(a,f([t,0]),f([t,1]),line,.75)
+        for t in [0,1]:
+            seg(a,f([0,t]),f([3,t]),line,.75)
+        arrow(a,f([0,0]),f(v),[ink,rust][k],lw=1.55)
+        dot(a,f([0,0]),size=2.7)
+        note(a,*(f(v)+[.09,.27]),"$(%d,%d)$"%tuple(np.rint(v).astype(int)),12,
+             [ink,rust][k],halo=True)
+        note(a,x+1.17,y-.39,[r"$[b_1]",r"$[Ab_1]"][k]+"_{"+tag[1:-1]+"}$",11.8)
+    arrow(a,(3.63,y+.36),(6.12,y+.36),ink,lw=1.5)
+    note(a,4.87,y+.68,op,13)
+for x in [1.77,7.84]:
+    arrow(a,(x,2.24),(x,3.83),sea,"--",1.5,11)
+    note(a,x+.30,3.05,"$P$",13,sea)
+note(a,4.89,3.13,"$MP=PM'$",14)
+plt.show()
+```
+
+### What can distinguish two objects? {#sec-iso-invariants}
+
+An **invariant** of objects is an assignment that takes the same value on isomorphic objects. A difference rules out an isomorphism. Agreement settles the question only for a **complete invariant**, one whose equal values also imply isomorphism.
+
+| Objects | Invariant | Reason |
+|:-----------------|:--------------------|:---------------------------------|
+| Sets | Cardinality | A bijection matches all elements. |
+| Vector spaces over $\mathbb F$ | Dimension | A linear isomorphism takes bases to bases. |
+| Groups | Orders of elements, with multiplicities | Powers and equality are preserved in both directions. |
+| Topological spaces | Connectedness | A homeomorphism transports a separation into disjoint nonempty open sets in either direction. |
+
+The first two invariants are complete in their respective settings under the basis assumptions of @sec-iso-dimension. Cardinality alone is incomplete for groups, as @fig-iso-cycles shows. For the last row, *connected* means that no two disjoint nonempty open sets cover the space.
+
+There are also invariants of an **operator** under change of basis. If $M'=P^{-1}MP$, then $tI-M'=P^{-1}(tI-M)P$. Multiplicativity of the determinant gives
+$$
+\det(tI-M')=\det(tI-M).
+$$
+Thus the characteristic polynomial is unchanged, as are its roots and their multiplicities over any field extension. Setting $t=0$ gives $\det M'=\det M$. More directly, $Mx=\lambda x$ with $x\ne0$ gives $M'(P^{-1}x)=\lambda P^{-1}x$ with $P^{-1}x\ne0$.
+
+For a map between separately based spaces the input and output changes may be independent. Its new matrix has the form $Q^{-1}MP$ when $P,Q$ convert new input and output coordinates to old ones. Even in dimension one, doubling the input basis vector over $\mathbb R$ while keeping the output basis fixed turns the matrix $(1)$ into $(2)$. The cancellation of determinants above depends on using the same basis change at both ends. Likewise lengths and angles require extra geometric structure.
+
+## Comparing embeddings into a fixed object {#sec-iso-subobjects}
+
+Return to the question of @sec-mono-subobjects. Two injections can give different names to exactly the same points. How can we express this without referring to points?
+
+::: {#def-iso-subobject}
+### The same subobject
+
+Two monomorphisms $m:A\to V$ and $n:B\to V$ **represent the same subobject** of $V$ if there exists an isomorphism $u:A\to B$ making the triangle commute,
+$$
+\begin{array}{ccc}
+A&\xrightarrow{\quad u\quad}&B\\
+&{\scriptstyle m}\,\searrow&\big\downarrow{\scriptstyle n}\\
+&&V
+\end{array}
+\qquad n\circ u=m.
+$$ {#eq-iso-subobject}
+A subobject is an equivalence class of monomorphisms into the fixed object under this comparison.
+:::
+
+Such a comparison $u$ is **unique** when it exists. If $n\circ u=m=n\circ u'$, monicity of $n$ gives $u=u'$. Although there may be many isomorphisms between $A$ and $B$, at most one respects these embeddings.
+
+To check the equivalence relation, use $\operatorname{id}_A$ for reflexivity. For symmetry, $n\circ u=m$ implies $m\circ u^{-1}=n$. For transitivity, if $p:C\to V$ and $v:B\to C$ is an isomorphism with $p\circ v=n$, then $p\circ(v\circ u)=m$, and $v\circ u$ is an isomorphism.
+
+::: {#prp-iso-images}
+### Subobjects of a vector space
+
+Two injective linear maps into $V$ represent the same subobject exactly when their images are equal.
+:::
+
+::: {.proof}
+If $m=n\circ u$ with $u$ onto, the values of $m$ run through all the values of $n$. Conversely, if the common image is $L$, the restricted-codomain maps $\widetilde m:A\to L$ and $\widetilde n:B\to L$ are isomorphisms by @sec-iso-quotients. Set
+$$
+u=\widetilde n^{-1}\circ\widetilde m.
+$$
+Then $n\circ u=i_L\circ\widetilde n\circ u=i_L\circ\widetilde m=m$.
+:::
+
+### Two parametrizations of the plane {#sec-iso-plane}
+
+For the plane $L$ given by $z=x+y$ take
+$$
+m(x,y)=(x,y,x+y),\quad n(x,y)=(y,x,x+y),\quad u(x,y)=(y,x).
+$$
+The swap $u$ is its own inverse and $n(u(x,y))=(x,y,y+x)=m(x,y)$. Over $\mathbb R$, @fig-iso-plane shows how the two parameter directions exchange roles. The point $p=(1,1/2,3/2)$ stays fixed.
+
+```{python}
+#| label: fig-iso-plane
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'The same patch of $L$ with two choices of parameters. The solid arrow follows the first parameter and the dashed arrow the second. The marked point has parameters $(1,1/2)$ on the left and $(1/2,1)$ on the right.'
+#| fig-alt: 'Identical views of the plane z equals x plus y. The arrows m of e one and n of e two coincide, as do the other two basis arrows after swapping. Both highlighted parameter pairs reach (1, one half, three halves).'
+a = sheet(4.65)
+swap = np.array([[0,1],[1,0]])
+target = np.array([1.,.5])
+for j,(name,M) in enumerate([("m",E),("n",swap)]):
+    x = 2.25 + 5.01*j
+    f = chart((x,1.08),1.79,view)
+    F = lambda v:f(embed(M@v))
+    params = M@target
+    assert np.allclose(embed(M@params),[1.,.5,1.5])
+    grid(a,F)
+    note(a,x+.20,4.29,["$m(x,y)=(x,y,x+y)$","$n(x,y)=(y,x,x+y)$"][j],12.2)
+    for k,(v,col,ls) in enumerate([(e1,ink,"-"),(e2,sea,"--")]):
+        arrow(a,F([0,0]),F(v),col,ls,1.85,11)
+        side = 1 if (M@v)[0] else -1
+        note(a,*(F(v)+[.08*side,-.30]),"$"+name+"(e_"+str(k+1)+")$",11.6,col,halo=True)
+    dot(a,F([0,0]),ink,size=3)
+    note(a,*(F([0,0])+[0,-.22]),"$0$",11)
+    dot(a,F(params),rust,"o",6)
+    note(a,*(F(params)+[.25,.25]),"$p$",13,rust)
+    note(a,x+.12,.35,[r"$m(1,1/2)=p$",r"$n(1/2,1)=p$"][j],12,rust)
+seg(a,(5.,.13),(5.,4.51))
+plt.show()
+```
+
+The two coordinate axes in $\mathbb{F}^2$ give the opposite example. Their parametrizations $s\mapsto(s,0)$ and $s\mapsto(0,s)$ have the very same domain. Their images are different lines. Swapping the **ambient** coordinates carries one line to the other, whereas @eq-iso-subobject fixes the ambient object and changes only the parameters.
+
+## Central synthesis {#sec-iso-synthesis}
+
+For $f:A\to B$, take every object $X$ in the Hom-set column. The categorical laws hold in any category. The Hom-set formulations assume local smallness.
+
+| Property | Categorical test | Hom-set test | In sets and vector spaces |
+|:--------------|:---------------------|:---------------------|:-----------------|
+| Monic | Cancel a common last $f$ | $f_*$ injective | Injective |
+| Epic | Cancel a common first $f$ | $f^*$ injective | Surjective |
+| Isomorphism | A two-sided inverse exists | Either family bijective | Bijective |
+
+The last row asks for existence and uniqueness of factorizations in one direction. The first two together give uniqueness in both directions. These conditions are equivalent precisely in balanced categories.
+
+An isomorphism specifies how to move calculations between objects. A basis specifies such a map from a coordinate space. An automorphism gives a symmetry of one object. Equality needs no choice of comparison, while a canonical identification is distinguished by the given data. Every functor carries an inverse to the inverse of the transported arrow.
+
+
+## Exercises {#sec-iso-exercises}
+
+Use a fixed field $\mathbb F$ unless another field is specified. Coordinates denote columns, often written as tuples. In categorical exercises involving Hom-sets assume local smallness. For each proposed inverse, justify both inverse equations or cite a result that supplies them.
+
+### Linear maps, bases and quotients {#sec-iso-ex-linear}
+
+::: {#exr-iso-sampling}
+### Recovering a polynomial from three readings
+
+Consider the linear map
+$$
+E:P_2(\mathbb F)\longrightarrow\mathbb F^3,\qquad
+p\longmapsto(p(0),p(1),p(-1)).
+$$
+Determine exactly when $E$ is invertible and find its inverse on $(r,s,t)$. In the exceptional case, find the kernel and image. Recall that characteristic two means $1+1=0$ in the field.
+:::
+
+::: {#exr-iso-shifts}
+### A finite sum with no uniform bound
+
+On $\mathbb F[t]$ take $R,L$ from @sec-iso-shifts and write $I$ for the identity. Show that $I-R$ is injective but misses $1$. Prove that $I-L$ is invertible by constructing its inverse as a sum of powers of $L$. Explain why the sum makes sense on every polynomial even though no fixed power of $L$ kills all polynomials.
+:::
+
+::: {#exr-iso-bases}
+### Matching two ordered bases
+
+Construct the unique real linear map $F:P_1(\mathbb R)\to\mathbb R^2$ taking $1+t$ to $(1,1)$ and $t$ to $(1,-1)$. Determine $F(a+bt)$ and $F^{-1}(x,y)$. Find the matrix of $F$ first in these paired bases, then in the monomial and standard bases. Why can the two matrices differ?
+:::
+
+::: {#exr-iso-line}
+### Which point represents a line?
+
+Let $T:\mathbb R^2\to\mathbb R^2$ be $T(x,y)=(x-y,2x-2y)$. Find $K=\ker T$ and $L=\operatorname{im}T$. Sketch the fibre $C_s$ over $(s,2s)$ and write the isomorphism $\mathbb R^2/K\to L$ and its inverse.
+
+For each $s$, find the point of $C_s$ on the horizontal axis and the point of $C_s$ closest to the origin. Prove your minimum is unique. Which of these constructions uses the Euclidean inner product? Which is needed to define the inverse on $L$?
+:::
+
+### Inverses and symmetries {#sec-iso-ex-algebra}
+
+::: {#exr-iso-overlap}
+### Two overlapping composites
+
+Suppose $A\xrightarrow{f}B\xrightarrow{g}C\xrightarrow{h}D$ and both $g\circ f$ and $h\circ g$ are isomorphisms. Construct a left and a right inverse of $g$ and prove directly that they agree. Deduce that $f,g,h$ and $h\circ g\circ f$ are all isomorphisms. Would invertibility of $g\circ f$ alone force $g$ to be invertible?
+:::
+
+::: {#exr-iso-monoid}
+### Two sources of bimorphisms
+
+Give a noninvertible bimorphism in the category of the poset $0<1$. Then let $M=\mathbb Z\times\mathbb N_0$ under componentwise addition, where $\mathbb N_0=\{0,1,\ldots\}$. In $\mathcal B M$, find all monomorphisms, epimorphisms and isomorphisms. Give a noninvertible bimorphism in this category too. How does the obstruction to inversion differ?
+:::
+
+::: {#exr-iso-finite}
+### An endomorphism with finitely many competitors
+
+Suppose $\operatorname{End}(A)$ is finite. Prove that a monic endomorphism of $A$ is invertible, and deduce the dual statement for epic endomorphisms. Use the fact that an injection of a finite set into itself is surjective. Does every category with finitely many arrows have to be balanced?
+:::
+
+::: {#exr-iso-groups}
+### Automorphisms of two groups of order four
+
+Determine $\operatorname{Aut}(C_4)$ and $\operatorname{Aut}(C_2\times C_2)$ up to group isomorphism, using the groups of @fig-iso-cycles. For the second group, decide which permutations of its three nonzero elements preserve addition after fixing zero.
+:::
+
+### Functors and Hom-sets {#sec-iso-ex-functors}
+
+::: {#exr-iso-autfun}
+### What does a functor do to symmetries?
+
+Using the functor axioms, prove that a covariant functor $F:\mathcal C\to\mathcal D$ induces a group homomorphism
+$$
+\operatorname{Aut}_{\mathcal C}(A)\longrightarrow
+\operatorname{Aut}_{\mathcal D}(F(A)),\qquad u\longmapsto F(u).
+$$
+Show it is an isomorphism if $F$ is full and faithful. For a contravariant functor $G$, explain how inserting an inverse in the assignment gives a group homomorphism.
+:::
+
+::: {#exr-iso-forget}
+### Reflection without fullness
+
+Consider the underlying-set functors on $\mathbf{Vect}_{\mathbb F}$ and on $\mathbf{Top}$. Prove both are faithful and neither is full. Decide which reflects isomorphisms. Give an explicit missing function in each case.
+:::
+
+::: {#exr-iso-diagonal}
+### Neither, one or many solutions
+
+Let $i:\mathbb F\to\mathbb F^2$ send $t$ to $(t,t)$. For $X=\mathbb F$, compute $i_*$ and $i^*$ in coordinates. Find every preimage under $i_*$ of the columns $(1,0)$ and $(1,1)$. Find every preimage under $i^*$ of the identity on $\mathbb F$. Explain which factorization problems have no solution, a unique solution or more than one.
+:::
+
+::: {#exr-iso-probes}
+### Can a single source certify an inverse?
+
+Let $f:A\to B$. Suppose there are arrows
+$$
+A\xrightarrow{a}X\xrightarrow{p}A,\quad p\circ a=\operatorname{id}_A,
+\qquad
+B\xrightarrow{b}X\xrightarrow{q}B,\quad q\circ b=\operatorname{id}_B.
+$$
+Assume only that $f_*:\operatorname{Hom}(X,A)\to\operatorname{Hom}(X,B)$ is bijective for this $X$. Construct an inverse of $f$. Start by factoring $q$ and then compare two arrows out of $X$ using injectivity. Explain why $X=A\times B$ with its usual vector space operations works for any two vector spaces.
+:::
+
+### Comparing descriptions {#sec-iso-ex-structure}
+
+::: {#exr-iso-choices}
+### An identification without a preferred basis
+
+Let $V$ be a nonzero finite-dimensional real vector space. Could an ordered basis of $V$ be fixed term by term by every automorphism of $V$? What does this say about choosing a coordinate map from the vector space structure alone?
+
+Now put $H_V=\operatorname{Hom}_{\mathbf{Vect}_{\mathbb R}}(\mathbb R,V)$ with pointwise operations. For $c\in\mathbb R$ define $\eta^c_V(v)(t)=ctv$. Determine when $\eta^c_V:V\to H_V$ is an isomorphism. Which $c$ make $T\circ\eta^c_V(v)=\eta^c_W(Tv)$ for every linear $T:V\to W$? Which give evaluation at $1$ as inverse?
+:::
+
+::: {#exr-iso-spectral}
+### How much does a spectrum tell us?
+
+In standard coordinates on $\mathbb R^2$ take
+$$
+M=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+\mathcal B'=((1,1),(0,1)).
+$$
+Compute the matrix $M'$ in $\mathcal B'$ and check it on the first new basis vector. Compare $M$ with $I_2$. Do they have the same characteristic polynomial? Are they similar? Use the subspace of fixed vectors to justify the latter answer.
+:::
+
+::: {#exr-iso-embed}
+### Changing parameters or changing the plane?
+
+Over $\mathbb F$, let $m(x,y)=(x,y,x+y)$ and consider
+$$
+n(a,b)=(a+b,b,a+2b),\qquad j(a,b)=(a,b,a).
+$$
+Check that all three maps are injective. For each of $n,j$, decide whether it represents the same subobject as $m$. Whenever possible, find the unique invertible parameter change making the triangle commute. Explain why comparing only the domains would be inconclusive.
+:::
+
+::: {#exr-iso-descend}
+### When does a symmetry descend to the quotient?
+
+Let $U:V\to V$ be a linear automorphism and $K\subseteq V$ a subspace with $U(K)\subseteq K$. Show that
+$$
+\widehat U:V/K\to V/K,\qquad v+K\longmapsto Uv+K
+$$
+is well-defined, linear and surjective. Prove that it is invertible exactly when $U(K)=K$. Why does finite-dimensionality of $K$ suffice? Give a counterexample for infinite-dimensional $K$ by taking a basis $(e_j)_{j\in\mathbb Z}$, shifting $e_j$ to $e_{j+1}$ and choosing a suitable $K$.
+:::
+
+{{< pagebreak >}}
+
+
+## Solutions {#sec-iso-solutions}
+
+### Linear maps, bases and quotients {#sec-iso-sol-linear}
+
+::: {.solution}
+### @exr-iso-sampling
+
+Write $p(z)=a+bz+cz^2$. The readings require
+$$
+a=r,\qquad a+b+c=s,\qquad a-b+c=t.
+$$
+If $2\ne0$ in $\mathbb F$, subtraction and addition of the last two equations give the unique solution
+$$
+E^{-1}(r,s,t)=r+\frac{s-t}{2}z+\left(\frac{s+t}{2}-r\right)z^2.
+$$
+These coefficients give the prescribed readings, so $E$ is bijective and its inverse linear.
+
+In characteristic two, $-1=1$. The last two readings coincide and $a=r$, $b+c=s-r$ are the only constraints. Every $(r,s,s)$ occurs, for instance from $r+(s-r)z$. The kernel consists of polynomials with $a=0$ and $b=-c$, so $\ker E=\mathbb F(z^2-z)$. This polynomial is nonzero as a formal polynomial even if it vanishes on the whole field.
+:::
+
+::: {.solution}
+### @exr-iso-shifts
+
+We have $(I-R)p=(1-t)p$. For $p\ne0$ the product has degree $\deg p+1$, so it is nonzero and cannot equal $1$. Thus the kernel is zero and $1$ is missed.
+
+For $p$ of degree at most $d$ put $S(p)=\sum_{j=0}^d L^jp$. Increasing $d$ only adds zeros since $L^{d+1}p=0$. This also defines $S(0)=0$. Taking a common degree bound for any two polynomials shows that $S$ is linear. On polynomials of degree at most $d$, $L$ preserves that space and
+$$
+(I-L)\sum_{j=0}^d L^j=I-L^{d+1}
+=\left(\sum_{j=0}^d L^j\right)(I-L).
+$$
+Both products act as the identity there, so $S=(I-L)^{-1}$ on all polynomials. For every $d$ we have $L^d(t^d)=1$, ruling out a uniform vanishing power.
+:::
+
+::: {.solution}
+### @exr-iso-bases
+
+The unique expansion $a+bt=a(1+t)+(b-a)t$ verifies the first basis claim. The target basis is the one in @exm-iso-basis. The extension determined by the two images is
+$$
+F(a+bt)=a(1,1)+(b-a)(1,-1)=(b,2a-b).
+$$
+Solving the two coordinates uniquely gives $F^{-1}(x,y)=(x+y)/2+xt$. In the paired bases each basis vector goes to its namesake, giving $I_2$. In monomial and standard coordinates the columns are $F(1)=(0,2)$ and $F(t)=(1,-1)$, giving
+$$
+\begin{pmatrix}0&1\\2&-1\end{pmatrix}.
+$$
+The first matrix means that the two coefficient lists agree. The map itself cannot be the identity of either space since its endpoints differ.
+:::
+
+::: {.solution}
+### @exr-iso-line
+
+Writing $s=x-y$ gives $K=\mathbb R(1,1)$, $L=\mathbb R(1,2)$ and $C_s=(s,0)+K$. The isomorphism sends $C_s$ to $(s,2s)$, and its inverse sends $(s,2s)$ to $C_s$. Every $s$ occurs, and the first coordinate recovers it uniquely.
+
+On $C_s$ write $(x,y)=(s+t,t)$. Setting $t=0$ gives the unique point $(s,0)$ on the horizontal axis. The squared Euclidean norm is
+$$
+(s+t)^2+t^2=2(t+s/2)^2+s^2/2.
+$$
+The unique minimizer is $t=-s/2$, giving $(s/2,-s/2)$. This second rule uses the inner product. The first uses a specified coordinate axis. Neither is needed to recover the coset. In @fig-iso-shortest the two different points on $C_2$ have just one image.
+:::
+
+```{python}
+#| label: fig-iso-shortest
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'Two choices of representative in the fibre $C_2$. The perpendicular from the origin reaches $(1,-1)$. The horizontal axis meets the line at $(2,0)$. Both points map to $(2,4)$.'
+#| fig-alt: 'Parallel lines x minus y equal to zero, one and two map to three points on the line y equals twice x. The nearest point on the last fibre is the foot of the perpendicular from zero.'
+a = sheet(4.98)
+f = chart((1.63,2.50),.82)
+g = chart((6.82,.85),.82)
+for p,xb,yb in [(f,(-1.65,3.10),(-2.36,2.19)),(g,(-.85,3.29),(-.70,4.59))]:
+    arrow(a,p([xb[0],0]),p([xb[1],0]),ink,lw=.9,head=8)
+    arrow(a,p([0,yb[0]]),p([0,yb[1]]),ink,lw=.9,head=8)
+    note(a,*(p([xb[1],0])+[.13,0]),"$x$",11)
+    note(a,*(p([0,yb[1]])+[0,.17]),"$y$",11)
+    note(a,*(p([0,0])+[-.19,.13]),"$0$",11,halo=True)
+seg(a,g([-.28,-.56]),g([2.31,4.62]),sea,1.3)
+note(a,*g([2.53,4.48]),"$L$",12,sea)
+for s,c,m,ls in [(0,ink,"s","--"),(1,sea,"^",":"),(2,rust,"o","-")]:
+    lo,hi = max(-2.13,-1.47-s), min(1.95,2.86-s)
+    seg(a,f([s+lo,lo]),f([s+hi,hi]),c,1.45,ls)
+    note(a,*(f([s+hi,hi])+[.02,.23]),["$K$","$C_1$","$C_2$"][s],11.6,c,halo=True)
+    dot(a,g([s,2*s]),c,m,5.5)
+    if s:
+        note(a,*(g([s,2*s])+[.14,-.12]),f"$({s},{2*s})$",11.6,c,"left")
+o,foot,axis = np.zeros(2),np.array([1.,-1.]),np.array([2.,0.])
+arrow(a,f(o),f(foot),violet,lw=1.6)
+for p,q in [([.84,-.84],[1,-.68]),([1,-.68],[1.16,-.84])]:
+    seg(a,f(p),f(q),violet,1.)
+for v in [foot,axis]:
+    assert np.allclose(np.array([[1.,-1.],[2.,-2.]])@v,[2.,4.])
+    dot(a,f(v),rust,size=5.5,hollow=np.array_equal(v,axis))
+note(a,*(f(foot)+[.36,-.37]),"$(1,-1)$",11.8,rust,halo=True)
+note(a,*(f(axis)+[.27,-.32]),"$(2,0)$",11.8,rust,halo=True)
+arrow(a,(4.56,2.47),(5.85,2.47),ink,lw=1.6)
+note(a,5.2,2.80,"$T$",14)
+plt.show()
+```
+
+### Inverses and symmetries {#sec-iso-sol-algebra}
+
+::: {.solution}
+### @exr-iso-overlap
+
+Write $p=(g\circ f)^{-1}:C\to A$ and $q=(h\circ g)^{-1}:D\to B$. Then $\ell=q\circ h:C\to B$ satisfies $\ell\circ g=\operatorname{id}_B$, while $r=f\circ p:C\to B$ satisfies $g\circ r=\operatorname{id}_C$. Consequently
+$$
+\ell=\ell\circ(g\circ r)=(\ell\circ g)\circ r=r.
+$$
+This common arrow is $g^{-1}$. Now $f=g^{-1}\circ(g\circ f)$ and $h=(h\circ g)\circ g^{-1}$ are composites of isomorphisms. Their composite with $g$ in the given order is also invertible by @prp-iso-laws. For the last question, take $f=T$ and $g=N$ from @eq-epi-nt. Then $g\circ f$ is an identity, but $g(e_3)=g(0)$.
+:::
+
+::: {.solution}
+### @exr-iso-monoid
+
+The comparison $0\to1$ cancels on both sides by thinness, and there is no arrow $1\to0$. In $M$ both components allow additive cancellation, so every $(m,n)$ is monic and epic. An inverse would have to be $(-m,-n)$, which belongs to $M$ exactly when $n=0$. Thus $(0,1)$ is a noninvertible bimorphism. Here there are many arrows of the required type $*\to *$, but none solves the inverse equations for $(0,1)$.
+:::
+
+::: {.solution}
+### @exr-iso-finite
+
+If $f:A\to A$ is monic, postcomposition by $f$ is an injection $\operatorname{End}(A)\to\operatorname{End}(A)$. Finiteness makes it onto. Choose $g$ mapping to $\operatorname{id}_A$. Then $f\circ g=\operatorname{id}_A$ and $f\circ(g\circ f)=f\circ\operatorname{id}_A$, so monicity gives $g\circ f=\operatorname{id}_A$. Reversing arrows keeps the endomorphism set finite and turns epic into monic. This proves the dual assertion.
+
+The poset $0<1$ has only three arrows including its identities and is unbalanced by @exr-iso-monoid. The argument for an endomorphism used an injection from a finite set to *itself*.
+:::
+
+::: {.solution}
+### @exr-iso-groups
+
+The image of $[1]$ determines a homomorphism out of $C_4$. Its possible images under an automorphism are the order-four elements $[1]$ and $[3]$. They give the identity and negation. Negation has order two under composition, so $\operatorname{Aut}(C_4)\cong C_2$.
+
+In $C_2\times C_2$ each nonzero element added to itself gives zero, and the sum of any two different nonzero elements is the third. Every permutation of the three nonzero elements preserves these rules and also addition of zero when extended to fix zero. Conversely an automorphism fixes zero and permutes the rest. Restriction therefore gives a bijection onto $S_3$ respecting composition, hence a group isomorphism.
+:::
+
+
+### Functors and Hom-sets {#sec-iso-sol-functors}
+
+::: {.solution}
+### @exr-iso-autfun
+
+For an automorphism $u$ the two composites of $F(u)$ with $F(u^{-1})$ equal $F(\operatorname{id}_A)=\operatorname{id}_{F(A)}$. Thus the assignment lands in the automorphism group. It preserves the group operation since $F(v\circ u)=F(v)\circ F(u)$ and preserves the identity by the other functor axiom.
+
+Faithfulness makes the assignment injective. For an automorphism $w$ of $F(A)$, fullness supplies $u:A\to A$ with $F(u)=w$. By @prp-iso-reflect this $u$ is invertible. This proves surjectivity on automorphisms, and a bijective group homomorphism is an isomorphism.
+
+For contravariant $G$, put $\psi(u)=G(u^{-1})$. These values are automorphisms by @prp-iso-preserve. The two reversals cancel,
+$$
+\psi(v\circ u)=G(u^{-1}\circ v^{-1})
+=G(v^{-1})\circ G(u^{-1})=\psi(v)\circ\psi(u).
+$$
+The identity again goes to the identity.
+:::
+
+::: {.solution}
+### @exr-iso-forget
+
+For fixed endpoints, equality of the underlying functions means equality of the maps in either category, proving faithfulness. The constant function with value $1$ on $\mathbb F$ is absent from the image of the linear endomorphisms because it moves zero. The function $I\to D$ fixing both points in @sec-iso-top is absent from the continuous maps because the singleton $\{0\}$ has nonopen inverse image. Thus neither functor is full.
+
+If the underlying function of a linear map is invertible, the map is bijective and @prp-iso-linear gives a linear inverse. This proves reflection. In $\mathbf{Top}$ the continuous $d:D\to I$ has an invertible underlying function, yet the missing function just described is its only possible inverse.
+:::
+
+::: {.solution}
+### @exr-iso-diagonal
+
+Identify an endomorphism of $\mathbb F$ with the scalar by which it multiplies. An arrow $\mathbb F\to\mathbb F^2$ is a column and an arrow $\mathbb F^2\to\mathbb F$ is a row. Then
+$$
+i_*:c\longmapsto\begin{pmatrix}c\\c\end{pmatrix},
+\qquad i^*:(a,b)\longmapsto a+b.
+$$
+There is no preimage of $(1,0)$ and the unique preimage of $(1,1)$ is $1$. Thus postcomposition is injective but fails surjectivity. Precomposition is onto, and every row $(a,1-a)$ maps to the identity. For example, $(1,0)$ and $(0,1)$ are distinct solutions over every field. Thus existence here does not force uniqueness.
+:::
+
+::: {.solution}
+### @exr-iso-probes
+
+Surjectivity at $X$ gives $s:X\to A$ with $f\circ s=q$. Set $g=s\circ b:B\to A$. Then $f\circ g=q\circ b=\operatorname{id}_B$.
+
+We may only use injectivity on arrows with source $X$. To compare $g\circ f$ with $\operatorname{id}_A$, first precompose both by $p$. We obtain
+$$
+f\circ(g\circ f\circ p)=(f\circ g)\circ f\circ p=f\circ p.
+$$
+Injectivity gives $g\circ f\circ p=p$. Precomposing with $a$ and using $p\circ a=\operatorname{id}_A$ gives $g\circ f=\operatorname{id}_A$.
+
+For vector spaces put $a(v)=(v,0)$, $b(w)=(0,w)$ and use the coordinate projections $p(v,w)=v$, $q(v,w)=w$. All four maps are linear and satisfy the required identities. Thus a bijective test at this single source suffices.
+:::
+
+### Comparing descriptions {#sec-iso-sol-structure}
+
+::: {.solution}
+### @exr-iso-choices
+
+The automorphism $-\operatorname{id}_V$ moves every nonzero vector of a real vector space. It therefore fixes no ordered basis term by term. A coordinate map invariant under all automorphisms would select such a basis by taking the inverse images of the standard vectors. The abstract vector space alone cannot distinguish this choice.
+
+The map $\eta^c_V$ is $v\mapsto S_{cv}$, the composite of scalar multiplication by $c$ with the evaluation isomorphism's inverse. It is an isomorphism precisely for $c\ne0$, since $V$ is nonzero. Its inverse then sends $S$ to $S(1)/c$. For every $c$, including zero,
+$$
+(T\circ\eta^c_V(v))(t)=T(ctv)=ctT(v)=\eta^c_W(Tv)(t).
+$$
+Evaluation at $1$ returns $cv$, so it is the inverse exactly for $c=1$. Compatibility across all maps permits several isomorphisms here. The normalization at $1$ singles out one of them.
+:::
+
+::: {.solution}
+### @exr-iso-spectral
+
+The columns of $P$ are the new basis vectors in standard coordinates. Hence
+$$
+P=\begin{pmatrix}1&0\\1&1\end{pmatrix},\qquad
+P^{-1}=\begin{pmatrix}1&0\\-1&1\end{pmatrix},\qquad
+M'=P^{-1}MP=\begin{pmatrix}2&1\\-1&0\end{pmatrix}.
+$$
+Indeed, $M(1,1)^{\mathsf T}=(2,1)^{\mathsf T}$ and $(2,1)=2(1,1)-(0,1)$, giving the first column $(2,-1)$.
+
+Both $M$ and $I_2$ have characteristic polynomial $(t-1)^2$. However, the fixed vectors of $M$ satisfy $y=0$, whereas $I_2$ fixes the whole plane. If $B=P^{-1}MP$, the invertible $P$ carries $\ker(B-I_2)$ bijectively to $\ker(M-I_2)$, since $PB=MP$. The different dimensions therefore rule out similarity.
+:::
+
+::: {.solution}
+### @exr-iso-embed
+
+For $m$ and $j$ the first two coordinates recover the parameters. For $n$, if the first two coordinates are $(x,y)$ then $b=y$ and $a=x-y$. Thus all three maps are injective. Substitution gives
+$$
+n(x-y,y)=(x,y,x+y)=m(x,y).
+$$
+The required $u(x,y)=(x-y,y)$ has inverse $(a,b)\mapsto(a+b,b)$. Monicity of $n$ gives uniqueness. The point $m(0,1)=(0,1,1)$ lies outside the image of $j$, whose third coordinate must equal its first. No comparison for $j$ is possible. The domains of all three arrows are equal, so even equality of domains cannot decide the question.
+:::
+
+::: {.solution}
+### @exr-iso-descend
+
+If $v-w\in K$, then $Uv-Uw=U(v-w)\in K$. Thus the value of $\widehat U$ is independent of the representative. Linearity follows by applying $U$ to a linear combination of representatives. Every $w+K$ is the image of $U^{-1}w+K$, so $\widehat U$ is onto.
+
+A coset $v+K$ maps to zero precisely when $Uv\in K$. Hence
+$$
+\ker\widehat U=U^{-1}(K)/K.
+$$
+This quotient makes sense because $K\subseteq U^{-1}(K)$. The kernel is zero exactly when $U^{-1}(K)=K$, equivalently $U(K)=K$ since $U$ is bijective. In that case $U^{-1}$ also induces a map on the quotient and the two induced maps are inverses.
+
+If $K$ is finite-dimensional, $U|_K$ is injective and $\dim U(K)=\dim K$. The inclusion then forces equality. For the bilateral shift on finite sums of $e_j$, $j\in\mathbb Z$, take $K=\operatorname{span}\{e_j\mid j\ge0\}$. The inverse shift exists on $V$, but $U(K)$ is spanned by the $e_j$ with $j\ge1$. The nonzero coset $e_{-1}+K$ maps to zero. This also shows exactly why the inverse shift fails to induce an inverse on the quotient.
+:::
+
+## Mastery checklist and outlook {#sec-iso-outlook}
+
+### Mastery checklist {#sec-iso-mastery}
+
+- [ ] State both inverse equations with their endpoints. Prove uniqueness and reverse a composite.
+- [ ] Derive the square matrix tests and explain where the shift examples escape them.
+- [ ] Distinguish a bimorphism from an isomorphism and explain each of the three counterexamples.
+- [ ] Construct an isomorphism from paired bases and distinguish a coordinate change from an active map.
+- [ ] Explain which data distinguish a coefficient map, evaluation at $1$ and the induced map on cosets.
+- [ ] Factor any linear map through its quotient and image. Identify the whole fibre that represents one output.
+- [ ] Recognize automorphisms as units, transport an endomorphism and justify the direction of $P$ in a similarity formula.
+- [ ] Prove preservation by functors and locate the separate uses of fullness and faithfulness in reflection.
+- [ ] Recover an inverse by factoring an identity in either Hom-functor test.
+- [ ] Decide whether two embeddings admit an isomorphism compatible with the specified ambient object.
+
+### What does one inverse equation give us? {#sec-iso-next}
+
+Return to the pair from @eq-epi-nt over our fixed field,
+$$
+\begin{aligned}
+T:\mathbb F^2&\longrightarrow\mathbb F^3,& T(x,y)&=(x,y,x+y),\\
+N:\mathbb F^3&\longrightarrow\mathbb F^2,& N(x,y,z)&=(x,y).
+\end{aligned}
+$$
+Neither map is an isomorphism between these spaces. Yet
+$$
+N\circ T=\operatorname{id}_{\mathbb F^2},\qquad
+T\circ N=Q\ne\operatorname{id}_{\mathbb F^3}.
+$$
+The second composite fixes the plane $z=x+y$ pointwise and sends $e_3$ to zero. The first equation alone implies
+$$
+Q^2=T\circ(N\circ T)\circ N=T\circ N=Q.
+$$
+Thus the round trip that fails to be an identity is still a projection.
+
+When does a monomorphism admit a left inverse, and when does an epimorphism admit a right inverse? How does the choice of such an inverse determine a projection and a direct-sum decomposition? Which features of vector spaces make these choices possible? **Chapter 6 — Sections, Retractions and Split Morphisms** takes up these questions.
+
