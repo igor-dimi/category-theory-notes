@@ -8,7 +8,11 @@ All drawing code is included here. Run the cells in order.
 
 ```{=html}
 <style>
-[id^="fig-epi-"] figure img { max-width: 100%; height: auto; }
+[id^="fig-epi-"] figure img { width: 100%; max-width: 46rem; height: auto; }
+.glightbox-container .gslide-image img[src*="fig-epi-"] {
+  width: min(88vw, 64rem);
+  object-fit: contain;
+}
 @media (max-width: 64rem) {
   section[id^="sec-epi-"] span.math.display {
     display: block;
@@ -54,9 +58,16 @@ $$
 ```{python}
 #| label: epi-drawing-tools
 #| include: false
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
+from matplotlib_inline.backend_inline import set_matplotlib_formats
+
+# Quarto sets the figure format for the current rendering target.
+# Use native PDF on the LaTeX route and scalable SVG for the web.
+set_matplotlib_formats("pdf" if os.environ.get("QUARTO_FIG_FORMAT") == "pdf"
+                       else "svg", bbox_inches=None)
 
 ink, sea, rust = "#172F46", "#00675F", "#98441D"
 light, mint, line = "#F2F6FA", "#EAF6F3", "#B6C7D1"
@@ -89,12 +100,45 @@ def seg(a, p, q, col=line, lw=1, style="-", layer=2):
 
 def dot(a, p, col=ink, mark="o", size=5.2):
     a.plot(*p, marker=mark, ms=size, color=col, zorder=6, clip_on=False)
+
+# All linked drawings use the same colours and a common isotropic page scale.
+def chart(origin, scale):
+    return lambda x, y: np.array(origin) + scale*np.array([x, y])
+
+def patch2(a, f, bounds=(0, 1, 0, 1), colour=sea, fill=mint, n=4, lw=1.1):
+    """Image of a rectangular grid under a map into page coordinates."""
+    l, r, b, t = bounds
+    corners = [f(l,b), f(r,b), f(r,t), f(l,t)]
+    a.add_patch(Polygon(corners, fc=fill, ec=colour, lw=lw, zorder=1.5))
+    for u in np.linspace(0, 1, n+1)[1:-1]:
+        x, y = l+u*(r-l), b+u*(t-b)
+        for p,q in [(f(x,b),f(x,t)), (f(l,y),f(r,y))]:
+            seg(a, p, q, soft if colour == sea else line, .65)
+
+def halo(a, x, y, s, size=11, col=ink, align="center"):
+    """Keep mathematical annotations readable where a grid passes behind them."""
+    import matplotlib.patheffects as pe
+    note(a,x,y,s,size,col,align)
+    a.texts[-1].set_path_effects([pe.withStroke(linewidth=3, foreground="white")])
+
+# An oblique parallel view. The third axis stays vertical on the page.
+def view3(origin, scale):
+    basis = np.array([[1.0, -.77, 0], [-.21, -.37, .88]])
+    return lambda x,y,z: np.array(origin) + scale*(basis @ [x,y,z])
+
+def epi_T(x,y):
+    return np.array([x, y, x+y])
+
+def epi_N(x,y,z):
+    return np.array([x,y])
 ```
 
 ```{python}
 #| label: fig-epi-cancel
 #| echo: false
-#| fig-pos: "!htbp"
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
 #| fig-cap: "The two cancellation tests. In each panel compare the solid path with the path using the dashed arrow. The common arrow moves from the end of the path to the beginning."
 #| fig-alt: "On the left g and h go from X to A, followed by f from A to B. On the right f goes from A to B, followed by g and h from B to X."
 a = sheet(2.85)
@@ -146,9 +190,105 @@ The last condition is **full row rank**. To see the connection with the rows the
 
 A pivot in every row requires $\dim V=n\ge m=\dim W$. The zero map $\mathbb{F}^2\to\mathbb{F}$ shows why this inequality alone is insufficient. As in @sec-mono-rank, a pivot in every *column* gives injectivity, hence at most one solution for each $b$. For a square matrix the two pivot conditions coincide.
 
+For a map of rank $r$, compare $r$ with the two dimensions separately. Equality with the **source** dimension gives injectivity. Equality with the **target** dimension gives surjectivity. In @fig-epi-rank the first three maps all have rank two. Which of the two dimensions does it match in each row?
+
+```{python}
+#| label: fig-epi-rank
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'Four real linear maps. The first row tracks the standard basis vectors and the unit square. The open circle in the second row marks a missed vector. In the last two rows each marked line maps to one point. Of those two maps, only $N$ fills its target.'
+#| fig-alt: 'A stretches and shears the square into a parallelogram spanning the target plane. T embeds a square in the plane z equals x plus y in three dimensions. N collapses vertical lines onto a plane. P collapses vertical lines onto the horizontal axis in a plane. Their ranks are 2, 2, 2 and 1.'
+a = sheet(8.60)
+M = np.array([[2,1], [0,1]])
+J = np.array([[1,0], [0,0]])
+e = np.eye(2)
+rows = [
+    ("A",2,2,2,"Injective and surjective",r"(x,y)\mapsto(2x+y,y)",
+     r"\mathbb{R}^2",r"\{0\}"),
+    ("T",2,3,2,"Injective only",r"(x,y)\mapsto(x,y,x+y)",
+     r"L",r"\{0\}"),
+    ("N",3,2,2,"Surjective only",r"(x,y,z)\mapsto(x,y)",
+     r"\mathbb{R}^2",r"\mathbb{R}e_3"),
+    ("P",2,2,1,"Neither injective nor surjective",r"(x,y)\mapsto(x,0)",
+     r"\mathbb{R}e_1",r"\mathbb{R}e_2")]
+centres = 7.48 - 2.12*np.arange(4)
+for i,(name,n,m,r,kind,rule,im,ker) in enumerate(rows):
+    y = centres[i]
+    if i:
+        seg(a,(.08,y+1.06),(9.92,y+1.06),line,.8)
+    seg(a,(5.14,y-.83),(5.14,y+.83),line,.8)
+    arrow(a,(1.98,y),(2.62,y),ink,head=9)
+    note(a,2.30,y+.31,"$"+name+"$",13)
+    note(a,5.43,y+.67,kind,10,ink,"left",True)
+    spaces = "$"+name+rf":\ \mathbb{{R}}^{n}\to\mathbb{{R}}^{m}$"
+    note(a,5.43,y+.23,spaces,12,ink,"left")
+    note(a,9.79,y+.23,f"rank {r}",9.8,ink,"right")
+    note(a,5.43,y-.21,"$"+rule+"$",12,ink,"left")
+    note(a,5.43,y-.67,rf"$\mathrm{{im}}\,{name}={im}$",11.4,sea,"left")
+    note(a,9.79,y-.67,rf"$\ker {name}={ker}$",11.4,rust,"right")
+
+# Both axes have the same unit length on the two grids.
+y = centres[0]
+src, dst = chart((.46,y-.36),.68), chart((2.84,y-.36),.68)
+for f, mat, prefix in [(src,np.eye(2),""), (dst,M,"A")]:
+    patch2(a,lambda x,y: f(*(mat @ [x,y])))
+    for j,dy in enumerate([-.28,.29]):
+        p = f(*(mat @ e[j]))
+        arrow(a,f(0,0),p,[ink,sea][j],lw=1.6,head=9)
+        note(a,*(p+[0,dy]),"$"+prefix+rf"e_{j+1}$",11.4,[ink,sea][j])
+    dot(a,f(0,0),ink,size=3)
+
+# Map a half-unit square. Its top corner stays below the label for e3.
+y = centres[1]
+src = chart((.59,y-.335),1.34)
+window = (0,.5,0,.5)
+patch2(a,src,window,colour=ink,fill=light)
+v = view3((3.57,y-.41),1.34)
+for point in [(.99,0,0),(0,.75,0)]:
+    arrow(a,v(0,0,0),v(*point),ink,lw=.85,head=7,layer=1)
+patch2(a,lambda x,y: v(*epi_T(x,y)),window)
+seg(a,v(0,0,0),v(0,0,1),rust,1.0,(0,(2,2)),4)
+a.plot(*v(0,0,1),"o",ms=5.1,mfc="white",mec=rust,mew=1.2,zorder=6)
+halo(a,*(v(0,0,1)-[.26,.0]),"$e_3$",11.4,rust)
+for x0,y0,mark in [(0,0,"o"),(.5,.5,"^")]:
+    dot(a,src(x0,y0),ink,mark,4.6)
+    dot(a,v(*epi_T(x0,y0)),ink,mark,4.6)
+note(a,4.40,y+.34,"$L$",12,sea)
+
+# Map each vertical fibre to a single output.
+ys, yp = centres[2:]
+v = view3((.83,ys-.24),.83)
+patch2(a,lambda x,y:v(x,y,0),colour=ink,fill=light)
+out = chart((3.44,ys-.415),.83)
+patch2(a,out)
+for (x0,y0),mark in zip([(0,0),(1,0),(1,1)],"os^"):
+    colour = rust if (x0,y0)==(0,0) else ink
+    seg(a,v(x0,y0,-.28),v(x0,y0,1.18),colour,1.45)
+    for z0 in (.10,.88):
+        dot(a,v(x0,y0,z0),colour,mark,4.2)
+    assert np.array_equal(epi_N(x0,y0,.10),epi_N(x0,y0,.88))
+    dot(a,out(*epi_N(x0,y0,0)),colour,mark,5.1)
+src, out = chart((.95,yp),.70), chart((3.87,yp),.70)
+for f in (src,out):
+    patch2(a,f,(-1.16,1.16,-1,1),line,light,lw=.6)
+    seg(a,f(-1.16,0),f(1.16,0),ink,.9)
+seg(a,out(-1.34,0),out(1.34,0),sea,2.2)
+for x0,mark in zip([-1,0,1],"so^"):
+    colour = rust if x0==0 else ink
+    seg(a,src(x0,-1),src(x0,1),colour,1.45)
+    for y0 in (-.6,.6):
+        dot(a,src(x0,y0),colour,mark,4.2)
+    dot(a,out(*(J @ [x0,0])),colour,mark,5.2)
+plt.show()
+```
+
+In the first row $Ae_1=(2,0)$ and $Ae_2=(1,1)$ span the target. In the last row $Pe_2=0$, and $e_2$ is also missing from the image. The two middle rows separate these failures.
+
 ### One point on each line {#sec-epi-plane}
 
-Return to the pair from @sec-mono-laws,
+The two middle rows of @fig-epi-rank come from the pair in @sec-mono-laws. Over any field, these maps are
 $$
 \begin{aligned}
 T:\mathbb{F}^2&\longrightarrow\mathbb{F}^3,& T(x,y)&=(x,y,x+y),\\
@@ -171,7 +311,9 @@ Exactly one point of this fibre lies in $L$, since membership forces the third c
 ```{python}
 #| label: fig-epi-fibres
 #| echo: false
-#| fig-pos: "!htbp"
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
 #| fig-cap: "Projection over the reals. Each vertical line on the left gives one point on the right, with matching symbols. The marked points on the sloping plane are the representatives chosen by $T$. The line through the origin is the kernel."
 #| fig-alt: "Three vertical lines through the origin, (1,0,1) and (1,1,2) meet the plane z equals x plus y. Under N they become a circle at (0,0), a square at (1,0) and a triangle at (1,1) in a separate coordinate plane."
 a = sheet(4.96)
@@ -299,7 +441,9 @@ For $A=\varnothing$ and $B\ne\varnothing$ the same witnesses work. Both composit
 ```{python}
 #| label: fig-epi-missed
 #| echo: false
-#| fig-pos: "!htbp"
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
 #| fig-cap: "The function $j$ misses $1$. Both outgoing functions take the reached points to zero. Moving the dashed arrow changes the function on $B$ while leaving its composite with $j$ unchanged."
 #| fig-alt: "Two copies of the path from A to B to D. In both, a goes to 0 and b to 2. At the ringed element 1 of B the constant function g has value 0 and the indicator h has value 1."
 a = sheet(3.42)
@@ -375,12 +519,77 @@ These two arrows already contradict cancellation into $\mathbb{F}$.
 
 Over $\mathbb{R}$, take $T,N,L$ from @fig-epi-fibres. Every point has the unique decomposition
 $$
-(x,y,z)=T(x,y)+(z-x-y)e_3.
+w=(x,y,z)=T(x,y)+(z-x-y)e_3.
 $$
-The first summand lies in $L$, the second in $\ker N$. Thus $\varphi(x,y,z)=z-x-y$ measures the signed vertical displacement from the plane at the same $(x,y)$. It vanishes on $L$ and takes value $1$ at $e_3$. The pair $\varphi,0_{\mathbb{R}^3,\mathbb{R}}$ witnesses that $T$ fails to be epic.
+The first summand lies in $L$, the second in $\ker N$. The functional $\varphi(x,y,z)=z-x-y$ reads off the coefficient of $e_3$. Thus $\ker\varphi=L$ and
+$$
+\varphi(T(x,y))=0,\qquad \varphi(e_3)=1.
+$$
+The distinct outgoing arrows $\varphi,0_{\mathbb{R}^3,\mathbb{R}}$ agree after precomposition with $T$, since $\varphi\circ T=0_{\mathbb{R}^2,\mathbb{R}}$. This is a witness against right cancellation.
 
 There is also a direct description of the uniqueness problem for $N$. A functional $\ell$ on $\mathbb{R}^3$ can be written as $u\circ N$ exactly when $\ell(e_3)=0$. Necessity follows from $N(e_3)=0$. For sufficiency, apply $\ell$ to the decomposition to obtain $\ell(x,y,z)=\ell(T(x,y))$, so $u=\ell\circ T$ works.
 :::
+
+In @fig-epi-separation take $p=T(1,0)=(1,0,1)$ and move one unit up to $w=p+e_3$ or down to $b=p-e_3$. The value $\varphi(p+t e_3)=t$ is a **signed vertical displacement**. Orthogonal distance uses the unit normal $(-1,-1,1)/\sqrt{3}$ instead. At $w$ that distance is $|\varphi(w)|/\sqrt{3}=1/\sqrt{3}$.
+
+```{python}
+#| label: fig-epi-separation
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'The two functionals agree on the entire plane $L$ and differ at $w$. Precomposition with $T$ can only test points on $L$, such as $p$. The dashed segment shows a negative displacement.'
+#| fig-alt: 'The plane z equals x plus y passes through the origin and p equals (1,0,1). On a vertical line, w is one unit above p and b is one below. The functional has values 1, 0 and minus 1 at w, p and b, while the zero functional vanishes at all three.'
+a = sheet(5.36)
+v = view3((2.67,1.93),1.67)
+O = v(0,0,0)
+p = epi_T(1,0)
+e3 = np.array([0,0,1])
+w, b = p+e3, p-e3
+normal = np.array([-1,-1,1])
+phi = lambda u: normal @ u
+assert (phi(w),phi(p),phi(b)) == (1,0,-1)
+assert np.all(epi_N(*w) == epi_N(*p))
+
+# Project the parametrisation T and all three coordinate axes.
+patch2(a,lambda x,y: v(*epi_T(x,y)),(-.5,1.25,-.5,1.25),n=7)
+for u,name,offset in [((1.84,0,0),"x",(.14,-.06)),
+                      ((0,1.72,0),"y",(-.11,-.14)),
+                      ((0,0,2.00),"z",(-.16,.06))]:
+    q = v(*u)
+    arrow(a,O,q,"#62798C",lw=.96,head=8,layer=2.3)
+    halo(a,*(q+offset),"$"+name+"$",12,ink)
+note(a,.31,4.92,r"$\mathbb{R}^3$",14,ink,"left")
+note(a,1.11,3.52,r"$L$",15,sea)
+seg(a,v(*b),v(*p),rust,1.42,(0,(3,2)),4)
+arrow(a,O,v(*(.945*p)),sea,lw=2.0,head=11)
+arrow(a,O,v(*(.955*w)),ink,lw=1.5,head=10)
+arrow(a,v(*p),v(*(w-.08*e3)),rust,lw=2.05,head=11)
+for point,sym,col,label,shift in [
+    (np.zeros(3),"o",ink,"0",(-.18,-.21)),
+    (w,"^",ink,"w",(.24,.08)),
+    (p,"s",sea,"p",(.24,.04)),
+    (b,"o",rust,"b",(.01,-.25))]:
+    dot(a,v(*point),col,sym,5.2)
+    halo(a,*(v(*point)+shift),"$"+label+"$",13,col)
+halo(a,*(v(*(p+.5*e3))+[.21,0]),r"$e_3$",12,rust,"left")
+note(a,3.74,.47,r"$L=\mathrm{im}\,T=\ker\varphi$",13,sea)
+
+# Evaluation of the two possible outgoing arrows on the same inputs.
+box(a,6.12,.51,3.76,4.38,light)
+note(a,8.0,4.47,"Two functionals",10.6,ink,bold=True)
+for x0,tag in [(6.80,"q"),(8.00,r"\varphi(q)"),(9.20,r"0(q)")]:
+    note(a,x0,3.89,"$"+tag+"$",12.5)
+seg(a,(6.36,3.56),(9.64,3.56),line,.8)
+for y0,q,name,col,mk in [(3.14,w,"w",ink,"^"),(2.42,p,"p",sea,"s"),(1.70,b,"b",rust,"o")]:
+    dot(a,(6.52,y0),col,mk,5.2)
+    note(a,6.95,y0,"$"+name+"$",13,col)
+    note(a,8,y0,"$"+str(phi(q))+"$",13,col)
+    note(a,9.20,y0,"$0$",13,ink)
+seg(a,(6.36,1.32),(9.64,1.32),line,.8)
+note(a,8.0,.92,r"$\varphi\circ T=0\circ T$",13,sea)
+plt.show()
+```
 
 ### Incoming and outgoing probes {#sec-epi-probes}
 
@@ -420,7 +629,9 @@ In @fig-epi-opposite the first arrow traversed on the reversed path is $g^{\math
 ```{python}
 #| label: fig-epi-opposite
 #| echo: false
-#| fig-pos: "!htbp"
+#| warning: false
+#| lightbox: true
+#| fig-pos: "!ht"
 #| fig-cap: "A category with three objects and its opposite. The diagonal is the composite in each triangle. Keeping the objects in place shows the reversal of every arrow. Identities are suppressed."
 #| fig-alt: "In C the path A to B to C and its diagonal go from A to C. In the opposite category the path goes from C through B to A, with the opposite of the original diagonal."
 a = sheet(3.47)
@@ -612,7 +823,9 @@ The identity law follows because $(\operatorname{id}_A)^{\mathrm{op}}$ is the id
 ```{python}
 #| label: fig-epi-variance
 #| echo: false
-#| fig-pos: "!htbp"
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
 #| fig-cap: "A path and its images under a covariant functor $G$ and a contravariant functor $F$. Start on the right in the bottom row. Applying $F(g)$ first is forced by its source."
 #| fig-alt: "The path from A through B to C runs left to right. Under G the path runs from G(A) through G(B) to G(C). Under F it runs from F(C) through F(B) to F(A)."
 a = sheet(3.64)
@@ -654,7 +867,7 @@ Its operations are pointwise, so $(\alpha\varphi+\beta\psi)(v)=\alpha\varphi(v)+
 For $T:V\to W$ put $T^*:W^*\to V^*$, $\varphi\mapsto\varphi\circ T$. For $\varphi,\psi\in W^*$, $\alpha,\beta\in\mathbb{F}$ and $v\in V$ we have
 $$
 \begin{aligned}
-[T^*(\alpha\varphi+\beta\psi)](v)
+\bigl[T^*(\alpha\varphi+\beta\psi)\bigr](v)
  &=\alpha\varphi(Tv)+\beta\psi(Tv)\\
  &=[\alpha T^*(\varphi)+\beta T^*(\psi)](v).
 \end{aligned}
@@ -671,6 +884,92 @@ $$
 $$
 
 There are two distinct operations here. Formal reversal gives $T^{\mathrm{op}}:W\to V$ in the opposite category, with the original objects. The functor then sends $T^{\mathrm{op}}$ to the actual linear map $T^*:W^*\to V^*$ between spaces of functionals.
+
+**Pulling back a level set.** Take a new map $A:\mathbb{R}^2\to\mathbb{R}^2$ given by $A(x,y)=(2x,y)$. Use $(u,v)$ in the target, where $\varphi(u,v)=u+v$. Its **level set** at $c$ is the line $u+v=c$. Which inputs reach it? Substitution gives
+$$
+(A^*\varphi)(x,y)=\varphi(A(x,y))=\varphi(2x,y)=2x+y.
+$$
+In @fig-epi-levels follow the two marked vectors to the right. To pull back a whole line, start on the right and find every source vector with that same value.
+
+```{python}
+#| label: fig-epi-levels
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'Precomposition preserves the label $c$ as it pulls a line back. The heavy solid lines are the kernels, the lighter lines have values $-1$ and $1$, and both marked vectors have value $2$. One grid interval is one unit.'
+#| fig-alt: 'On the left the lines 2x plus y equals c have slope minus 2. On the right u plus v equals c has slope minus 1. At level 2 the circle at (one half,1) maps to (1,1) and the square at (1,0) maps to (2,0). The two kernels pass through the origins.'
+a = sheet(5.56)
+def cartesian(a, f, bounds, names, step=1):
+    """Square grid with coordinate axes through zero."""
+    l,r,b,t = bounds
+    a.add_patch(Polygon([f(l,b),f(r,b),f(r,t),f(l,t)],fc="#FAFCFD",ec=line,lw=.7))
+    for k in np.arange(np.ceil(l/step)*step,r,step):
+        if k != 0:
+            seg(a,f(k,b),f(k,t),"#DCE5EC",.66)
+    for k in np.arange(np.ceil(b/step)*step,t,step):
+        if k != 0:
+            seg(a,f(l,k),f(r,k),"#DCE5EC",.66)
+    for p,q,name,offset in [(f(l,0),f(r,0),names[0],(.16,-.02)),
+                             (f(0,b),f(0,t),names[1],(0,.18))]:
+        arrow(a,p,q,"#526A80",lw=.92,head=8,layer=2.2)
+        if name:
+            note(a,*(q+offset),"$"+name+"$",12,ink)
+
+def level(a, f, row, c, bounds, col, lw, ls="-"):
+    """Clip the exact straight line alpha*x + beta*y = c to the panel."""
+    alpha,beta = row
+    l,r,b,t = bounds
+    u,v = sorted([(c-beta*t)/alpha,(c-beta*b)/alpha])
+    xs = np.array([max(l,u), min(r,v)])
+    ys = (c-alpha*xs)/beta
+    assert xs[0] < xs[1] and np.allclose(alpha*xs+beta*ys,c)
+    pts = [f(x,y) for x,y in zip(xs,ys)]
+    seg(a,*pts,col,lw,ls,3)
+
+A = np.diag([2,1])
+target_row = np.array([1,1])
+source_row = target_row @ A
+samples = np.array([[.5,1.],[1.,0.]])
+bounds = (-2.5,2.5,-2.5,2.5)
+for i,(cx,row,names,formula,points) in enumerate([
+    (2.18,source_row,"xy",r"$2x+y=c$",samples),
+    (7.82,target_row,"uv",r"$u+v=c$",samples @ A.T)]):
+    f = chart((cx,2.68),.718)
+    note(a,cx,5.23,["Source","Target"][i],10.5,ink,bold=True)
+    cartesian(a,f,bounds,names)
+    for c in (-2,-1,0,1,2):
+        col,lw,ls = {0:(sea,2.05,"-"),2:(rust,1.75,(0,(4,2))),
+                     -2:(ink,1.26,(0,(2,2)))}.get(c,("#8DA1B3",.95,"-"))
+        level(a,f,row,c,bounds,col,lw,ls)
+        if c in (-2,0,2):
+            # Put the three key labels at unobstructed points of their lines.
+            y0 = {-2:(1.36,-1.32), 0:(1.82,1.73), 2:(-1.63,1.69)}[c][i]
+            x0 = (c-row[1]*y0)/row[0]
+            halo(a,*f(x0,y0),"$c="+str(c)+"$",10.8,col)
+    for point,mk in zip(points,"os"):
+        assert np.isclose(row @ point,2)
+        arrow(a,f(0,0),f(*(.90*point)),ink,lw=1.28,head=8.5)
+        dot(a,f(*point),rust,mk,6.1)
+    dot(a,f(0,0),ink,size=3.0)
+    note(a,cx,.40,formula,14)
+arrow(a,(4.38,3.54),(5.62,3.54),ink,head=10)
+note(a,5,3.87,r"$A$",14)
+note(a,5,3.17,"vectors",9.6)
+arrow(a,(5.62,2.10),(4.38,2.10),sea,head=10)
+note(a,5,2.45,r"$A^{-1}[-]$",12,sea)
+note(a,5,1.73,"lines",9.6,sea)
+plt.show()
+```
+
+For instance, $(1,1)$ and $(2,0)$ both have value $2$. Their preimages $(1/2,1)$ and $(1,0)$ lie on $2x+y=2$. For every $c$ the same reasoning gives
+$$
+(\varphi\circ A)^{-1}(\{c\})
+=A^{-1}\bigl(\varphi^{-1}(\{c\})\bigr).
+$$
+This is an inverse image of a set, so the formula works even when $A$ has no inverse map.
+
+For a nonzero functional $(x,y)\mapsto ax+by$, moving by $(b,-a)$ leaves every value unchanged. Thus the level lines are parallel affine translates of the kernel, the line at $c=0$. With the standard Euclidean inner product, $(a,b)$ is normal to these lines. The functional itself assigns a scalar to each vector and needs no inner product.
 
 ## The contravariant Hom-functor {#sec-epi-hom}
 
@@ -750,6 +1049,8 @@ The strings list values, so $00$ denotes one function. In @fig-epi-pre the middl
 ```{python}
 #| label: fig-epi-pre
 #| echo: false
+#| warning: false
+#| lightbox: true
 #| fig-pos: "!ht"
 #| fig-cap: "Precomposition with a fixed target. Follow the top path to the right and the bottom functions to the left. Each dot is a whole function. The dashed arrows give all values of the induced functions."
 #| fig-alt: "The path A to B to D has arrows j and h. Below, h star sends 00, 01, 10, 11 to 000, 010, 101, 111. Then j star removes the middle digit from each of the eight strings in the central Hom-set, sending each pair to the same output."
@@ -856,6 +1157,87 @@ $$
 $$
 If $T$ is onto, only the zero functional belongs to this kernel. Otherwise @lem-epi-separate supplies a nonzero member. Apply @prp-mono-kernel to $T^*$.
 :::
+
+**A surjection and its dual.** Regard the sum functional from @fig-epi-levels as the map
+$$
+S:\mathbb{R}^2\longrightarrow\mathbb{R},\qquad S(x,y)=x+y.
+$$
+Every $t$ is reached at $(t,0)$. Since $\ker S=\mathbb{R}(1,-1)$, the entire line $(t,0)+\ker S$ has that value. Thus $S$ is surjective and fails to be injective.
+
+Now fix the target $X=\mathbb{R}$ in @thm-epi-hom. Every element of the dual space $\mathbb{R}^*$ is a functional $\varphi_a(t)=at$, since its value $a$ at $1$ determines its value at $t\cdot 1$. On $\mathbb{R}^2$ the two values on $e_1,e_2$ give the coefficients $(p,q)$ of $(x,y)\mapsto px+qy$. In these coordinates
+$$
+\begin{aligned}
+S^*:\mathbb{R}^*&\longrightarrow(\mathbb{R}^2)^*,\\
+\varphi_a&\longmapsto\bigl[(x,y)\mapsto a(x+y)\bigr].
+\end{aligned}
+$$
+Read the lower row of @fig-epi-dual-line from right to left. The point $(a,a)$ records a whole functional. The letters $p,q$ refer to coefficients, while $x,y$ refer to the vector being evaluated.
+
+```{python}
+#| label: fig-epi-dual-line
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'Above, $S$ sends a line of vectors to one scalar $t$. Below, $S^*$ sends the functional with coefficient $a$ to the functional with coefficients $(a,a)$. Matching symbols correspond within each row. The open circle lies outside the image of $S^*$.'
+#| fig-alt: 'The upper arrow goes right from three parallel lines x plus y equals minus 1, 0 and 1 to three scalar outputs. The lower arrow goes left from functionals with coefficients minus 1, 0 and 1 to the points (minus 1,minus 1), (0,0) and (1,1) of the dual plane. The coefficient pair (1,0) lies off the diagonal.'
+a = sheet(8.22)
+cent = (5.87,1.82)
+bounds = (-1.6,1.6,-1.6,1.6)
+f = chart((2.02,cent[0]),.90)
+g = chart((2.02,cent[1]),.90)
+seg(a,(.14,4.12),(9.86,4.12),line,.9)
+for i,(y0,title,space,dim) in enumerate([
+        (7.95,"Vectors",r"$\mathbb{R}^2$",r"$\mathbb{R}$"),
+        (3.85,"Functionals",r"$(\mathbb{R}^2)^*$",r"$\mathbb{R}^*$")]):
+    note(a,.23,y0,title,10.6,ink,"left",True)
+    note(a,3.35,y0,space,13,ink)
+    note(a,7.53,y0,dim,13,ink)
+    y1 = cent[i]
+    left,right = (4.11,y1),(5.27,y1)
+    arrow(a,*( (left,right) if i==0 else (right,left) ),sea,lw=1.6)
+    note(a,4.69,y1+.37,[r"$S$",r"$S^*$"][i],15,sea)
+    arrow(a,(5.77,y1),(9.44,y1),ink,lw=1.05,head=8)
+    note(a,9.65,y1,["$t$","$a$"][i],13)
+cartesian(a,f,bounds,"xy")
+cartesian(a,g,bounds,"pq")
+S = np.array([1,1])
+seg(a,g(-1.6,-1.6),g(1.6,1.6),sea,2.1,layer=3)
+for sample,col,mk,ls in [(-1,ink,"s",(0,(2,2))),(0,sea,"o","-"),(1,rust,"^",(0,(5,2)))]:
+    t = sample
+    level(a,f,S,t,bounds,col,2 if t==0 else 1.5,ls)
+    u = np.array([t,0])
+    assert S @ u == t
+    dot(a,f(*u),col,mk,5.7)
+    x0 = 7.53+1.26*t
+    dot(a,(x0,cent[0]),col,mk,6.1)
+    note(a,x0,cent[0]-.37,"$%d$"%t,12.3,col)
+
+    # In the lower row the parameter is a coefficient, independent of t.
+    coeff = sample
+    image_pair = coeff*S
+    dot(a,(x0,cent[1]),col,mk,6.1)
+    note(a,x0,cent[1]-.37,"$%d$"%coeff,12.3,col)
+    note(a,x0,cent[1]+.46,r"$\varphi_{%d}$"%coeff,13,col)
+    dot(a,g(*image_pair),col,mk,6.3)
+    if coeff:
+        label = "$(%d,%d)$"%(coeff,coeff)
+        halo(a,*(g(*image_pair)+[-.34*coeff,.31*coeff]),label,11.3,col)
+halo(a,*f(-1.04,1.04),r"$\ker S$",11.6,sea)
+halo(a,*g(-.74,.90),r"$p=q$",12,sea)
+g0 = g(1,0)
+a.plot(*g0,marker="o",mfc="white",mec=ink,ms=6.2,mew=1.4,zorder=6)
+halo(a,*(g0+[0,-.35]),"$(1,0)$",11.3)
+note(a,7.53,6.85,"$t=x+y$",14)
+note(a,7.53,4.87,r"$S(t,0)=t$",13,sea)
+note(a,7.53,2.99,r"$\varphi_a(t)=at$",13.4)
+note(a,7.53,.61,r"$a\longmapsto(a,a)$",14,sea)
+plt.show()
+```
+
+We can recover $a$ from the composite by evaluating at $(1,0)$, since $(S^*\varphi_a)(1,0)=\varphi_a(1)=a$. This proves injectivity. Which functionals occur? Every composite must vanish on $(1,-1)\in\ker S$, forcing $p-q=0$. Conversely, if $p=q$, then $px+qy=p(x+y)$. The image is exactly the diagonal. The open point $(1,0)$ represents $(x,y)\mapsto x$, which fails the test.
+
+Here $\operatorname{Hom}(S,\mathbb{R})$ is the underlying function of $S^*$. By @cor-epi-tests, $S$ is surjective if and only if $S^*$ is injective. The scalar target suffices in this setting. The general criterion in @thm-epi-hom quantifies over every $X$.
 
 ## Which outgoing arrows are allowed? {#sec-epi-categories}
 
@@ -1045,7 +1427,77 @@ V&\xrightarrow{\quad\pi_K\quad}&V/K\\
 $$ {#eq-epi-quotient}
 separates the identification of vectors from the labelling of the resulting cosets. In @eq-mono-image we separated the parametrization of a subspace from its inclusion.
 
-For $N$ in @fig-epi-fibres the points $(x,y,0)$ and $(x,y,x+y)$ generally differ. Both represent the same vector of $\mathbb{R}^3/\ker N$, namely the entire vertical line through them. The plane $L$ selects a representative of every line. The quotient itself makes no such selection.
+**A line as one vector.** Let $V=\mathbb{R}^2$, $K=\operatorname{span}\{(0,1)\}$ and take the scalar projection
+$$
+P:V\longrightarrow\mathbb{R},\qquad P(x,y)=x.
+$$
+Composing $P$ with $i(t)=(t,0)$ gives the plane-valued projection in the last row of @fig-epi-rank. Both have kernel $K$, but only the scalar projection is onto.
+
+For each $x\in\mathbb{R}$ write $C_x=(x,0)+K=\{(x,t)\mid t\in\mathbb{R}\}$. Follow the column through $u=(1,1)$ and $v=(1,-1)$ in @fig-epi-cosets. The two steps of @eq-epi-quotient are
+$$
+\begin{aligned}
+\pi_K:V&\longrightarrow V/K, & (x,y)&\longmapsto C_x,\\
+\overline P:V/K&\longrightarrow\mathbb{R}, & C_x&\longmapsto x.
+\end{aligned}
+$$
+In particular $\overline P((x,y)+K)=x$ and $P=\overline P\circ\pi_K$.
+
+```{python}
+#| label: fig-epi-cosets
+#| echo: false
+#| warning: false
+#| lightbox: true
+#| fig-pos: "H"
+#| fig-cap: 'Read down a column. The quotient map sends every point of the vertical line $C_x$ to one vector of $V/K$. The isomorphism below labels that vector by $x$. The open circles show one possible choice of representatives on the horizontal axis.'
+#| fig-alt: 'Four vertical lines with first coordinates minus 1, 0, 1 and 2 become four elements of the quotient and then four real numbers. The vertical axis K becomes the zero coset. The vectors u and v share the coset C subscript 1. Their sum lies on the line for C subscript 2. A direct arrow P skips the quotient.'
+a = sheet(7.44)
+f = chart((4.12,5.25),1.25)
+zq, zr = 2.43,.68
+l,r,b,t = -1.52,2.52,-1.23,1.23
+cartesian(a,f,(l,r,b,t),("x",None))
+halo(a,*f(-.19,1.07),"$y$",12,ink)
+# The two rows below V are separate spaces, with matching first coordinates.
+for row_y in [zq,zr]:
+    arrow(a,(f(l,0)[0],row_y),(f(r,0)[0],row_y),ink,lw=1,head=8)
+for y0,label in [(5.25,r"$V=\mathbb{R}^2$"),(zq,r"$V/K$"),(zr,r"$\mathbb{R}$")]:
+    note(a,1.01,y0,label,14,ink)
+for y0,y1,label in [(4.73,zq+.45,r"$\pi_K$"),(zq-.47,zr+.34,r"$\overline{P}$")]:
+    arrow(a,(.83,y0),(.83,y1),sea,lw=1.5)
+    note(a,1.10,(y0+y1)/2,label,13,sea,"left")
+colours = [ink,sea,rust,"#664C88"]
+for x0,col,mk,ls in zip([-1,0,1,2],colours,"so^D",[(0,(4,2)),"-","-",(0,(2,2))]):
+    X = f(x0,0)[0]
+    seg(a,f(x0,b),f(x0,t),col,2.4 if x0==0 else 1.6,ls,3)
+    top = "$K$" if x0==0 else r"$C_{%d}$"%x0
+    note(a,X,7.12,top,12.8,col)
+    a.plot(X,5.25,"o",ms=6.1,markerfacecolor="white",mec=col,mew=1.4,zorder=5)
+    arrow(a,(X,f(x0,b)[1]-.06),(X,zq+.15),col,lw=1.15,head=9)
+    dot(a,(X,zq),col,mk,6.1)
+    label = r"$C_0=K$" if x0==0 else top
+    note(a,X,zq-.35,label,12.2,col)
+    arrow(a,(X,zq-.61),(X,zr+.15),col,lw=1.15,head=9)
+    dot(a,(X,zr),col,mk,6.1)
+    note(a,X,zr-.36,"$%d$"%x0,12.3,col)
+
+u, v = np.array([1,1]), np.array([1,-1])
+for point,tag in [(u,"$u$"),(v,"$v$")]:
+    dot(a,f(*point),rust,"^",5.9)
+    halo(a,*(f(*point)+[.23,0]),tag,12.7,rust)
+assert u[0] == v[0] == 1 and (u+v)[0] == 2
+halo(a,*(f(*(u+v))+[.0,.38]),"$u+v$",11.6,colours[-1])
+# The outer route goes directly from a vector to its first coordinate.
+arrow(a,(7.86,5.25),(7.86,zr),ink,lw=1.25,bend=-.37)
+note(a,9.20,3.04,r"$P$",14)
+plt.show()
+```
+
+The zero vector in the middle row is $C_0=K$. To add two copies of $C_1$, use the two different representatives marked above it. Then
+$$
+C_1+C_1=(u+K)+(v+K)=(u+v)+K=C_2.
+$$
+The horizontal axis selects $(x,0)$ from each $C_x$. The diagonal would select $(x,x)$ just as well. The quotient element in either case is the entire line $C_x$.
+
+The same distinction explains @fig-epi-fibres. For $N$ the points $(x,y,0)$ and $T(x,y)$ represent the same vector of $\mathbb{R}^3/\ker N$. The plane $L$ selects the latter representative of each vertical line.
 
 We can now give a second proof of @thm-epi-vectors for an arbitrary linear map $T:V\to W$. If $U=\operatorname{im}T$ is proper, then $\pi_U:W\to W/U$ sends any $w\notin U$ to a nonzero coset, yet $\pi_U\circ T=0_{V,W/U}$. Comparing $\pi_U$ with $0_{W,W/U}$ proves failure of epimorphicity without any choice of basis. Allowing the target to depend on $T$ removes the choice assumption from the equivalence between epimorphicity and surjectivity. Testing only with $\mathbb{F}$ used the stronger separation argument.
 
