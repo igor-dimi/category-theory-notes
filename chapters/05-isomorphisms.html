@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Isomorphisms – Category Theory Study Notes</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../references.html" rel="next">
+<link href="../chapters/04-surjective-maps-epimorphisms-and-categorical-duality.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-bf132de45b538d253cd2e2da5fec6016.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-categories.html">Module I — Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/05-isomorphisms.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Isomorphisms</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Category Theory Study Notes</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/igor-dimi/category-theory-notes" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Category-Theory-Study-Notes.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/00-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Module I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-categories.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Categories, Objects and Morphisms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-functors-and-their-axioms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Functors and Their Axioms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-injective-maps-and-monomorphisms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Injective Maps and Monomorphisms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-surjective-maps-epimorphisms-and-categorical-duality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Surjective Maps, Epimorphisms and Categorical Duality</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-isomorphisms.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Isomorphisms</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-iso-motivation" id="toc-sec-iso-motivation" class="nav-link active" data-scroll-target="#sec-iso-motivation"><span class="header-section-number">5.1</span> When do two objects have the same structure?</a></li>
+  <li><a href="#sec-iso-classical" id="toc-sec-iso-classical" class="nav-link" data-scroll-target="#sec-iso-classical"><span class="header-section-number">5.2</span> Inverse functions and inverse linear maps</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-square" id="toc-sec-iso-square" class="nav-link" data-scroll-target="#sec-iso-square"><span class="header-section-number">5.2.1</span> Where dimension enters</a></li>
+  <li><a href="#sec-iso-shifts" id="toc-sec-iso-shifts" class="nav-link" data-scroll-target="#sec-iso-shifts"><span class="header-section-number">5.2.2</span> Two shifts on an infinite basis</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-grid" id="toc-sec-iso-grid" class="nav-link" data-scroll-target="#sec-iso-grid"><span class="header-section-number">5.3</span> Following a grid in both directions</a></li>
+  <li><a href="#sec-iso-definition" id="toc-sec-iso-definition" class="nav-link" data-scroll-target="#sec-iso-definition"><span class="header-section-number">5.4</span> An inverse in the category</a></li>
+  <li><a href="#sec-iso-laws" id="toc-sec-iso-laws" class="nav-link" data-scroll-target="#sec-iso-laws"><span class="header-section-number">5.5</span> Isomorphism as an equivalence relation</a></li>
+  <li><a href="#sec-iso-categories" id="toc-sec-iso-categories" class="nav-link" data-scroll-target="#sec-iso-categories"><span class="header-section-number">5.6</span> What must the correspondence preserve?</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-dimension" id="toc-sec-iso-dimension" class="nav-link" data-scroll-target="#sec-iso-dimension"><span class="header-section-number">5.6.1</span> Sets and vector spaces</a></li>
+  <li><a href="#sec-iso-algebra" id="toc-sec-iso-algebra" class="nav-link" data-scroll-target="#sec-iso-algebra"><span class="header-section-number">5.6.2</span> Groups and rings</a></li>
+  <li><a href="#sec-iso-top" id="toc-sec-iso-top" class="nav-link" data-scroll-target="#sec-iso-top"><span class="header-section-number">5.6.3</span> Topological spaces</a></li>
+  <li><a href="#sec-iso-thin" id="toc-sec-iso-thin" class="nav-link" data-scroll-target="#sec-iso-thin"><span class="header-section-number">5.6.4</span> Order and multiplication</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-balanced" id="toc-sec-iso-balanced" class="nav-link" data-scroll-target="#sec-iso-balanced"><span class="header-section-number">5.7</span> When does cancellation suffice?</a></li>
+  <li><a href="#sec-iso-basis" id="toc-sec-iso-basis" class="nav-link" data-scroll-target="#sec-iso-basis"><span class="header-section-number">5.8</span> A basis is a choice of isomorphism</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-coordinates" id="toc-sec-iso-coordinates" class="nav-link" data-scroll-target="#sec-iso-coordinates"><span class="header-section-number">5.8.1</span> Which way do the coordinates move?</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-canonical" id="toc-sec-iso-canonical" class="nav-link" data-scroll-target="#sec-iso-canonical"><span class="header-section-number">5.9</span> Equality, isomorphism and canonical identification</a></li>
+  <li><a href="#sec-iso-quotients" id="toc-sec-iso-quotients" class="nav-link" data-scroll-target="#sec-iso-quotients"><span class="header-section-number">5.10</span> From a quotient to an image</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-fibres" id="toc-sec-iso-fibres" class="nav-link" data-scroll-target="#sec-iso-fibres"><span class="header-section-number">5.10.1</span> A whole vertical line as one vector</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-automorphisms" id="toc-sec-iso-automorphisms" class="nav-link" data-scroll-target="#sec-iso-automorphisms"><span class="header-section-number">5.11</span> Automorphisms and symmetries</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-symmetry" id="toc-sec-iso-symmetry" class="nav-link" data-scroll-target="#sec-iso-symmetry"><span class="header-section-number">5.11.1</span> Which symmetries survive extra structure?</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-functors" id="toc-sec-iso-functors" class="nav-link" data-scroll-target="#sec-iso-functors"><span class="header-section-number">5.12</span> Isomorphisms and functors</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-reflection" id="toc-sec-iso-reflection" class="nav-link" data-scroll-target="#sec-iso-reflection"><span class="header-section-number">5.12.1</span> Can we reason backwards?</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-hom" id="toc-sec-iso-hom" class="nav-link" data-scroll-target="#sec-iso-hom"><span class="header-section-number">5.13</span> Detecting isomorphisms with Hom-functors</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-hom-linear" id="toc-sec-iso-hom-linear" class="nav-link" data-scroll-target="#sec-iso-hom-linear"><span class="header-section-number">5.13.1</span> A column and a row</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-transport" id="toc-sec-iso-transport" class="nav-link" data-scroll-target="#sec-iso-transport"><span class="header-section-number">5.14</span> Transporting endomorphisms and recognizing invariants</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-similarity" id="toc-sec-iso-similarity" class="nav-link" data-scroll-target="#sec-iso-similarity"><span class="header-section-number">5.14.1</span> Similar matrices</a></li>
+  <li><a href="#sec-iso-invariants" id="toc-sec-iso-invariants" class="nav-link" data-scroll-target="#sec-iso-invariants"><span class="header-section-number">5.14.2</span> What can distinguish two objects?</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-subobjects" id="toc-sec-iso-subobjects" class="nav-link" data-scroll-target="#sec-iso-subobjects"><span class="header-section-number">5.15</span> Comparing embeddings into a fixed object</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-plane" id="toc-sec-iso-plane" class="nav-link" data-scroll-target="#sec-iso-plane"><span class="header-section-number">5.15.1</span> Two parametrizations of the plane</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-synthesis" id="toc-sec-iso-synthesis" class="nav-link" data-scroll-target="#sec-iso-synthesis"><span class="header-section-number">5.16</span> Central synthesis</a></li>
+  <li><a href="#sec-iso-exercises" id="toc-sec-iso-exercises" class="nav-link" data-scroll-target="#sec-iso-exercises"><span class="header-section-number">5.17</span> Exercises</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-ex-linear" id="toc-sec-iso-ex-linear" class="nav-link" data-scroll-target="#sec-iso-ex-linear"><span class="header-section-number">5.17.1</span> Linear maps, bases and quotients</a></li>
+  <li><a href="#sec-iso-ex-algebra" id="toc-sec-iso-ex-algebra" class="nav-link" data-scroll-target="#sec-iso-ex-algebra"><span class="header-section-number">5.17.2</span> Inverses and symmetries</a></li>
+  <li><a href="#sec-iso-ex-functors" id="toc-sec-iso-ex-functors" class="nav-link" data-scroll-target="#sec-iso-ex-functors"><span class="header-section-number">5.17.3</span> Functors and Hom-sets</a></li>
+  <li><a href="#sec-iso-ex-structure" id="toc-sec-iso-ex-structure" class="nav-link" data-scroll-target="#sec-iso-ex-structure"><span class="header-section-number">5.17.4</span> Comparing descriptions</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-solutions" id="toc-sec-iso-solutions" class="nav-link" data-scroll-target="#sec-iso-solutions"><span class="header-section-number">5.18</span> Solutions</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-sol-linear" id="toc-sec-iso-sol-linear" class="nav-link" data-scroll-target="#sec-iso-sol-linear"><span class="header-section-number">5.18.1</span> Linear maps, bases and quotients</a></li>
+  <li><a href="#sec-iso-sol-algebra" id="toc-sec-iso-sol-algebra" class="nav-link" data-scroll-target="#sec-iso-sol-algebra"><span class="header-section-number">5.18.2</span> Inverses and symmetries</a></li>
+  <li><a href="#sec-iso-sol-functors" id="toc-sec-iso-sol-functors" class="nav-link" data-scroll-target="#sec-iso-sol-functors"><span class="header-section-number">5.18.3</span> Functors and Hom-sets</a></li>
+  <li><a href="#sec-iso-sol-structure" id="toc-sec-iso-sol-structure" class="nav-link" data-scroll-target="#sec-iso-sol-structure"><span class="header-section-number">5.18.4</span> Comparing descriptions</a></li>
+  </ul></li>
+  <li><a href="#sec-iso-outlook" id="toc-sec-iso-outlook" class="nav-link" data-scroll-target="#sec-iso-outlook"><span class="header-section-number">5.19</span> Mastery checklist and outlook</a>
+  <ul class="collapse">
+  <li><a href="#sec-iso-mastery" id="toc-sec-iso-mastery" class="nav-link" data-scroll-target="#sec-iso-mastery"><span class="header-section-number">5.19.1</span> Mastery checklist</a></li>
+  <li><a href="#sec-iso-next" id="toc-sec-iso-next" class="nav-link" data-scroll-target="#sec-iso-next"><span class="header-section-number">5.19.2</span> What does one inverse equation give us?</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/igor-dimi/category-theory-notes/edit/main/chapters/05-isomorphisms.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/igor-dimi/category-theory-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-categories.html">Module I — Foundations</a></li><li class="breadcrumb-item"><a href="../chapters/05-isomorphisms.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Isomorphisms</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-iso-isomorphisms" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Isomorphisms</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!--
+Module II. Place after 04-surjective-maps-epimorphisms-and-categorical-duality.qmd.
+Run in order using the book's Python 3 Jupyter kernel, NumPy and Matplotlib.
+All figures are generated here. Cross-references use the original Chapters 1–4.
+-->
+<style>
+[id^="fig-iso-"] figure img { width: 100%; max-width: 46rem; height: auto; }
+.glightbox-container .gslide-image img[src*="fig-iso-"] {
+  width: min(88vw, 64rem);
+  object-fit: contain;
+}
+@media (max-width: 64rem) {
+  section[id^="sec-iso-"] span.math.display {
+    display: block; max-width: 100%; overflow-x: auto; font-size: 90%;
+  }
+  section[id^="sec-iso-"] mjx-container[display="true"] {
+    min-width: max-content; padding: .18em 0; margin: .4em 0 !important;
+  }
+}
+@media (max-width: 35rem) {
+  section[id^="sec-iso-"] table {
+    max-width: 100%; display: block; overflow-x: auto; font-size: .85em;
+  }
+  section[id^="sec-iso-"] :is(th,td) { padding: .38rem .22rem; hyphens: auto; }
+}
+</style>
+<section id="sec-iso-motivation" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="sec-iso-motivation"><span class="header-section-number">5.1</span> When do two objects have the same structure?</h2>
+<p>At the end of <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#sec-epi-next" class="quarto-xref"><span>Section 4.14.2</span></a> we had an equation with <strong>at most one</strong> solution, <span class="math display">\[
+f\circ g=\operatorname{id}_B,\qquad f:A\to B,\quad g:B\to A.
+\]</span> Monicity of <span class="math inline">\(f\)</span> gives this uniqueness. Even if <span class="math inline">\(f\)</span> is also epic, what supplies the arrow <span class="math inline">\(g\)</span>?</p>
+<p>For a bijection of sets, each <span class="math inline">\(b\)</span> has a unique preimage. Sending <span class="math inline">\(b\)</span> there reverses the function. What would it mean to reverse a change of mathematical description?</p>
+<p>Fix a field <span class="math inline">\(\mathbb{F}\)</span>. Recall the coefficient map from <a href="01-categories.html#exm-cat-coordinate-square" class="quarto-xref">Example&nbsp;<span>1.7</span></a>, <span class="math display">\[
+K_2:P_2(\mathbb{F})\longrightarrow\mathbb{F}^3,\qquad
+a+bt+ct^2\longmapsto(a,b,c).
+\]</span> The elements of <span class="math inline">\(P_2(\mathbb F)\)</span> are formal polynomials of degree at most two, including zero. Those of <span class="math inline">\(\mathbb F^3\)</span> are columns. The coefficient map pairs them bijectively, so the two sets have the same cardinality. It also preserves linear combinations. We get the same answer whether we combine the polynomials first or take their coefficients first. The reverse rule <span class="math inline">\((a,b,c)\mapsto a+bt+ct^2\)</span> has the same property.</p>
+<p>This lets us move a <em>calculation</em> between the two descriptions. Write <span class="math inline">\(K_1\)</span> for the analogous map on <span class="math inline">\(P_1\)</span>. For differentiation <span class="math inline">\(D:P_2\to P_1\)</span> the square from Chapter 1 gives <span class="math display">\[
+K_1\circ D=\delta\circ K_2,\qquad \delta(a,b,c)=(b,2c).
+\]</span> We can now solve for either description of differentiation, <span id="eq-iso-polynomial"><span class="math display">\[
+\delta=K_1\circ D\circ K_2^{-1},
+\qquad D=K_1^{-1}\circ\delta\circ K_2.
+\tag{5.1}\]</span></span> The two coefficient maps must be reversible for these translations. Differentiation itself kills constants. This distinction between an operation and a change of description will recur throughout the chapter.</p>
+</section>
+<section id="sec-iso-classical" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="sec-iso-classical"><span class="header-section-number">5.2</span> Inverse functions and inverse linear maps</h2>
+<div id="prp-iso-functions" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.1 (Inverse functions)</strong></span> A function <span class="math inline">\(f:A\to B\)</span> has a function <span class="math inline">\(g:B\to A\)</span> satisfying <span id="eq-iso-inverse"><span class="math display">\[
+g\circ f=\operatorname{id}_A,\qquad f\circ g=\operatorname{id}_B
+\tag{5.2}\]</span></span> if and only if <span class="math inline">\(f\)</span> is bijective.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>If <span class="math inline">\(f(a)=f(a')\)</span>, applying <span class="math inline">\(g\)</span> gives <span class="math inline">\(a=a'\)</span> by the first equation. For each <span class="math inline">\(b\in B\)</span>, the second equation exhibits <span class="math inline">\(g(b)\)</span> as a preimage.</p>
+<p>Conversely, for each <span class="math inline">\(b\)</span>, surjectivity supplies a preimage and injectivity makes it unique. Define <span class="math inline">\(g(b)\)</span> to be that preimage. Then <span class="math inline">\(f(g(b))=b\)</span>. Since <span class="math inline">\(a\)</span> is the unique preimage of <span class="math inline">\(f(a)\)</span>, we also have <span class="math inline">\(g(f(a))=a\)</span>.</p>
+</div>
+<p>The two equations play different roles. A <strong>left inverse</strong> recovers each input. A <strong>right inverse</strong> selects a preimage for each output. Either equation can hold alone, as <span class="math inline">\(T\)</span> and <span class="math inline">\(N\)</span> in <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#eq-epi-nt" class="quarto-xref">Equation&nbsp;<span>4.1</span></a> show.</p>
+<p>Two other constructions require no inverse. The <strong>inverse image</strong> <span class="math inline">\(f^{-1}(S)=\{a\in A\mid f(a)\in S\}\)</span> exists for every <span class="math inline">\(S\subseteq B\)</span>, even when the inverse <em>function</em> <span class="math inline">\(f^{-1}:B\to A\)</span> does not exist. The <strong>opposite arrow</strong> <span class="math inline">\(f^{\mathrm{op}}:B\to A\)</span> always exists in <span class="math inline">\(\mathcal{C}^{\mathrm{op}}\)</span> for an arrow <span class="math inline">\(f\)</span> in <span class="math inline">\(\mathcal{C}\)</span> (<a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#sec-epi-inversion" class="quarto-xref"><span>Section 4.4.1</span></a>). An inverse must go back in <span class="math inline">\(\mathcal{C}\)</span> itself.</p>
+<div id="prp-iso-linear" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.2 (Linearity of the inverse)</strong></span> A linear map <span class="math inline">\(T:V\to W\)</span> has a linear inverse exactly when it is bijective, in any dimension.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>An inverse implies bijectivity by <a href="#prp-iso-functions" class="quarto-xref">Proposition&nbsp;<span>5.1</span></a>. Conversely, let <span class="math inline">\(u,v\in W\)</span> have unique preimages <span class="math inline">\(x,y\)</span>. For <span class="math inline">\(\alpha,\beta\in\mathbb{F}\)</span>, <span class="math display">\[
+T(\alpha x+\beta y)=\alpha u+\beta v.
+\]</span> Uniqueness of this last preimage gives <span class="math display">\[
+T^{-1}(\alpha u+\beta v)=\alpha T^{-1}(u)+\beta T^{-1}(v).
+\]</span></p>
+</div>
+<section id="sec-iso-square" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="sec-iso-square"><span class="header-section-number">5.2.1</span> Where dimension enters</h3>
+<p>For finite-dimensional <span class="math inline">\(V\)</span> and <span class="math inline">\(W\)</span>, recall that the rank is <span class="math inline">\(\dim\operatorname{im}T\)</span>. Extending a basis of <span class="math inline">\(\ker T\)</span> to one of <span class="math inline">\(V\)</span> proves <span class="math display">\[
+\dim V=\dim\ker T+\operatorname{rank}T.
+\]</span> Indeed, the images of the added vectors span the image. A relation between them would put a combination of the added vectors in the kernel, forcing all its coefficients to vanish by independence of the extended basis.</p>
+<p>If <span class="math inline">\(\dim V=\dim W=n\)</span>, either injectivity or surjectivity now forces rank <span class="math inline">\(n\)</span>, hence both. For unequal finite dimensions a bijection is impossible. In coordinates this combines the column test of <a href="03-injective-maps-and-monomorphisms.html#sec-mono-rank" class="quarto-xref"><span>Section 3.1.3</span></a> with the row test of <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#sec-epi-rank" class="quarto-xref"><span>Section 4.1.2</span></a>.</p>
+<div id="prp-iso-matrix" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.3 (The square matrix test)</strong></span> For <span class="math inline">\(M\in\mathbb{F}^{n\times n}\)</span> and <span class="math inline">\(T_M(x)=Mx\)</span> the following are equivalent.</p>
+<ol type="1">
+<li><span class="math inline">\(M\)</span> has a two-sided matrix inverse.</li>
+<li><span class="math inline">\(T_M\)</span> is bijective.</li>
+<li><span class="math inline">\(\ker T_M=\{0\}\)</span>.</li>
+<li><span class="math inline">\(\operatorname{rank}M=n\)</span>.</li>
+<li>The columns of <span class="math inline">\(M\)</span> are linearly independent.</li>
+<li>The columns of <span class="math inline">\(M\)</span> form a basis of <span class="math inline">\(\mathbb{F}^n\)</span>.</li>
+<li><span class="math inline">\(\det M\ne 0\)</span>.</li>
+</ol>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>By <a href="02-functors-and-their-axioms.html#prp-fun-matrices" class="quarto-xref">Proposition&nbsp;<span>2.1</span></a>, matrix products represent composites and each linear map between coordinate spaces has a unique matrix. Apply <a href="#prp-iso-linear" class="quarto-xref">Proposition&nbsp;<span>5.2</span></a> to pass between the first two conditions. The equation <span class="math inline">\(Mx=0\)</span> is a relation on the columns with coefficients <span class="math inline">\(x_j\)</span>. Thus the kernel is trivial exactly when the <span class="math inline">\(n\)</span> columns are independent, equivalently when they span a space of dimension <span class="math inline">\(n\)</span> and form a basis. The dimension argument above connects this to bijectivity.</p>
+<p>For the determinant, recall that swapping rows changes its sign, scaling a row by a nonzero scalar multiplies it by that scalar, and adding a multiple of another row leaves it unchanged. These rules follow from alternation and multilinearity. Row reduction therefore preserves whether the determinant vanishes. The reduced matrix is <span class="math inline">\(I_n\)</span> in full rank and has a zero row otherwise. Their determinants are <span class="math inline">\(1\)</span> and <span class="math inline">\(0\)</span>, respectively.</p>
+</div>
+</section>
+<section id="sec-iso-shifts" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="sec-iso-shifts"><span class="header-section-number">5.2.2</span> Two shifts on an infinite basis</h3>
+<p>Let <span class="math inline">\(V\)</span> have basis <span class="math inline">\(e_0,e_1,\ldots\)</span>. Its elements are <strong>finite</strong> sums of multiples of these vectors. Equivalently, take polynomials with <span class="math inline">\(e_j=t^j\)</span>. Define linear maps on this basis by <span class="math display">\[
+R(e_j)=e_{j+1},\qquad L(e_0)=0,\qquad L(e_{j+1})=e_j.
+\]</span> Then <span class="math inline">\(L\circ R=\operatorname{id}_V\)</span>. The right shift <span class="math inline">\(R\)</span> is injective but misses <span class="math inline">\(e_0\)</span>. The left shift <span class="math inline">\(L\)</span> is onto but kills <span class="math inline">\(e_0\)</span>. On a polynomial, <span class="math inline">\(R\)</span> multiplies by <span class="math inline">\(t\)</span> and <span class="math inline">\(L\)</span> removes the constant term before dividing by <span class="math inline">\(t\)</span>. Thus <span class="math display">\[
+(R\circ L)(p)=p-p(0).
+\]</span> The proper subspace <span class="math inline">\(t\mathbb{F}[t]\)</span> has a basis as large as that of <span class="math inline">\(\mathbb{F}[t]\)</span>. This is precisely where the finite-dimensional inference from equal dimensions to equality of nested spaces breaks down.</p>
+</section>
+</section>
+<section id="sec-iso-grid" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="sec-iso-grid"><span class="header-section-number">5.3</span> Following a grid in both directions</h2>
+<p>Take the first transformation in <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#fig-epi-rank" class="quarto-xref">Figure&nbsp;<span>4.2</span></a> over <span class="math inline">\(\mathbb{R}\)</span>. Solving <span class="math inline">\(u=2x+y\)</span>, <span class="math inline">\(v=y\)</span> gives <span class="math display">\[
+A(x,y)=(2x+y,y),\qquad A^{-1}(u,v)=\left(\frac{u-v}{2},v\right).
+\]</span> The columns <span class="math inline">\(Ae_1=(2,0)\)</span> and <span class="math inline">\(Ae_2=(1,1)\)</span> determine every grid point. In <a href="#fig-iso-grid" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> the circle marks their sum after applying <span class="math inline">\(A\)</span>, and the square marks their difference. Follow either symbol from left to right.</p>
+<div id="cell-fig-iso-grid" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-grid" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="A square grid becomes a parallelogram and returns to a square. The circle moves to (3,1) and back. The square at (1,−1) stays fixed. The two basis arrows are restored.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-grid-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;5.1: One scale throughout. The solid and dashed arrows are the successive images of e_1 and e_2. The circle starts at (1,1) and the square at (1,-1). Applying the inverse recovers every line of the grid."><img src="05-isomorphisms_files/figure-html/fig-iso-grid-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="A square grid becomes a parallelogram and returns to a square. The circle moves to (3,1) and back. The square at (1,−1) stays fixed. The two basis arrows are restored."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.1: One scale throughout. The solid and dashed arrows are the successive images of <span class="math inline">\(e_1\)</span> and <span class="math inline">\(e_2\)</span>. The circle starts at <span class="math inline">\((1,1)\)</span> and the square at <span class="math inline">\((1,-1)\)</span>. Applying the inverse recovers every line of the grid.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Starting instead in the middle, apply <span class="math inline">\(A^{-1}\)</span> and then <span class="math inline">\(A\)</span>. Direct substitution verifies both round trips on the entire plane, <span class="math display">\[
+\begin{aligned}
+A^{-1}(2x+y,y)&amp;=(x,y), &amp; A^{-1}\circ A&amp;=\operatorname{id}_{\mathbb{R}^2},\\
+A\bigl((u-v)/2,v\bigr)&amp;=(u,v), &amp; A\circ A^{-1}&amp;=\operatorname{id}_{\mathbb{R}^2}.
+\end{aligned}
+\]</span> The first basis vector doubles in length, the right angle becomes <span class="math inline">\(45^\circ\)</span>, and the unit square becomes a parallelogram of area <span class="math inline">\(2\)</span>. Linear combinations survive all three changes.</p>
+<p>By contrast, <span class="math inline">\(P(x,y)=(x,0)\)</span> sends both marked vectors to <span class="math inline">\((1,0)\)</span>. A putative inverse would have to send this one point to two different inputs. The last row of <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#fig-epi-rank" class="quarto-xref">Figure&nbsp;<span>4.2</span></a> shows the entire family of such collisions.</p>
+</section>
+<section id="sec-iso-definition" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="sec-iso-definition"><span class="header-section-number">5.4</span> An inverse in the category</h2>
+<div id="def-iso-morphism" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5.1 (Isomorphism)</strong></span> A morphism <span class="math inline">\(f:A\to B\)</span> in a category <span class="math inline">\(\mathcal{C}\)</span> is an <strong>isomorphism</strong> if there is a morphism <span class="math inline">\(g:B\to A\)</span> in <span class="math inline">\(\mathcal{C}\)</span> such that <span class="math display">\[
+A\ \mathrel{\substack{\xrightarrow{\quad f\quad}\\[-2pt]\xleftarrow[\quad g\quad]{}}}\ B
+\qquad
+\begin{aligned}
+g\circ f&amp;=\operatorname{id}_A,\\
+f\circ g&amp;=\operatorname{id}_B.
+\end{aligned}
+\]</span> Then <span class="math inline">\(g\)</span> is an <strong>inverse</strong> of <span class="math inline">\(f\)</span>. We write <span class="math inline">\(A\cong B\)</span> if there exists an isomorphism <span class="math inline">\(A\to B\)</span>.</p>
+</div>
+<p>Each equation checks a round trip at one endpoint. The shift maps show why we must check both, even when the endpoints coincide. The definition uses only arrows, composition, equality and identities. It applies as readily to a comparison in an order as to a function.</p>
+<div id="prp-iso-unique" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.4 (A left inverse and a right inverse must agree)</strong></span> If <span class="math inline">\(\ell,r:B\to A\)</span> satisfy <span class="math inline">\(\ell\circ f=\operatorname{id}_A\)</span> and <span class="math inline">\(f\circ r=\operatorname{id}_B\)</span>, then <span class="math inline">\(\ell=r\)</span>. In particular the inverse of an isomorphism is unique.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Insert the identity at <span class="math inline">\(B\)</span> and reassociate, <span class="math display">\[
+\ell=\ell\circ\operatorname{id}_B
+=\ell\circ(f\circ r)
+=(\ell\circ f)\circ r
+=\operatorname{id}_A\circ r=r.
+\]</span> Any two two-sided inverses can serve as <span class="math inline">\(\ell\)</span> and <span class="math inline">\(r\)</span>.</p>
+</div>
+<p>We may therefore write <span class="math inline">\(f^{-1}\)</span> for the inverse of a specified isomorphism <span class="math inline">\(f\)</span>. The assertion <span class="math inline">\(A\cong B\)</span> alone supplies no preferred <span class="math inline">\(f\)</span>. Even for <span class="math inline">\(A=B=\mathbb{F}^2\)</span>, the identity and the coordinate swap are distinct isomorphisms.</p>
+</section>
+<section id="sec-iso-laws" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="sec-iso-laws"><span class="header-section-number">5.5</span> Isomorphism as an equivalence relation</h2>
+<div id="prp-iso-laws" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.5 (Reversing a composite)</strong></span> Every identity is its own inverse, and <span class="math inline">\((f^{-1})^{-1}=f\)</span> for every isomorphism <span class="math inline">\(f\)</span>. For isomorphisms <span class="math inline">\(A\xrightarrow{f}B\xrightarrow{g}C\)</span> the composite is invertible with <span id="eq-iso-reverse"><span class="math display">\[
+(g\circ f)^{-1}=f^{-1}\circ g^{-1}.
+\tag{5.3}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>The identity laws give the first assertion. Interchanging <span class="math inline">\(f\)</span> and <span class="math inline">\(f^{-1}\)</span> exchanges the inverse equations, giving the second. To return from <span class="math inline">\(C\)</span> we must undo <span class="math inline">\(g\)</span> first. In the two orders the composites reduce to <span class="math display">\[
+\begin{aligned}
+f^{-1}\circ(g^{-1}\circ g)\circ f&amp;=f^{-1}\circ f=\operatorname{id}_A,\\
+g\circ(f\circ f^{-1})\circ g^{-1}&amp;=g\circ g^{-1}=\operatorname{id}_C.
+\end{aligned}
+\]</span></p>
+</div>
+<p>These three constructions witness reflexivity, symmetry and transitivity of <span class="math inline">\(\cong\)</span> on objects. The <strong>isomorphism class</strong> of <span class="math inline">\(A\)</span> consists of all objects isomorphic to <span class="math inline">\(A\)</span>. Under the size conventions of <a href="01-categories.html#sec-cat-size" class="quarto-xref"><span>Section 1.8</span></a> this collection can be a proper class, even in a locally small category. For example, all singleton sets are isomorphic.</p>
+<p>Classifying objects up to isomorphism lets us solve a problem once for a convenient representative, provided we can transport the problem and its answer along the chosen isomorphism. The two formulas in <a href="#eq-iso-polynomial" class="quarto-xref">Equation&nbsp;<span>5.1</span></a> illustrate both directions.</p>
+</section>
+<section id="sec-iso-categories" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="sec-iso-categories"><span class="header-section-number">5.6</span> What must the correspondence preserve?</h2>
+<section id="sec-iso-dimension" class="level3" data-number="5.6.1">
+<h3 data-number="5.6.1" class="anchored" data-anchor-id="sec-iso-dimension"><span class="header-section-number">5.6.1</span> Sets and vector spaces</h3>
+<p>By <a href="#prp-iso-functions" class="quarto-xref">Proposition&nbsp;<span>5.1</span></a> the isomorphisms in <span class="math inline">\(\mathbf{Set}\)</span> are the bijections. Two sets are isomorphic exactly when they have the same cardinality. In <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> the isomorphisms are the bijective linear maps by <a href="#prp-iso-linear" class="quarto-xref">Proposition&nbsp;<span>5.2</span></a>. Here the size of a <em>basis</em> plays the role of cardinality.</p>
+<div id="thm-iso-dimension" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 5.1 (Classification in finite dimension)</strong></span> For finite-dimensional spaces over the same field, <span class="math display">\[
+V\cong W\quad\Longleftrightarrow\quad\dim V=\dim W.
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>A linear bijection takes a basis to a basis. Its images span by surjectivity, and a relation on the images pulls back to a relation on the original vectors by injectivity.</p>
+<p>Conversely, given bases <span class="math inline">\((v_1,\ldots,v_n)\)</span> and <span class="math inline">\((w_1,\ldots,w_n)\)</span>, send <span class="math display">\[
+\sum_{j=1}^n a_jv_j\longmapsto\sum_{j=1}^n a_jw_j.
+\]</span> Unique basis expansions make this a well-defined linear map. Interchanging the two bases gives its inverse. The empty bases give the same conclusion for zero spaces.</p>
+</div>
+<p>With the usual axiom of choice, arbitrary vector spaces have bases of well-defined cardinality. A bijection of bases extends by the same finite-sum rule, so basis cardinality classifies these spaces too. The field is part of the specification. For instance, <span class="math inline">\(\mathbb{C}\)</span> has dimension one over <span class="math inline">\(\mathbb{C}\)</span> and two over <span class="math inline">\(\mathbb{R}\)</span>. A comparison in <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> requires the same scalars on both sides.</p>
+</section>
+<section id="sec-iso-algebra" class="level3" data-number="5.6.2">
+<h3 data-number="5.6.2" class="anchored" data-anchor-id="sec-iso-algebra"><span class="header-section-number">5.6.2</span> Groups and rings</h3>
+<p>A group homomorphism <span class="math inline">\(h:G\to H\)</span> satisfies <span class="math inline">\(h(xy)=h(x)h(y)\)</span>. If <span class="math inline">\(h\)</span> is bijective, write <span class="math inline">\(u=h(x)\)</span> and <span class="math inline">\(v=h(y)\)</span>. Then <span class="math display">\[
+h^{-1}(uv)=h^{-1}(h(xy))=xy=h^{-1}(u)h^{-1}(v).
+\]</span> Hence a bijective group homomorphism is an isomorphism. The same calculation works separately for each binary operation a bijection preserves.</p>
+<p>In <span class="math inline">\(\mathbf{Ring}\)</span> apply it to addition and multiplication. Also <span class="math inline">\(h(1_R)=1_S\)</span> implies <span class="math inline">\(h^{-1}(1_S)=1_R\)</span>. This covers all the rings of <a href="01-categories.html#exm-cat-ring" class="quarto-xref">Example&nbsp;<span>1.4</span></a>, including noncommutative rings and the zero ring. In both categories an isomorphism is necessarily bijective since its inverse equations hold for the underlying functions.</p>
+<div id="exm-iso-cyclic" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5.1 (Addition as multiplication)</strong></span> Let <span class="math inline">\(C_4=\mathbb{Z}/4\mathbb{Z}\)</span> with addition modulo four and let <span class="math inline">\(\mu_4=\{1,i,-1,-i\}\)</span> with complex multiplication. The map <span class="math display">\[
+h:C_4\longrightarrow\mu_4,\qquad [k]\longmapsto i^k
+\]</span> is well-defined because <span class="math inline">\(i^4=1\)</span>. The first four powers are distinct and exhaust <span class="math inline">\(\mu_4\)</span>. The identity <span class="math inline">\(i^{j+k}=i^ji^k\)</span> proves the homomorphism law.</p>
+</div>
+<p>The <strong>order</strong> of a group element <span class="math inline">\(a\)</span> is the least positive <span class="math inline">\(m\)</span> with <span class="math inline">\(a^m=1\)</span>, or infinity if none exists. In additive notation the equation is <span class="math inline">\(ma=0\)</span>. An isomorphism preserves all powers and reflects equality, so <span class="math inline">\(a^m=1\)</span> and <span class="math inline">\(h(a)^m=1\)</span> are equivalent for every <span class="math inline">\(m\)</span>. In particular it preserves element orders.</p>
+<p>In <span class="math inline">\(C_2\times C_2\)</span>, with <span class="math inline">\(C_2=\mathbb{Z}/2\mathbb{Z}\)</span>, adding any nonzero element twice gives zero. Since <span class="math inline">\([1]\in C_4\)</span> has order four, <span class="math inline">\(C_4\not\cong C_2\times C_2\)</span> despite their equal cardinalities. In <a href="#fig-iso-cycles" class="quarto-xref">Figure&nbsp;<span>5.2</span></a> a single repeated operation visits all four elements in each of the first two groups. In the third it returns after two steps, whichever nonzero step we choose.</p>
+<div id="cell-fig-iso-cycles" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-cycles" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="Adding one modulo four and multiplying by i both give four-step cycles. Flipping the first coordinate in a pair of bits exchanges the two points in each row.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-cycles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-cycles-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;5.2: Translation by one element. Under [k]\mapsto i^k the first cycle becomes the second. Translation by (1,0) in the last group gives two disjoint cycles of length two."><img src="05-isomorphisms_files/figure-html/fig-iso-cycles-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="Adding one modulo four and multiplying by i both give four-step cycles. Flipping the first coordinate in a pair of bits exchanges the two points in each row."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-cycles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.2: Translation by one element. Under <span class="math inline">\([k]\mapsto i^k\)</span> the first cycle becomes the second. Translation by <span class="math inline">\((1,0)\)</span> in the last group gives two disjoint cycles of length two.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-iso-top" class="level3" data-number="5.6.3">
+<h3 data-number="5.6.3" class="anchored" data-anchor-id="sec-iso-top"><span class="header-section-number">5.6.3</span> Topological spaces</h3>
+<p>An isomorphism in <span class="math inline">\(\mathbf{Top}\)</span> is a <strong>homeomorphism</strong>, a continuous bijection with continuous inverse. Recall that continuity asks for the inverse image of each open set to be open. It gives a condition in one direction on the two collections of open sets.</p>
+<p>Take <span class="math inline">\(d:D\to I\)</span> from <a href="03-injective-maps-and-monomorphisms.html#exm-mono-top" class="quarto-xref">Example&nbsp;<span>3.2</span></a>. Both spaces have points <span class="math inline">\(0,1\)</span>. In <span class="math inline">\(D\)</span> every subset is open, while in <span class="math inline">\(I\)</span> only <span class="math inline">\(\varnothing\)</span> and <span class="math inline">\(I\)</span> are open. The function <span class="math inline">\(d(x)=x\)</span> is a continuous bijection. For its inverse function <span class="math inline">\(g:I\to D\)</span>, the set <span class="math inline">\(g^{-1}(\{0\})=\{0\}\)</span> fails to be open in <span class="math inline">\(I\)</span>. Thus <span class="math inline">\(g\)</span> is unavailable as a morphism in <span class="math inline">\(\mathbf{Top}\)</span>. The fact that <span class="math inline">\(d\)</span> fixes each point does not make it an identity arrow either. Its endpoints differ.</p>
+</section>
+<section id="sec-iso-thin" class="level3" data-number="5.6.4">
+<h3 data-number="5.6.4" class="anchored" data-anchor-id="sec-iso-thin"><span class="header-section-number">5.6.4</span> Order and multiplication</h3>
+<p>In a preorder regarded as a category, <span class="math inline">\(a\cong b\)</span> exactly when <span class="math inline">\(a\le b\)</span> and <span class="math inline">\(b\le a\)</span>. Indeed, with arrows both ways, each composite is an endomorphism and hence the identity by thinness. In a <strong>poset</strong> antisymmetry reduces the condition to <span class="math inline">\(a=b\)</span>. In a preorder two distinct elements may be comparable in both directions, as in <a href="01-categories.html#sec-cat-examples" class="quarto-xref"><span>Section 1.6</span></a>.</p>
+<p>This differs from considering posets <em>as objects</em> with monotone maps as arrows. There an isomorphism is a bijection preserving and reflecting order, since the inverse must also be monotone. Two differently labelled two-element chains are isomorphic in this sense.</p>
+<p>For the one-object category <span class="math inline">\(\mathcal{B}M\)</span> of <a href="01-categories.html#prp-cat-monoid" class="quarto-xref">Proposition&nbsp;<span>1.3</span></a> the convention <span class="math inline">\(b\circ a=b\cdot a\)</span> turns the inverse equations into <span class="math display">\[
+ba=1_M,\qquad ab=1_M.
+\]</span> Thus the isomorphisms are precisely the <strong>units</strong> of the monoid <span class="math inline">\(M\)</span>. Every arrow of <span class="math inline">\(\mathcal{B}G\)</span> is invertible when <span class="math inline">\(G\)</span> is a group. In <span class="math inline">\(\mathbf{Grp}\)</span> the arrows are homomorphisms between groups. The unique homomorphism from a nontrivial group to the trivial group already fails injectivity.</p>
+</section>
+</section>
+<section id="sec-iso-balanced" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="sec-iso-balanced"><span class="header-section-number">5.7</span> When does cancellation suffice?</h2>
+<div id="def-iso-balanced" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5.2 (Bimorphisms and balanced categories)</strong></span> A <strong>bimorphism</strong> is a morphism that is both monic and epic. A category is <strong>balanced</strong> if every bimorphism in it is an isomorphism.</p>
+</div>
+<p>Every isomorphism is a bimorphism. Its inverse is a left inverse, so <a href="03-injective-maps-and-monomorphisms.html#prp-mono-left" class="quarto-xref">Proposition&nbsp;<span>3.6</span></a> gives monicity. It is also a right inverse, so <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#prp-epi-right" class="quarto-xref">Proposition&nbsp;<span>4.4</span></a> gives epimorphicity.</p>
+<p>In <span class="math inline">\(\mathbf{Set}\)</span> and <span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span> the cancellation tests of Chapters 3 and 4 characterize injectivity and surjectivity. Their conjunction gives bijectivity and hence invertibility. Both categories are balanced. In each remaining row of the table, a particular bimorphism shows why the converse can fail.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 27%">
+<col style="width: 46%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Bimorphism</th>
+<th style="text-align: left;">Does an inverse exist?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathbf{Set}\)</span></td>
+<td style="text-align: left;">Any bijection</td>
+<td style="text-align: left;">Yes, by unique preimages.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mathbf{Vect}_{\mathbb{F}}\)</span></td>
+<td style="text-align: left;">Any linear bijection</td>
+<td style="text-align: left;">Yes, the inverse is linear.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Poset with <span class="math inline">\(a&lt;b\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(a\to b\)</span></td>
+<td style="text-align: left;">No comparison <span class="math inline">\(b\le a\)</span> exists.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mathbf{Top}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(d:D\to I\)</span></td>
+<td style="text-align: left;">The inverse is discontinuous.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathbf{Ring}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mathbb{Z}\hookrightarrow\mathbb{Q}\)</span></td>
+<td style="text-align: left;">The image misses <span class="math inline">\(1/2\)</span>.</td>
+</tr>
+</tbody>
+</table>
+<p>Thinness gives both cancellation laws in the third row. The next row uses <a href="03-injective-maps-and-monomorphisms.html#prp-mono-grp-top" class="quarto-xref">Proposition&nbsp;<span>3.4</span></a> and <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#prp-epi-top" class="quarto-xref">Proposition&nbsp;<span>4.6</span></a>. In the last row, agreement on integers forces agreement on rational numbers because ring maps preserve multiplicative inverses (<a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#exm-epi-rings" class="quarto-xref">Example&nbsp;<span>4.2</span></a>).</p>
+<p>For a bimorphism <span class="math inline">\(f:A\to B\)</span>, each of <span class="math inline">\(f\circ g=\operatorname{id}_B\)</span> and <span class="math inline">\(g\circ f=\operatorname{id}_A\)</span> has at most one solution. Even <strong>one</strong> solution to <strong>either</strong> equation would suffice. For instance, if <span class="math inline">\(f\circ g=\operatorname{id}_B\)</span>, then <span class="math display">\[
+f\circ(g\circ f)=f=f\circ\operatorname{id}_A,
+\]</span> so monicity gives the other equation. The dual argument uses epicity. All three counterexamples lack such a solution.</p>
+</section>
+<section id="sec-iso-basis" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="sec-iso-basis"><span class="header-section-number">5.8</span> A basis is a choice of isomorphism</h2>
+<p>An ordered list <span class="math inline">\(\mathcal{B}=(b_1,\ldots,b_n)\)</span> of vectors of <span class="math inline">\(V\)</span> determines a linear <strong>synthesis map</strong> <span class="math display">\[
+S_{\mathcal{B}}:\mathbb{F}^n\longrightarrow V,\qquad
+(a_1,\ldots,a_n)\longmapsto\sum_{j=1}^n a_jb_j.
+\]</span> Its image is the span of the list. Its kernel consists of all coefficient lists giving relations among the <span class="math inline">\(b_j\)</span>. Thus spanning gives surjectivity and linear independence gives injectivity. A basis is exactly a list for which <span class="math inline">\(S_{\mathcal{B}}\)</span> is an isomorphism. Its inverse is the <strong>coordinate map</strong> <span class="math display">\[
+C_{\mathcal{B}}=S_{\mathcal{B}}^{-1}:V\longrightarrow\mathbb{F}^n,
+\qquad v\longmapsto[v]_{\mathcal{B}}.
+\]</span></p>
+<p>Conversely, an isomorphism <span class="math inline">\(S:\mathbb{F}^n\to V\)</span> supplies the ordered basis <span class="math inline">\((S(e_1),\ldots,S(e_n))\)</span>, and linearity recovers <span class="math inline">\(S\)</span> as its synthesis map. Choosing the basis and choosing the isomorphism are equivalent data.</p>
+<section id="sec-iso-coordinates" class="level3" data-number="5.8.1">
+<h3 data-number="5.8.1" class="anchored" data-anchor-id="sec-iso-coordinates"><span class="header-section-number">5.8.1</span> Which way do the coordinates move?</h3>
+<p>Given another ordered basis <span class="math inline">\(\mathcal{B}'\)</span>, first recover the vector from the old coordinates, then read off its new coordinates, <span id="eq-iso-change"><span class="math display">\[
+[v]_{\mathcal{B}'}
+=(C_{\mathcal{B}'}\circ S_{\mathcal{B}})([v]_{\mathcal{B}}).
+\tag{5.4}\]</span></span> By <a href="02-functors-and-their-axioms.html#prp-fun-matrices" class="quarto-xref">Proposition&nbsp;<span>2.1</span></a> this map between coordinate spaces is represented by a unique matrix. Its <span class="math inline">\(j\)</span>th column is the new coordinate column of <span class="math inline">\(b_j\)</span>, since <span class="math inline">\(S_{\mathcal B}(e_j)=b_j\)</span>. Write it as <span class="math inline">\(P_{\mathcal{B}'\leftarrow\mathcal{B}}\)</span>, with the <strong>input basis on the right</strong>. Interchanging the bases gives the inverse.</p>
+<div id="exm-iso-basis" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5.2 (One vector, two coefficient lists)</strong></span> Over <span class="math inline">\(\mathbb{R}\)</span> take the standard basis <span class="math inline">\(\mathcal E\)</span> and the basis <span class="math inline">\(\mathcal B=(b_1,b_2)\)</span> with <span class="math inline">\(b_1=(1,1)\)</span>, <span class="math inline">\(b_2=(1,-1)\)</span>. Then <span class="math display">\[
+P_{\mathcal E\leftarrow\mathcal B}=
+\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix},\qquad
+P_{\mathcal B\leftarrow\mathcal E}=
+\frac12\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}.
+\]</span> For <span class="math inline">\(v=(3,1)\)</span> the two decompositions are <span class="math display">\[
+v=3e_1+e_2=2b_1+b_2,\qquad
+[v]_{\mathcal E}=(3,1),\quad [v]_{\mathcal B}=(2,1).
+\]</span></p>
+</div>
+<p>In <a href="#fig-iso-basis" class="quarto-xref">Figure&nbsp;<span>5.3</span></a> the solid arrow from the origin to <span class="math inline">\(v\)</span> stays fixed. Count the steps along each broken path. The unit steps in the second picture are longer and point in different directions.</p>
+<div id="cell-fig-iso-basis" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-basis" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="The same vector runs from the origin to (3,1) in both panels. The first path goes through (3,0) and the second through (2,2). Small step arrows show the two bases.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-basis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-basis-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;5.3: Two decompositions of v. The first leg consists of three copies of e_1 or two copies of b_1. The last step is respectively e_2 or b_2, translated to the end of the first leg."><img src="05-isomorphisms_files/figure-html/fig-iso-basis-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="The same vector runs from the origin to (3,1) in both panels. The first path goes through (3,0) and the second through (2,2). Small step arrows show the two bases."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-basis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.3: Two decompositions of <span class="math inline">\(v\)</span>. The first leg consists of three copies of <span class="math inline">\(e_1\)</span> or two copies of <span class="math inline">\(b_1\)</span>. The last step is respectively <span class="math inline">\(e_2\)</span> or <span class="math inline">\(b_2\)</span>, translated to the end of the first leg.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A <strong>passive</strong> change of coordinates takes <span class="math inline">\((3,1)\)</span> to <span class="math inline">\((2,1)\)</span> and describes the same <span class="math inline">\(v\)</span>. If we interpret that very matrix <span class="math inline">\(P_{\mathcal B\leftarrow\mathcal E}\)</span> as an <strong>active</strong> transformation, using <span class="math inline">\(\mathcal E\)</span> for both input and output, it moves the endpoint to the different vector <span class="math inline">\((2,1)\)</span>. The entries of the matrix alone do not tell us how its input and output columns are to be read.</p>
+</section>
+</section>
+<section id="sec-iso-canonical" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="sec-iso-canonical"><span class="header-section-number">5.9</span> Equality, isomorphism and canonical identification</h2>
+<p>Equality <span class="math inline">\(A=B\)</span> permits substitution without a comparison map. An isomorphism <span class="math inline">\(f:A\to B\)</span> gives a specific translation. The statement <span class="math inline">\(A\cong B\)</span> says only that some translation exists. For example, how should we answer the question “Which vector of <span class="math inline">\(V\)</span> corresponds to <span class="math inline">\((1,0)\)</span>?”</p>
+<ul>
+<li>For an abstract two-dimensional space, any nonzero vector can be the answer. Extend it to an ordered basis.</li>
+<li>For <span class="math inline">\(P_1(\mathbb{F})\)</span> written in powers of <span class="math inline">\(t\)</span>, the usual coefficient convention picks out the constant polynomial <span class="math inline">\(1\)</span>. More generally <span class="math inline">\((1,t,\ldots,t^n)\)</span> distinguishes a coefficient map <span class="math inline">\(P_n(\mathbb F)\cong\mathbb F^{n+1}\)</span> relative to this polynomial presentation.</li>
+</ul>
+<p>There is a different way to describe a vector that works for <strong>every</strong> <span class="math inline">\(V\)</span> without selecting a basis. Recall <a href="01-categories.html#prp-cat-vectors" class="quarto-xref">Proposition&nbsp;<span>1.7</span></a>. Put <span class="math inline">\(H_V=\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V)\)</span>. The mutually inverse functions are <span class="math display">\[
+\begin{aligned}
+\sigma_V:|V|&amp;\longrightarrow H_V, &amp;v&amp;\longmapsto S_v,\quad S_v(\lambda)=\lambda v,\\
+\varepsilon_V:H_V&amp;\longrightarrow |V|, &amp;S&amp;\longmapsto S(1).
+\end{aligned}
+\]</span> Indeed, <span class="math inline">\(S_v(1)=v\)</span> and <span class="math inline">\(S(\lambda)=\lambda S(1)\)</span>. So far this is a bijection of underlying sets. Give <span class="math inline">\(H_V\)</span> its pointwise operations, so <span class="math inline">\((\alpha S+\beta R)(\lambda)=\alpha S(\lambda)+\beta R(\lambda)\)</span>. Evaluation at <span class="math inline">\(1\)</span> is then linear and <a href="#prp-iso-linear" class="quarto-xref">Proposition&nbsp;<span>5.2</span></a> gives an isomorphism of vector spaces <span class="math display">\[
+V\cong\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(\mathbb{F},V).
+\]</span></p>
+<p>What distinguishes these identifications is how they fit together. For <em>any</em> linear <span class="math inline">\(T:V\to W\)</span> the evaluation square of <a href="02-functors-and-their-axioms.html#prp-fun-evaluation" class="quarto-xref">Proposition&nbsp;<span>2.7</span></a> commutes in <span class="math inline">\(\mathbf{Set}\)</span>, <span class="math display">\[
+\begin{array}{ccc}
+H_V&amp;\xrightarrow{\quad T_*\quad}&amp;H_W\\
+{\scriptstyle\varepsilon_V}\,\big\downarrow\,\phantom{\scriptstyle\varepsilon_V}
+&amp;&amp;\phantom{\scriptstyle\varepsilon_W}\,\big\downarrow\,{\scriptstyle\varepsilon_W}\\
+|V|&amp;\xrightarrow{\quad |T|\quad}&amp;|W|.
+\end{array}
+\qquad (T\circ S)(1)=T(S(1)).
+\]</span> The corresponding identity for the inverses is <span class="math inline">\(T\circ S_v=S_{T(v)}\)</span>.</p>
+<p>We use <strong>canonical</strong> here for an identification distinguished by the specified structure, independent of arbitrary auxiliary choices. The word depends on what data are given. It makes no claim that there is only one isomorphism between the two objects. Later, natural transformations will make compatibility across objects such as the evaluation square precise.</p>
+</section>
+<section id="sec-iso-quotients" class="level2" data-number="5.10">
+<h2 data-number="5.10" class="anchored" data-anchor-id="sec-iso-quotients"><span class="header-section-number">5.10</span> From a quotient to an image</h2>
+<p>There are two ways a linear map can fail to be a bijection. We can deal with each at a different endpoint.</p>
+<ul>
+<li>For an injection <span class="math inline">\(T:U\to V\)</span>, restrict its codomain to <span class="math inline">\(L=\operatorname{im}T\)</span>. Then <span class="math inline">\(\widetilde T:U\to L\)</span> is a linear bijection and <span class="math inline">\(T=i_L\circ\widetilde T\)</span> by <a href="03-injective-maps-and-monomorphisms.html#eq-mono-image" class="quarto-xref">Equation&nbsp;<span>3.5</span></a>. The two maps have the same values but different targets when <span class="math inline">\(L\ne V\)</span>. Only <span class="math inline">\(\widetilde T\)</span> is then invertible.</li>
+<li>For a surjection <span class="math inline">\(T:V\to W\)</span>, <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#prp-epi-quotient" class="quarto-xref">Proposition&nbsp;<span>4.9</span></a> identifies <span class="math inline">\(V/\ker T\)</span> with <span class="math inline">\(W\)</span> by <span class="math inline">\(v+\ker T\mapsto T(v)\)</span>. The inverse assigns to <span class="math inline">\(w\)</span> the <strong>whole fibre</strong> <span class="math inline">\(T^{-1}(\{w\})\)</span>, which is a single coset. Neither a complement to the kernel nor a choice of one point per fibre is needed.</li>
+</ul>
+<div id="thm-iso-first" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 5.2 (First isomorphism theorem for vector spaces)</strong></span> For any linear <span class="math inline">\(T:V\to W\)</span> put <span class="math inline">\(K=\ker T\)</span> and <span class="math inline">\(L=\operatorname{im}T\)</span>. There is a unique isomorphism <span class="math display">\[
+\boxed{\ \overline T:V/K\xrightarrow{\ \cong\ }L,\qquad v+K\longmapsto T(v)\ }
+\]</span> for which the following composite is <span class="math inline">\(T\)</span>, <span id="eq-iso-first"><span class="math display">\[
+V\xrightarrow{\quad\pi_K\quad}V/K
+\xrightarrow{\quad\overline T\quad}L
+\xrightarrow{\quad i_L\quad}W.
+\tag{5.5}\]</span></span> Here <span class="math inline">\(\pi_K(v)=v+K\)</span> and <span class="math inline">\(i_L\)</span> is inclusion.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>The map <span class="math inline">\(\widetilde T:V\to L\)</span> with rule <span class="math inline">\(v\mapsto T(v)\)</span> is onto by construction and still has kernel <span class="math inline">\(K\)</span>. Apply <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#prp-epi-quotient" class="quarto-xref">Proposition&nbsp;<span>4.9</span></a> to it. This gives the indicated linear bijection and <span class="math inline">\(\widetilde T=\overline T\circ\pi_K\)</span>. Now use <a href="#prp-iso-linear" class="quarto-xref">Proposition&nbsp;<span>5.2</span></a> and compose with <span class="math inline">\(i_L\)</span>. Uniqueness follows by cancelling <span class="math inline">\(i_L\)</span> on the left and <span class="math inline">\(\pi_K\)</span> on the right, since the former is monic and the latter epic.</p>
+</div>
+<p>The arrows in <a href="#eq-iso-first" class="quarto-xref">Equation&nbsp;<span>5.5</span></a> perform three distinct operations. The quotient identifies precisely the vectors with equal images. The isomorphism labels the resulting classes by distinct outputs. The inclusion places those outputs in the specified codomain. The middle arrow is determined by <span class="math inline">\(T\)</span> even when the kernel is nonzero and the image is proper.</p>
+<section id="sec-iso-fibres" class="level3" data-number="5.10.1">
+<h3 data-number="5.10.1" class="anchored" data-anchor-id="sec-iso-fibres"><span class="header-section-number">5.10.1</span> A whole vertical line as one vector</h3>
+<p>In <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#sec-epi-plane" class="quarto-xref"><span>Section 4.1.3</span></a> we met <span class="math inline">\(T:\mathbb{F}^2\to\mathbb{F}^3\)</span> and <span class="math inline">\(N:\mathbb{F}^3\to\mathbb{F}^2\)</span>. To keep their types visible, call the composite in the other order <span class="math inline">\(Q=T\circ N\)</span>. Over <span class="math inline">\(\mathbb{R}\)</span> it is <span class="math display">\[
+Q:\mathbb{R}^3\to\mathbb{R}^3,\quad Q(x,y,z)=(x,y,x+y).
+\]</span> Its kernel is <span class="math inline">\(K=\mathbb{R}e_3\)</span> and its image is the plane <span class="math inline">\(L=\{(x,y,z)\mid z=x+y\}\)</span>. For each pair <span class="math inline">\((x,y)\)</span> put <span class="math display">\[
+C_{x,y}=\{(x,y,t)\mid t\in\mathbb R\}=(x,y,0)+K.
+\]</span> Follow the circle through <a href="#fig-iso-fibres" class="quarto-xref">Figure&nbsp;<span>5.4</span></a>. Both <span class="math inline">\((1,0,0)\)</span> and <span class="math inline">\((1,0,2)\)</span> belong to <span class="math inline">\(C_{1,0}\)</span>. Its label in <span class="math inline">\(L\)</span> is <span class="math inline">\((1,0,1)\)</span>, the unique point of that vertical line lying on the plane. The open circle at <span class="math inline">\(2e_3\)</span> marks a point of the codomain that <span class="math inline">\(Q\)</span> misses.</p>
+<div id="cell-fig-iso-fibres" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-fibres" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="A solid vertical line through (1,0,0) also contains (1,0,2). Both go to the circle labelled C one zero, then to (1,0,1) in the image plane. The same point appears in the ambient space, where an open circle marks the missed vector twice e three.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-fibres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-fibres-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;5.4: Read clockwise from the upper left. The quotient map turns each line into one element. The upper right plots these elements in the chart C_{x,y}\mapsto(x,y). The isomorphism sends them to L. Inclusion keeps every point fixed and enlarges the target to \mathbb R^3."><img src="05-isomorphisms_files/figure-html/fig-iso-fibres-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="A solid vertical line through (1,0,0) also contains (1,0,2). Both go to the circle labelled C one zero, then to (1,0,1) in the image plane. The same point appears in the ambient space, where an open circle marks the missed vector twice e three."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-fibres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.4: Read clockwise from the upper left. The quotient map turns each line into one element. The upper right plots these elements in the chart <span class="math inline">\(C_{x,y}\mapsto(x,y)\)</span>. The isomorphism sends them to <span class="math inline">\(L\)</span>. Inclusion keeps every point fixed and enlarges the target to <span class="math inline">\(\mathbb R^3\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The upper right uses the linear coordinates <span class="math inline">\(C_{x,y}\mapsto(x,y)\)</span>. For instance, <span class="math inline">\(C_{1,0}+C_{0,1}=C_{1,1}\)</span> becomes ordinary addition of pairs. Under <span class="math inline">\(\overline Q\)</span> the same equation becomes <span class="math display">\[
+(1,0,1)+(0,1,1)=(1,1,2).
+\]</span> The plane <span class="math inline">\(z=0\)</span> and the plane <span class="math inline">\(z=x+y\)</span> each supply one representative per coset. The quotient element <span class="math inline">\(C_{1,0}\)</span> is the entire line in either description. The particular map <span class="math inline">\(Q\)</span> determines the label <span class="math inline">\((1,0,1)\)</span> without our having to choose either representative plane.</p>
+</section>
+</section>
+<section id="sec-iso-automorphisms" class="level2" data-number="5.11">
+<h2 data-number="5.11" class="anchored" data-anchor-id="sec-iso-automorphisms"><span class="header-section-number">5.11</span> Automorphisms and symmetries</h2>
+<div id="def-iso-aut" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5.3 (Automorphism)</strong></span> An <strong>automorphism</strong> of <span class="math inline">\(A\)</span> is an isomorphism <span class="math inline">\(A\to A\)</span>. In a locally small category put <span class="math display">\[
+\operatorname{Aut}_{\mathcal C}(A)=
+\{f\in\operatorname{Hom}_{\mathcal C}(A,A)\mid f\text{ is an isomorphism}\}.
+\]</span></p>
+</div>
+<div id="prp-iso-aut" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.6 (The automorphism group)</strong></span> Under composition, <span class="math inline">\(\operatorname{Aut}_{\mathcal C}(A)\)</span> is the group of units of the endomorphism monoid <span class="math inline">\(\operatorname{End}_{\mathcal C}(A)\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>A group is a monoid in which every element has a two-sided inverse. By <a href="#prp-iso-laws" class="quarto-xref">Proposition&nbsp;<span>5.5</span></a> the automorphisms contain the identity and are closed under composition and inversion. Associativity is inherited from <span class="math inline">\(\mathcal C\)</span>. The unit equations in the monoid of <a href="01-categories.html#sec-cat-monoids" class="quarto-xref"><span>Section 1.6.3</span></a> are exactly the inverse equations for an arrow <span class="math inline">\(A\to A\)</span>.</p>
+</div>
+<p>For an <span class="math inline">\(n\)</span>-element set the automorphisms are the permutations, giving the symmetric group <span class="math inline">\(S_n\)</span> after labelling the elements. For <span class="math inline">\(\mathbb F^n\)</span> the matrices of the automorphisms form the <strong>general linear group</strong> <span class="math inline">\(\operatorname{GL}_n(\mathbb F)\)</span> under matrix multiplication.</p>
+<p>For the poset of subsets of <span class="math inline">\(\{1,2\}\)</span> ordered by inclusion, an order automorphism fixes the least and greatest elements and may exchange the two singletons. Both possibilities work. If we instead regard the same poset as a thin category, each individual object has only the identity automorphism.</p>
+<section id="sec-iso-symmetry" class="level3" data-number="5.11.1">
+<h3 data-number="5.11.1" class="anchored" data-anchor-id="sec-iso-symmetry"><span class="header-section-number">5.11.1</span> Which symmetries survive extra structure?</h3>
+<p>In the real plane consider the four maps <span class="math display">\[
+\begin{aligned}
+R(x,y)&amp;=(-y,x), &amp; H(x,y)&amp;=(x,-y),\\
+S(x,y)&amp;=(x+y,y), &amp; D(x,y)&amp;=(2x,y/2).
+\end{aligned}
+\]</span> Their determinants are <span class="math inline">\(1,-1,1,1\)</span>, respectively. All four are automorphisms of the vector space, and even the unsigned area is the same in all four pictures of <a href="#fig-iso-symmetries" class="quarto-xref">Figure&nbsp;<span>5.5</span></a>.</p>
+<div id="cell-fig-iso-symmetries" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-symmetries" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="A quarter-turn and a reflection keep a unit square square. The shear produces a parallelogram. The last transformation gives a rectangle of width two and height one half, on the same scale.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-symmetries-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-symmetries-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5.5: Four images of the same unit square. The dotted outline is the starting position. The circle tracks e_1 and the square tracks e_2. Only the rotation and reflection preserve all lengths and angles."><img src="05-isomorphisms_files/figure-html/fig-iso-symmetries-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="A quarter-turn and a reflection keep a unit square square. The shear produces a parallelogram. The last transformation gives a rectangle of width two and height one half, on the same scale."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-symmetries-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.5: Four images of the same unit square. The dotted outline is the starting position. The circle tracks <span class="math inline">\(e_1\)</span> and the square tracks <span class="math inline">\(e_2\)</span>. Only the rotation and reflection preserve all lengths and angles.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>If morphisms must preserve the Euclidean inner product, a linear automorphism <span class="math inline">\(T\)</span> must satisfy <span class="math inline">\((Tu)\cdot(Tv)=u\cdot v\)</span>. This preserves lengths and angles by the dot product formula. Rotation and reflection satisfy the equation by direct substitution. The shear takes perpendicular unit vectors to <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((1,1)\)</span>, whose dot product is <span class="math inline">\(1\)</span>. The last map keeps the axes perpendicular but doubles one unit length and halves the other. Even preserving the angle between a particular pair of basis vectors is weaker than preserving all angles. For example, <span class="math inline">\(D\)</span> takes the perpendicular vectors <span class="math inline">\((1,1),(1,-1)\)</span> to vectors with dot product <span class="math inline">\(4-1/4\)</span>.</p>
+</section>
+</section>
+<section id="sec-iso-functors" class="level2" data-number="5.12">
+<h2 data-number="5.12" class="anchored" data-anchor-id="sec-iso-functors"><span class="header-section-number">5.12</span> Isomorphisms and functors</h2>
+<div id="prp-iso-preserve" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.7 (Preservation in either variance)</strong></span> Every functor sends isomorphisms to isomorphisms. For a covariant or contravariant functor <span class="math inline">\(F\)</span> and an isomorphism <span class="math inline">\(f:A\to B\)</span>, <span class="math display">\[
+F(f^{-1})=F(f)^{-1}.
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Write <span class="math inline">\(g=f^{-1}\)</span>. A covariant functor transports the two equations to <span class="math display">\[
+\begin{aligned}
+F(g)\circ F(f)&amp;=F(g\circ f)=F(\operatorname{id}_A)=\operatorname{id}_{F(A)},\\
+F(f)\circ F(g)&amp;=F(f\circ g)=F(\operatorname{id}_B)=\operatorname{id}_{F(B)}.
+\end{aligned}
+\]</span> For a contravariant functor the types are <span class="math inline">\(F(f):F(B)\to F(A)\)</span> and <span class="math inline">\(F(g):F(A)\to F(B)\)</span>. Reversing composition gives <span class="math display">\[
+F(f)\circ F(g)=\operatorname{id}_{F(A)},\qquad
+F(g)\circ F(f)=\operatorname{id}_{F(B)}.
+\]</span> In each case uniqueness identifies the inverse.</p>
+</div>
+<p>Why does this proof work when preservation of monomorphisms and epimorphisms can fail (<a href="03-injective-maps-and-monomorphisms.html#sec-mono-functors" class="quarto-xref"><span>Section 3.7</span></a> and <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#sec-epi-functors" class="quarto-xref"><span>Section 4.9</span></a>)? The inverse is an arrow we can send along with <span class="math inline">\(f\)</span>, and both equations survive. A cancellation law must hold against <em>all</em> suitable arrows in the target category. Some of these arrows may have no source counterpart.</p>
+<section id="sec-iso-reflection" class="level3" data-number="5.12.1">
+<h3 data-number="5.12.1" class="anchored" data-anchor-id="sec-iso-reflection"><span class="header-section-number">5.12.1</span> Can we reason backwards?</h3>
+<p>A functor <strong>reflects isomorphisms</strong> if <span class="math inline">\(F(f)\)</span> invertible implies <span class="math inline">\(f\)</span> invertible. The forgetful functor <span class="math inline">\(U:\mathbf{Top}\to\mathbf{Set}\)</span> is faithful because a continuous map is determined by its underlying function. Yet <span class="math inline">\(U(d)\)</span> in <a href="#sec-iso-top" class="quarto-xref"><span>Section 5.6.3</span></a> is a bijection and <span class="math inline">\(d\)</span> has no continuous inverse. Faithfulness can detect an equation between two arrows we have. Here we are missing an arrow.</p>
+<div id="prp-iso-reflect" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.8 (Reflection by a full and faithful functor)</strong></span> A full and faithful functor <span class="math inline">\(F:\mathcal C\to\mathcal D\)</span> reflects isomorphisms.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Recall <a href="02-functors-and-their-axioms.html#sec-fun-local-tests" class="quarto-xref"><span>Section 2.10.3</span></a>. Fullness means that each function on Hom-sets <span class="math inline">\(F_{X,Y}\)</span> is surjective, and faithfulness means that each is injective. If <span class="math inline">\(F(f):F(A)\to F(B)\)</span> is invertible, fullness at <span class="math inline">\((B,A)\)</span> supplies <span class="math inline">\(g:B\to A\)</span> with <span class="math inline">\(F(g)=F(f)^{-1}\)</span>. Hence <span class="math display">\[
+F(g\circ f)=F(\operatorname{id}_A),\qquad
+F(f\circ g)=F(\operatorname{id}_B).
+\]</span> Faithfulness at <span class="math inline">\((A,A)\)</span> and <span class="math inline">\((B,B)\)</span> gives the two inverse equations.</p>
+</div>
+<p>For instance, <a href="02-functors-and-their-axioms.html#prp-fun-matrices" class="quarto-xref">Proposition&nbsp;<span>2.1</span></a> gives both properties for the matrix functor. An inverse between the coordinate spaces comes from a matrix, and its equations hold as matrix equations.</p>
+</section>
+</section>
+<section id="sec-iso-hom" class="level2" data-number="5.13">
+<h2 data-number="5.13" class="anchored" data-anchor-id="sec-iso-hom"><span class="header-section-number">5.13</span> Detecting isomorphisms with Hom-functors</h2>
+<p>Fix <span class="math inline">\(f:A\to B\)</span> in a locally small category <span class="math inline">\(\mathcal C\)</span> and suppress the category subscript on <span class="math inline">\(\operatorname{Hom}\)</span>. There are two ways to ask for a factorization through <span class="math inline">\(f\)</span>, <span class="math display">\[
+\begin{array}{lll}
+k:X\to B, &amp; f\circ u=k, &amp; u:X\to A,\\
+h:A\to X, &amp; v\circ f=h, &amp; v:B\to X.
+\end{array}
+\]</span> For fixed <span class="math inline">\(X\)</span> these are ordinary preimage problems for the functions <span id="eq-iso-hom"><span class="math display">\[
+\begin{aligned}
+f_*:\operatorname{Hom}(X,A)&amp;\longrightarrow\operatorname{Hom}(X,B),
+&amp;u&amp;\longmapsto f\circ u,\\
+f^*:\operatorname{Hom}(B,X)&amp;\longrightarrow\operatorname{Hom}(A,X),
+&amp;v&amp;\longmapsto v\circ f.
+\end{aligned}
+\tag{5.6}\]</span></span></p>
+<p>For either function, <strong>injectivity</strong> says that for each right-hand side there is <em>at most one</em> solution. <strong>Surjectivity</strong> says there is <em>at least one</em>. <strong>Bijectivity</strong> says there is <em>exactly one</em>. Chapters 3 and 4 used the first condition twice, <span class="math display">\[
+\begin{aligned}
+f\text{ monic}&amp;\iff f_*\text{ injective for every }X,\\
+f\text{ epic}&amp;\iff f^*\text{ injective for every }X.
+\end{aligned}
+\]</span> These are <a href="03-injective-maps-and-monomorphisms.html#thm-mono-hom" class="quarto-xref">Theorem&nbsp;<span>3.2</span></a> and <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#thm-epi-hom" class="quarto-xref">Theorem&nbsp;<span>4.3</span></a>. To detect invertibility, we can stay in either one of the two rows and ask for existence as well.</p>
+<div id="thm-iso-hom" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 5.3 (Two Hom-functor tests for invertibility)</strong></span> For <span class="math inline">\(f:A\to B\)</span> the following conditions are equivalent.</p>
+<ol type="1">
+<li><span class="math inline">\(f\)</span> is an isomorphism.</li>
+<li>For every <span class="math inline">\(X\)</span>, postcomposition <span class="math inline">\(f_*=\operatorname{Hom}(X,f)\)</span> is bijective.</li>
+<li>For every <span class="math inline">\(X\)</span>, precomposition <span class="math inline">\(f^*=\operatorname{Hom}(f,X)\)</span> is bijective.</li>
+</ol>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><strong>From an inverse to both bijections.</strong> If <span class="math inline">\(g=f^{-1}\)</span>, the unique solutions are <span class="math display">\[
+u=g\circ k,\qquad v=h\circ g.
+\]</span> Composing back with <span class="math inline">\(f\)</span> gives <span class="math inline">\(k\)</span> and <span class="math inline">\(h\)</span>, respectively. Conversely, substituting <span class="math inline">\(k=f\circ u\)</span> and <span class="math inline">\(h=v\circ f\)</span> recovers <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span>. Thus <span class="math inline">\((f_*)^{-1}=g_*\)</span> and <span class="math inline">\((f^*)^{-1}=g^*\)</span>. These are also applications of <a href="#prp-iso-preserve" class="quarto-xref">Proposition&nbsp;<span>5.7</span></a> to the two Hom-functors.</p>
+<p><strong>From postcomposition to an inverse.</strong> Which arrow should we factor? We need <span class="math inline">\(g:B\to A\)</span> with <span class="math inline">\(f\circ g=\operatorname{id}_B\)</span>. Take <span class="math inline">\(X=B\)</span>. Surjectivity of <span class="math display">\[
+f_*:\operatorname{Hom}(B,A)\longrightarrow\operatorname{Hom}(B,B)
+\]</span> gives a preimage <span class="math inline">\(g\)</span> of <span class="math inline">\(\operatorname{id}_B\)</span>. Now take <span class="math inline">\(X=A\)</span>. The two arrows <span class="math inline">\(g\circ f\)</span> and <span class="math inline">\(\operatorname{id}_A\)</span> in <span class="math inline">\(\operatorname{Hom}(A,A)\)</span> have the same image, <span class="math display">\[
+f_*(g\circ f)=(f\circ g)\circ f=f=f_*(\operatorname{id}_A).
+\]</span> Injectivity at <span class="math inline">\(A\)</span> gives <span class="math inline">\(g\circ f=\operatorname{id}_A\)</span>.</p>
+<p><strong>From precomposition to an inverse.</strong> Apply the preceding argument to <span class="math inline">\(f^{\mathrm{op}}\)</span> in <span class="math inline">\(\mathcal C^{\mathrm{op}}\)</span> as in <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#sec-epi-duality" class="quarto-xref"><span>Section 4.5</span></a>. In the original category, surjectivity of <span class="math inline">\(f^*\)</span> at <span class="math inline">\(X=A\)</span> supplies <span class="math inline">\(g:B\to A\)</span> with <span class="math inline">\(g\circ f=\operatorname{id}_A\)</span>. At <span class="math inline">\(X=B\)</span> compare <span class="math display">\[
+f^*(f\circ g)=f\circ(g\circ f)=f=f^*(\operatorname{id}_B).
+\]</span> Injectivity gives <span class="math inline">\(f\circ g=\operatorname{id}_B\)</span>.</p>
+</div>
+<p>Read the solid arrows in <a href="#fig-iso-hom" class="quarto-xref">Figure&nbsp;<span>5.6</span></a> first. With a fixed source, postcomposition moves in the direction of <span class="math inline">\(f\)</span>. With a fixed target, precomposition moves backwards. The dashed arrows use the <em>same</em> inverse <span class="math inline">\(g\)</span> in different positions.</p>
+<div id="cell-fig-iso-hom" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-hom" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="The arrow f from A to B has inverse g. Postcomposition carries u to f composed with u, and g undoes it. Precomposition carries v on the right to v composed with f on the left. Precomposing with g reverses this.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-hom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-hom-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;5.6: Mutually inverse arrows above induce mutually inverse functions below. Each entry inside a box is a morphism. Following a solid arrow and returning along a dashed arrow recovers that morphism."><img src="05-isomorphisms_files/figure-html/fig-iso-hom-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="The arrow f from A to B has inverse g. Postcomposition carries u to f composed with u, and g undoes it. Precomposition carries v on the right to v composed with f on the left. Precomposing with g reverses this."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-hom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.6: Mutually inverse arrows above induce mutually inverse functions below. Each entry inside a box is a morphism. Following a solid arrow and returning along a dashed arrow recovers that morphism.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="sec-iso-hom-linear" class="level3" data-number="5.13.1">
+<h3 data-number="5.13.1" class="anchored" data-anchor-id="sec-iso-hom-linear"><span class="header-section-number">5.13.1</span> A column and a row</h3>
+<p>Let <span class="math inline">\(f\)</span> be the transformation <span class="math inline">\(A\)</span> of <a href="#fig-iso-grid" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> with matrix <span class="math inline">\(M=\left(\begin{smallmatrix}2&amp;1\\0&amp;1\end{smallmatrix}\right)\)</span>, and fix <span class="math inline">\(X=\mathbb R\)</span>. An incoming linear map is determined by a column <span class="math inline">\(c\)</span>, the image of <span class="math inline">\(1\)</span>. An outgoing functional is given by a row <span class="math inline">\(r\)</span>. In these coordinates the two functions and their inverses act by <span class="math display">\[
+\begin{array}{llll}
+f_*: &amp; c\longmapsto Mc, &amp; g_*: &amp; d\longmapsto M^{-1}d,\\
+f^*: &amp; r\longmapsto rM, &amp; g^*: &amp; s\longmapsto sM^{-1}.
+\end{array}
+\]</span> For example, <span class="math inline">\(e_2\)</span> goes to <span class="math inline">\((1,1)^{\mathsf T}\)</span> as in the figure. The functional <span class="math inline">\((x,y)\mapsto x-y\)</span> goes to <span class="math inline">\((x,y)\mapsto (2x+y)-y=2x\)</span>. Multiplication by <span class="math inline">\(M^{-1}\)</span> on the correct side recovers the original column or row.</p>
+<p>The importance of <a href="#thm-iso-hom" class="quarto-xref">Theorem&nbsp;<span>5.3</span></a> is the converse. Knowing that the relationships of <span class="math inline">\(A\)</span> with all other objects can be transported reversibly <strong>by <span class="math inline">\(f\)</span></strong> recovers an inverse to <span class="math inline">\(f\)</span> itself. Factoring an identity produced the missing arrow. Uniqueness forced the other equation. This pattern will reappear in proofs about universal properties.</p>
+<p>Here a specified <span class="math inline">\(f\)</span> induced the functions. Later we will start with a family of bijections between Hom-sets, compatible with changes of <span class="math inline">\(X\)</span>, and ask whether a single isomorphism induces them. The compatibility requirement is central to the Yoneda lemma.</p>
+</section>
+</section>
+<section id="sec-iso-transport" class="level2" data-number="5.14">
+<h2 data-number="5.14" class="anchored" data-anchor-id="sec-iso-transport"><span class="header-section-number">5.14</span> Transporting endomorphisms and recognizing invariants</h2>
+<p>An isomorphism <span class="math inline">\(f:A\to B\)</span> lets us describe an endomorphism <span class="math inline">\(u:A\to A\)</span> entirely on <span class="math inline">\(B\)</span>. Starting at <span class="math inline">\(B\)</span>, return along <span class="math inline">\(f^{-1}\)</span>, apply <span class="math inline">\(u\)</span>, then go forward along <span class="math inline">\(f\)</span>. This gives the unique <span class="math inline">\(u':B\to B\)</span> satisfying <span class="math inline">\(u'\circ f=f\circ u\)</span>, <span id="eq-iso-conjugate"><span class="math display">\[
+\begin{array}{ccc}
+A&amp;\xrightarrow{\quad u\quad}&amp;A\\
+{\scriptstyle f}\,\big\downarrow\,\phantom{\scriptstyle f}
+&amp;&amp;\phantom{\scriptstyle f}\,\big\downarrow\,{\scriptstyle f}\\
+B&amp;\xrightarrow{\quad u'\quad}&amp;B
+\end{array}
+\qquad u'=f\circ u\circ f^{-1}.
+\tag{5.7}\]</span></span></p>
+<p>This operation is <strong>conjugation</strong> by <span class="math inline">\(f\)</span>. In a locally small category it gives a monoid isomorphism <span class="math inline">\(\Phi_f:\operatorname{End}(A)\to\operatorname{End}(B)\)</span>. Indeed, <span class="math inline">\(\Phi_f(\operatorname{id}_A)=\operatorname{id}_B\)</span> and <span class="math display">\[
+\begin{aligned}
+\Phi_f(v)\circ\Phi_f(u)
+&amp;=f\circ v\circ(f^{-1}\circ f)\circ u\circ f^{-1}\\
+&amp;=\Phi_f(v\circ u).
+\end{aligned}
+\]</span> Conjugating back by <span class="math inline">\(f^{-1}\)</span> cancels the two outer pairs. In particular <span class="math inline">\(\Phi_f\)</span> restricts to a group isomorphism <span class="math inline">\(\operatorname{Aut}(A)\cong\operatorname{Aut}(B)\)</span>.</p>
+<section id="sec-iso-similarity" class="level3" data-number="5.14.1">
+<h3 data-number="5.14.1" class="anchored" data-anchor-id="sec-iso-similarity"><span class="header-section-number">5.14.1</span> Similar matrices</h3>
+<p>Let <span class="math inline">\(T:V\to V\)</span> be linear, with matrices <span class="math inline">\(M\)</span> in the old basis <span class="math inline">\(\mathcal B\)</span> and <span class="math inline">\(M'\)</span> in the new basis <span class="math inline">\(\mathcal B'\)</span>. Choose the matrix that converts <strong>new coordinates to old</strong>, <span class="math display">\[
+P=P_{\mathcal B\leftarrow\mathcal B'},\qquad
+[v]_{\mathcal B}=P[v]_{\mathcal B'}.
+\]</span> For <span class="math inline">\(x'=[v]_{\mathcal B'}\)</span>, the old coordinates of <span class="math inline">\(T(v)\)</span> are both <span class="math inline">\(MPx'\)</span> and <span class="math inline">\(PM'x'\)</span>. Since <span class="math inline">\(x'\)</span> ranges over the entire coordinate space, <span id="eq-iso-similarity"><span class="math display">\[
+MP=PM',\qquad \boxed{M'=P^{-1}MP}.
+\tag{5.8}\]</span></span> Such matrices are called <strong>similar</strong>. In <a href="#eq-iso-conjugate" class="quarto-xref">Equation&nbsp;<span>5.7</span></a> the arrow going from the old description to the new one is represented by <span class="math inline">\(P^{-1}\)</span>.</p>
+<div id="exm-iso-similarity" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5.3 (A familiar vector as the first column)</strong></span> Take <span class="math inline">\(T=A\)</span> from <a href="#fig-iso-grid" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> with old basis <span class="math inline">\(\mathcal E\)</span> and new basis <span class="math inline">\(\mathcal B\)</span> from <a href="#exm-iso-basis" class="quarto-xref">Example&nbsp;<span>5.2</span></a>. Then <span class="math display">\[
+M=\begin{pmatrix}2&amp;1\\0&amp;1\end{pmatrix},
+\qquad P=\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix},
+\qquad M'=P^{-1}MP=\begin{pmatrix}2&amp;0\\1&amp;1\end{pmatrix}.
+\]</span> We can recover both columns without matrix multiplication. The vector <span class="math inline">\(Ab_1=(3,1)\)</span> is exactly the vector <span class="math inline">\(v=2b_1+b_2\)</span> in <a href="#fig-iso-basis" class="quarto-xref">Figure&nbsp;<span>5.3</span></a>. Also <span class="math inline">\(Ab_2=b_2\)</span>. Their <span class="math inline">\(\mathcal B\)</span>-columns are <span class="math inline">\((2,1)\)</span> and <span class="math inline">\((0,1)\)</span>.</p>
+</div>
+<p>In <a href="#fig-iso-similarity" class="quarto-xref">Figure&nbsp;<span>5.7</span></a>, travelling horizontally applies <span class="math inline">\(A\)</span>. Travelling vertically only changes the coordinates. The two routes starting at the bottom left compute <span class="math inline">\(MPe_1\)</span> and <span class="math inline">\(PM'e_1\)</span>.</p>
+<div id="cell-fig-iso-similarity" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-similarity" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="Bottom left (1,0) goes up by P to (1,1) and right by M to (3,1). Alternatively it goes right by M prime to (2,1) and up by P to (3,1).">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-similarity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-similarity-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;5.7: The square MP=PM' on the first new basis vector. Each small grid is a space of coordinate columns. The two left columns describe b_1 and the two right columns describe Ab_1."><img src="05-isomorphisms_files/figure-html/fig-iso-similarity-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="Bottom left (1,0) goes up by P to (1,1) and right by M to (3,1). Alternatively it goes right by M prime to (2,1) and up by P to (3,1)."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-similarity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.7: The square <span class="math inline">\(MP=PM'\)</span> on the first new basis vector. Each small grid is a space of coordinate columns. The two left columns describe <span class="math inline">\(b_1\)</span> and the two right columns describe <span class="math inline">\(Ab_1\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-iso-invariants" class="level3" data-number="5.14.2">
+<h3 data-number="5.14.2" class="anchored" data-anchor-id="sec-iso-invariants"><span class="header-section-number">5.14.2</span> What can distinguish two objects?</h3>
+<p>An <strong>invariant</strong> of objects is an assignment that takes the same value on isomorphic objects. A difference rules out an isomorphism. Agreement settles the question only for a <strong>complete invariant</strong>, one whose equal values also imply isomorphism.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 28%">
+<col style="width: 46%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Objects</th>
+<th style="text-align: left;">Invariant</th>
+<th style="text-align: left;">Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sets</td>
+<td style="text-align: left;">Cardinality</td>
+<td style="text-align: left;">A bijection matches all elements.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Vector spaces over <span class="math inline">\(\mathbb F\)</span></td>
+<td style="text-align: left;">Dimension</td>
+<td style="text-align: left;">A linear isomorphism takes bases to bases.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Groups</td>
+<td style="text-align: left;">Orders of elements, with multiplicities</td>
+<td style="text-align: left;">Powers and equality are preserved in both directions.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Topological spaces</td>
+<td style="text-align: left;">Connectedness</td>
+<td style="text-align: left;">A homeomorphism transports a separation into disjoint nonempty open sets in either direction.</td>
+</tr>
+</tbody>
+</table>
+<p>The first two invariants are complete in their respective settings under the basis assumptions of <a href="#sec-iso-dimension" class="quarto-xref"><span>Section 5.6.1</span></a>. Cardinality alone is incomplete for groups, as <a href="#fig-iso-cycles" class="quarto-xref">Figure&nbsp;<span>5.2</span></a> shows. For the last row, <em>connected</em> means that no two disjoint nonempty open sets cover the space.</p>
+<p>There are also invariants of an <strong>operator</strong> under change of basis. If <span class="math inline">\(M'=P^{-1}MP\)</span>, then <span class="math inline">\(tI-M'=P^{-1}(tI-M)P\)</span>. Multiplicativity of the determinant gives <span class="math display">\[
+\det(tI-M')=\det(tI-M).
+\]</span> Thus the characteristic polynomial is unchanged, as are its roots and their multiplicities over any field extension. Setting <span class="math inline">\(t=0\)</span> gives <span class="math inline">\(\det M'=\det M\)</span>. More directly, <span class="math inline">\(Mx=\lambda x\)</span> with <span class="math inline">\(x\ne0\)</span> gives <span class="math inline">\(M'(P^{-1}x)=\lambda P^{-1}x\)</span> with <span class="math inline">\(P^{-1}x\ne0\)</span>.</p>
+<p>For a map between separately based spaces the input and output changes may be independent. Its new matrix has the form <span class="math inline">\(Q^{-1}MP\)</span> when <span class="math inline">\(P,Q\)</span> convert new input and output coordinates to old ones. Even in dimension one, doubling the input basis vector over <span class="math inline">\(\mathbb R\)</span> while keeping the output basis fixed turns the matrix <span class="math inline">\((1)\)</span> into <span class="math inline">\((2)\)</span>. The cancellation of determinants above depends on using the same basis change at both ends. Likewise lengths and angles require extra geometric structure.</p>
+</section>
+</section>
+<section id="sec-iso-subobjects" class="level2" data-number="5.15">
+<h2 data-number="5.15" class="anchored" data-anchor-id="sec-iso-subobjects"><span class="header-section-number">5.15</span> Comparing embeddings into a fixed object</h2>
+<p>Return to the question of <a href="03-injective-maps-and-monomorphisms.html#sec-mono-subobjects" class="quarto-xref"><span>Section 3.8</span></a>. Two injections can give different names to exactly the same points. How can we express this without referring to points?</p>
+<div id="def-iso-subobject" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5.4 (The same subobject)</strong></span> Two monomorphisms <span class="math inline">\(m:A\to V\)</span> and <span class="math inline">\(n:B\to V\)</span> <strong>represent the same subobject</strong> of <span class="math inline">\(V\)</span> if there exists an isomorphism <span class="math inline">\(u:A\to B\)</span> making the triangle commute, <span id="eq-iso-subobject"><span class="math display">\[
+\begin{array}{ccc}
+A&amp;\xrightarrow{\quad u\quad}&amp;B\\
+&amp;{\scriptstyle m}\,\searrow&amp;\big\downarrow{\scriptstyle n}\\
+&amp;&amp;V
+\end{array}
+\qquad n\circ u=m.
+\tag{5.9}\]</span></span> A subobject is an equivalence class of monomorphisms into the fixed object under this comparison.</p>
+</div>
+<p>Such a comparison <span class="math inline">\(u\)</span> is <strong>unique</strong> when it exists. If <span class="math inline">\(n\circ u=m=n\circ u'\)</span>, monicity of <span class="math inline">\(n\)</span> gives <span class="math inline">\(u=u'\)</span>. Although there may be many isomorphisms between <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>, at most one respects these embeddings.</p>
+<p>To check the equivalence relation, use <span class="math inline">\(\operatorname{id}_A\)</span> for reflexivity. For symmetry, <span class="math inline">\(n\circ u=m\)</span> implies <span class="math inline">\(m\circ u^{-1}=n\)</span>. For transitivity, if <span class="math inline">\(p:C\to V\)</span> and <span class="math inline">\(v:B\to C\)</span> is an isomorphism with <span class="math inline">\(p\circ v=n\)</span>, then <span class="math inline">\(p\circ(v\circ u)=m\)</span>, and <span class="math inline">\(v\circ u\)</span> is an isomorphism.</p>
+<div id="prp-iso-images" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5.9 (Subobjects of a vector space)</strong></span> Two injective linear maps into <span class="math inline">\(V\)</span> represent the same subobject exactly when their images are equal.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>If <span class="math inline">\(m=n\circ u\)</span> with <span class="math inline">\(u\)</span> onto, the values of <span class="math inline">\(m\)</span> run through all the values of <span class="math inline">\(n\)</span>. Conversely, if the common image is <span class="math inline">\(L\)</span>, the restricted-codomain maps <span class="math inline">\(\widetilde m:A\to L\)</span> and <span class="math inline">\(\widetilde n:B\to L\)</span> are isomorphisms by <a href="#sec-iso-quotients" class="quarto-xref"><span>Section 5.10</span></a>. Set <span class="math display">\[
+u=\widetilde n^{-1}\circ\widetilde m.
+\]</span> Then <span class="math inline">\(n\circ u=i_L\circ\widetilde n\circ u=i_L\circ\widetilde m=m\)</span>.</p>
+</div>
+<section id="sec-iso-plane" class="level3" data-number="5.15.1">
+<h3 data-number="5.15.1" class="anchored" data-anchor-id="sec-iso-plane"><span class="header-section-number">5.15.1</span> Two parametrizations of the plane</h3>
+<p>For the plane <span class="math inline">\(L\)</span> given by <span class="math inline">\(z=x+y\)</span> take <span class="math display">\[
+m(x,y)=(x,y,x+y),\quad n(x,y)=(y,x,x+y),\quad u(x,y)=(y,x).
+\]</span> The swap <span class="math inline">\(u\)</span> is its own inverse and <span class="math inline">\(n(u(x,y))=(x,y,y+x)=m(x,y)\)</span>. Over <span class="math inline">\(\mathbb R\)</span>, <a href="#fig-iso-plane" class="quarto-xref">Figure&nbsp;<span>5.8</span></a> shows how the two parameter directions exchange roles. The point <span class="math inline">\(p=(1,1/2,3/2)\)</span> stays fixed.</p>
+<div id="cell-fig-iso-plane" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-plane" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="Identical views of the plane z equals x plus y. The arrows m of e one and n of e two coincide, as do the other two basis arrows after swapping. Both highlighted parameter pairs reach (1, one half, three halves).">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-plane-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-plane-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;5.8: The same patch of L with two choices of parameters. The solid arrow follows the first parameter and the dashed arrow the second. The marked point has parameters (1,1/2) on the left and (1/2,1) on the right."><img src="05-isomorphisms_files/figure-html/fig-iso-plane-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="Identical views of the plane z equals x plus y. The arrows m of e one and n of e two coincide, as do the other two basis arrows after swapping. Both highlighted parameter pairs reach (1, one half, three halves)."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-plane-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.8: The same patch of <span class="math inline">\(L\)</span> with two choices of parameters. The solid arrow follows the first parameter and the dashed arrow the second. The marked point has parameters <span class="math inline">\((1,1/2)\)</span> on the left and <span class="math inline">\((1/2,1)\)</span> on the right.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The two coordinate axes in <span class="math inline">\(\mathbb{F}^2\)</span> give the opposite example. Their parametrizations <span class="math inline">\(s\mapsto(s,0)\)</span> and <span class="math inline">\(s\mapsto(0,s)\)</span> have the very same domain. Their images are different lines. Swapping the <strong>ambient</strong> coordinates carries one line to the other, whereas <a href="#eq-iso-subobject" class="quarto-xref">Equation&nbsp;<span>5.9</span></a> fixes the ambient object and changes only the parameters.</p>
+</section>
+</section>
+<section id="sec-iso-synthesis" class="level2" data-number="5.16">
+<h2 data-number="5.16" class="anchored" data-anchor-id="sec-iso-synthesis"><span class="header-section-number">5.16</span> Central synthesis</h2>
+<p>For <span class="math inline">\(f:A\to B\)</span>, take every object <span class="math inline">\(X\)</span> in the Hom-set column. The categorical laws hold in any category. The Hom-set formulations assume local smallness.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 28%">
+<col style="width: 28%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Property</th>
+<th style="text-align: left;">Categorical test</th>
+<th style="text-align: left;">Hom-set test</th>
+<th style="text-align: left;">In sets and vector spaces</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Monic</td>
+<td style="text-align: left;">Cancel a common last <span class="math inline">\(f\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(f_*\)</span> injective</td>
+<td style="text-align: left;">Injective</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Epic</td>
+<td style="text-align: left;">Cancel a common first <span class="math inline">\(f\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(f^*\)</span> injective</td>
+<td style="text-align: left;">Surjective</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Isomorphism</td>
+<td style="text-align: left;">A two-sided inverse exists</td>
+<td style="text-align: left;">Either family bijective</td>
+<td style="text-align: left;">Bijective</td>
+</tr>
+</tbody>
+</table>
+<p>The last row asks for existence and uniqueness of factorizations in one direction. The first two together give uniqueness in both directions. These conditions are equivalent precisely in balanced categories.</p>
+<p>An isomorphism specifies how to move calculations between objects. A basis specifies such a map from a coordinate space. An automorphism gives a symmetry of one object. Equality needs no choice of comparison, while a canonical identification is distinguished by the given data. Every functor carries an inverse to the inverse of the transported arrow.</p>
+</section>
+<section id="sec-iso-exercises" class="level2" data-number="5.17">
+<h2 data-number="5.17" class="anchored" data-anchor-id="sec-iso-exercises"><span class="header-section-number">5.17</span> Exercises</h2>
+<p>Use a fixed field <span class="math inline">\(\mathbb F\)</span> unless another field is specified. Coordinates denote columns, often written as tuples. In categorical exercises involving Hom-sets assume local smallness. For each proposed inverse, justify both inverse equations or cite a result that supplies them.</p>
+<section id="sec-iso-ex-linear" class="level3" data-number="5.17.1">
+<h3 data-number="5.17.1" class="anchored" data-anchor-id="sec-iso-ex-linear"><span class="header-section-number">5.17.1</span> Linear maps, bases and quotients</h3>
+<div id="exr-iso-sampling" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.1 (Recovering a polynomial from three readings)</strong></span> Consider the linear map <span class="math display">\[
+E:P_2(\mathbb F)\longrightarrow\mathbb F^3,\qquad
+p\longmapsto(p(0),p(1),p(-1)).
+\]</span> Determine exactly when <span class="math inline">\(E\)</span> is invertible and find its inverse on <span class="math inline">\((r,s,t)\)</span>. In the exceptional case, find the kernel and image. Recall that characteristic two means <span class="math inline">\(1+1=0\)</span> in the field.</p>
+</div>
+<div id="exr-iso-shifts" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.2 (A finite sum with no uniform bound)</strong></span> On <span class="math inline">\(\mathbb F[t]\)</span> take <span class="math inline">\(R,L\)</span> from <a href="#sec-iso-shifts" class="quarto-xref"><span>Section 5.2.2</span></a> and write <span class="math inline">\(I\)</span> for the identity. Show that <span class="math inline">\(I-R\)</span> is injective but misses <span class="math inline">\(1\)</span>. Prove that <span class="math inline">\(I-L\)</span> is invertible by constructing its inverse as a sum of powers of <span class="math inline">\(L\)</span>. Explain why the sum makes sense on every polynomial even though no fixed power of <span class="math inline">\(L\)</span> kills all polynomials.</p>
+</div>
+<div id="exr-iso-bases" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.3 (Matching two ordered bases)</strong></span> Construct the unique real linear map <span class="math inline">\(F:P_1(\mathbb R)\to\mathbb R^2\)</span> taking <span class="math inline">\(1+t\)</span> to <span class="math inline">\((1,1)\)</span> and <span class="math inline">\(t\)</span> to <span class="math inline">\((1,-1)\)</span>. Determine <span class="math inline">\(F(a+bt)\)</span> and <span class="math inline">\(F^{-1}(x,y)\)</span>. Find the matrix of <span class="math inline">\(F\)</span> first in these paired bases, then in the monomial and standard bases. Why can the two matrices differ?</p>
+</div>
+<div id="exr-iso-line" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.4 (Which point represents a line?)</strong></span> Let <span class="math inline">\(T:\mathbb R^2\to\mathbb R^2\)</span> be <span class="math inline">\(T(x,y)=(x-y,2x-2y)\)</span>. Find <span class="math inline">\(K=\ker T\)</span> and <span class="math inline">\(L=\operatorname{im}T\)</span>. Sketch the fibre <span class="math inline">\(C_s\)</span> over <span class="math inline">\((s,2s)\)</span> and write the isomorphism <span class="math inline">\(\mathbb R^2/K\to L\)</span> and its inverse.</p>
+<p>For each <span class="math inline">\(s\)</span>, find the point of <span class="math inline">\(C_s\)</span> on the horizontal axis and the point of <span class="math inline">\(C_s\)</span> closest to the origin. Prove your minimum is unique. Which of these constructions uses the Euclidean inner product? Which is needed to define the inverse on <span class="math inline">\(L\)</span>?</p>
+</div>
+</section>
+<section id="sec-iso-ex-algebra" class="level3" data-number="5.17.2">
+<h3 data-number="5.17.2" class="anchored" data-anchor-id="sec-iso-ex-algebra"><span class="header-section-number">5.17.2</span> Inverses and symmetries</h3>
+<div id="exr-iso-overlap" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.5 (Two overlapping composites)</strong></span> Suppose <span class="math inline">\(A\xrightarrow{f}B\xrightarrow{g}C\xrightarrow{h}D\)</span> and both <span class="math inline">\(g\circ f\)</span> and <span class="math inline">\(h\circ g\)</span> are isomorphisms. Construct a left and a right inverse of <span class="math inline">\(g\)</span> and prove directly that they agree. Deduce that <span class="math inline">\(f,g,h\)</span> and <span class="math inline">\(h\circ g\circ f\)</span> are all isomorphisms. Would invertibility of <span class="math inline">\(g\circ f\)</span> alone force <span class="math inline">\(g\)</span> to be invertible?</p>
+</div>
+<div id="exr-iso-monoid" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.6 (Two sources of bimorphisms)</strong></span> Give a noninvertible bimorphism in the category of the poset <span class="math inline">\(0&lt;1\)</span>. Then let <span class="math inline">\(M=\mathbb Z\times\mathbb N_0\)</span> under componentwise addition, where <span class="math inline">\(\mathbb N_0=\{0,1,\ldots\}\)</span>. In <span class="math inline">\(\mathcal B M\)</span>, find all monomorphisms, epimorphisms and isomorphisms. Give a noninvertible bimorphism in this category too. How does the obstruction to inversion differ?</p>
+</div>
+<div id="exr-iso-finite" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.7 (An endomorphism with finitely many competitors)</strong></span> Suppose <span class="math inline">\(\operatorname{End}(A)\)</span> is finite. Prove that a monic endomorphism of <span class="math inline">\(A\)</span> is invertible, and deduce the dual statement for epic endomorphisms. Use the fact that an injection of a finite set into itself is surjective. Does every category with finitely many arrows have to be balanced?</p>
+</div>
+<div id="exr-iso-groups" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.8 (Automorphisms of two groups of order four)</strong></span> Determine <span class="math inline">\(\operatorname{Aut}(C_4)\)</span> and <span class="math inline">\(\operatorname{Aut}(C_2\times C_2)\)</span> up to group isomorphism, using the groups of <a href="#fig-iso-cycles" class="quarto-xref">Figure&nbsp;<span>5.2</span></a>. For the second group, decide which permutations of its three nonzero elements preserve addition after fixing zero.</p>
+</div>
+</section>
+<section id="sec-iso-ex-functors" class="level3" data-number="5.17.3">
+<h3 data-number="5.17.3" class="anchored" data-anchor-id="sec-iso-ex-functors"><span class="header-section-number">5.17.3</span> Functors and Hom-sets</h3>
+<div id="exr-iso-autfun" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.9 (What does a functor do to symmetries?)</strong></span> Using the functor axioms, prove that a covariant functor <span class="math inline">\(F:\mathcal C\to\mathcal D\)</span> induces a group homomorphism <span class="math display">\[
+\operatorname{Aut}_{\mathcal C}(A)\longrightarrow
+\operatorname{Aut}_{\mathcal D}(F(A)),\qquad u\longmapsto F(u).
+\]</span> Show it is an isomorphism if <span class="math inline">\(F\)</span> is full and faithful. For a contravariant functor <span class="math inline">\(G\)</span>, explain how inserting an inverse in the assignment gives a group homomorphism.</p>
+</div>
+<div id="exr-iso-forget" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.10 (Reflection without fullness)</strong></span> Consider the underlying-set functors on <span class="math inline">\(\mathbf{Vect}_{\mathbb F}\)</span> and on <span class="math inline">\(\mathbf{Top}\)</span>. Prove both are faithful and neither is full. Decide which reflects isomorphisms. Give an explicit missing function in each case.</p>
+</div>
+<div id="exr-iso-diagonal" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.11 (Neither, one or many solutions)</strong></span> Let <span class="math inline">\(i:\mathbb F\to\mathbb F^2\)</span> send <span class="math inline">\(t\)</span> to <span class="math inline">\((t,t)\)</span>. For <span class="math inline">\(X=\mathbb F\)</span>, compute <span class="math inline">\(i_*\)</span> and <span class="math inline">\(i^*\)</span> in coordinates. Find every preimage under <span class="math inline">\(i_*\)</span> of the columns <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((1,1)\)</span>. Find every preimage under <span class="math inline">\(i^*\)</span> of the identity on <span class="math inline">\(\mathbb F\)</span>. Explain which factorization problems have no solution, a unique solution or more than one.</p>
+</div>
+<div id="exr-iso-probes" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.12 (Can a single source certify an inverse?)</strong></span> Let <span class="math inline">\(f:A\to B\)</span>. Suppose there are arrows <span class="math display">\[
+A\xrightarrow{a}X\xrightarrow{p}A,\quad p\circ a=\operatorname{id}_A,
+\qquad
+B\xrightarrow{b}X\xrightarrow{q}B,\quad q\circ b=\operatorname{id}_B.
+\]</span> Assume only that <span class="math inline">\(f_*:\operatorname{Hom}(X,A)\to\operatorname{Hom}(X,B)\)</span> is bijective for this <span class="math inline">\(X\)</span>. Construct an inverse of <span class="math inline">\(f\)</span>. Start by factoring <span class="math inline">\(q\)</span> and then compare two arrows out of <span class="math inline">\(X\)</span> using injectivity. Explain why <span class="math inline">\(X=A\times B\)</span> with its usual vector space operations works for any two vector spaces.</p>
+</div>
+</section>
+<section id="sec-iso-ex-structure" class="level3" data-number="5.17.4">
+<h3 data-number="5.17.4" class="anchored" data-anchor-id="sec-iso-ex-structure"><span class="header-section-number">5.17.4</span> Comparing descriptions</h3>
+<div id="exr-iso-choices" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.13 (An identification without a preferred basis)</strong></span> Let <span class="math inline">\(V\)</span> be a nonzero finite-dimensional real vector space. Could an ordered basis of <span class="math inline">\(V\)</span> be fixed term by term by every automorphism of <span class="math inline">\(V\)</span>? What does this say about choosing a coordinate map from the vector space structure alone?</p>
+<p>Now put <span class="math inline">\(H_V=\operatorname{Hom}_{\mathbf{Vect}_{\mathbb R}}(\mathbb R,V)\)</span> with pointwise operations. For <span class="math inline">\(c\in\mathbb R\)</span> define <span class="math inline">\(\eta^c_V(v)(t)=ctv\)</span>. Determine when <span class="math inline">\(\eta^c_V:V\to H_V\)</span> is an isomorphism. Which <span class="math inline">\(c\)</span> make <span class="math inline">\(T\circ\eta^c_V(v)=\eta^c_W(Tv)\)</span> for every linear <span class="math inline">\(T:V\to W\)</span>? Which give evaluation at <span class="math inline">\(1\)</span> as inverse?</p>
+</div>
+<div id="exr-iso-spectral" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.14 (How much does a spectrum tell us?)</strong></span> In standard coordinates on <span class="math inline">\(\mathbb R^2\)</span> take <span class="math display">\[
+M=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix},\qquad
+\mathcal B'=((1,1),(0,1)).
+\]</span> Compute the matrix <span class="math inline">\(M'\)</span> in <span class="math inline">\(\mathcal B'\)</span> and check it on the first new basis vector. Compare <span class="math inline">\(M\)</span> with <span class="math inline">\(I_2\)</span>. Do they have the same characteristic polynomial? Are they similar? Use the subspace of fixed vectors to justify the latter answer.</p>
+</div>
+<div id="exr-iso-embed" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.15 (Changing parameters or changing the plane?)</strong></span> Over <span class="math inline">\(\mathbb F\)</span>, let <span class="math inline">\(m(x,y)=(x,y,x+y)\)</span> and consider <span class="math display">\[
+n(a,b)=(a+b,b,a+2b),\qquad j(a,b)=(a,b,a).
+\]</span> Check that all three maps are injective. For each of <span class="math inline">\(n,j\)</span>, decide whether it represents the same subobject as <span class="math inline">\(m\)</span>. Whenever possible, find the unique invertible parameter change making the triangle commute. Explain why comparing only the domains would be inconclusive.</p>
+</div>
+<div id="exr-iso-descend" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.16 (When does a symmetry descend to the quotient?)</strong></span> Let <span class="math inline">\(U:V\to V\)</span> be a linear automorphism and <span class="math inline">\(K\subseteq V\)</span> a subspace with <span class="math inline">\(U(K)\subseteq K\)</span>. Show that <span class="math display">\[
+\widehat U:V/K\to V/K,\qquad v+K\longmapsto Uv+K
+\]</span> is well-defined, linear and surjective. Prove that it is invertible exactly when <span class="math inline">\(U(K)=K\)</span>. Why does finite-dimensionality of <span class="math inline">\(K\)</span> suffice? Give a counterexample for infinite-dimensional <span class="math inline">\(K\)</span> by taking a basis <span class="math inline">\((e_j)_{j\in\mathbb Z}\)</span>, shifting <span class="math inline">\(e_j\)</span> to <span class="math inline">\(e_{j+1}\)</span> and choosing a suitable <span class="math inline">\(K\)</span>.</p>
+</div>
+<div style="page-break-after: always;"></div>
+</section>
+</section>
+<section id="sec-iso-solutions" class="level2" data-number="5.18">
+<h2 data-number="5.18" class="anchored" data-anchor-id="sec-iso-solutions"><span class="header-section-number">5.18</span> Solutions</h2>
+<section id="sec-iso-sol-linear" class="level3" data-number="5.18.1">
+<h3 data-number="5.18.1" class="anchored" data-anchor-id="sec-iso-sol-linear"><span class="header-section-number">5.18.1</span> Linear maps, bases and quotients</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-sampling" class="quarto-xref">Exercise&nbsp;<span>5.1</span></a>). </span>Write <span class="math inline">\(p(z)=a+bz+cz^2\)</span>. The readings require <span class="math display">\[
+a=r,\qquad a+b+c=s,\qquad a-b+c=t.
+\]</span> If <span class="math inline">\(2\ne0\)</span> in <span class="math inline">\(\mathbb F\)</span>, subtraction and addition of the last two equations give the unique solution <span class="math display">\[
+E^{-1}(r,s,t)=r+\frac{s-t}{2}z+\left(\frac{s+t}{2}-r\right)z^2.
+\]</span> These coefficients give the prescribed readings, so <span class="math inline">\(E\)</span> is bijective and its inverse linear.</p>
+<p>In characteristic two, <span class="math inline">\(-1=1\)</span>. The last two readings coincide and <span class="math inline">\(a=r\)</span>, <span class="math inline">\(b+c=s-r\)</span> are the only constraints. Every <span class="math inline">\((r,s,s)\)</span> occurs, for instance from <span class="math inline">\(r+(s-r)z\)</span>. The kernel consists of polynomials with <span class="math inline">\(a=0\)</span> and <span class="math inline">\(b=-c\)</span>, so <span class="math inline">\(\ker E=\mathbb F(z^2-z)\)</span>. This polynomial is nonzero as a formal polynomial even if it vanishes on the whole field.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-shifts" class="quarto-xref">Exercise&nbsp;<span>5.2</span></a>). </span>We have <span class="math inline">\((I-R)p=(1-t)p\)</span>. For <span class="math inline">\(p\ne0\)</span> the product has degree <span class="math inline">\(\deg p+1\)</span>, so it is nonzero and cannot equal <span class="math inline">\(1\)</span>. Thus the kernel is zero and <span class="math inline">\(1\)</span> is missed.</p>
+<p>For <span class="math inline">\(p\)</span> of degree at most <span class="math inline">\(d\)</span> put <span class="math inline">\(S(p)=\sum_{j=0}^d L^jp\)</span>. Increasing <span class="math inline">\(d\)</span> only adds zeros since <span class="math inline">\(L^{d+1}p=0\)</span>. This also defines <span class="math inline">\(S(0)=0\)</span>. Taking a common degree bound for any two polynomials shows that <span class="math inline">\(S\)</span> is linear. On polynomials of degree at most <span class="math inline">\(d\)</span>, <span class="math inline">\(L\)</span> preserves that space and <span class="math display">\[
+(I-L)\sum_{j=0}^d L^j=I-L^{d+1}
+=\left(\sum_{j=0}^d L^j\right)(I-L).
+\]</span> Both products act as the identity there, so <span class="math inline">\(S=(I-L)^{-1}\)</span> on all polynomials. For every <span class="math inline">\(d\)</span> we have <span class="math inline">\(L^d(t^d)=1\)</span>, ruling out a uniform vanishing power.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-bases" class="quarto-xref">Exercise&nbsp;<span>5.3</span></a>). </span>The unique expansion <span class="math inline">\(a+bt=a(1+t)+(b-a)t\)</span> verifies the first basis claim. The target basis is the one in <a href="#exm-iso-basis" class="quarto-xref">Example&nbsp;<span>5.2</span></a>. The extension determined by the two images is <span class="math display">\[
+F(a+bt)=a(1,1)+(b-a)(1,-1)=(b,2a-b).
+\]</span> Solving the two coordinates uniquely gives <span class="math inline">\(F^{-1}(x,y)=(x+y)/2+xt\)</span>. In the paired bases each basis vector goes to its namesake, giving <span class="math inline">\(I_2\)</span>. In monomial and standard coordinates the columns are <span class="math inline">\(F(1)=(0,2)\)</span> and <span class="math inline">\(F(t)=(1,-1)\)</span>, giving <span class="math display">\[
+\begin{pmatrix}0&amp;1\\2&amp;-1\end{pmatrix}.
+\]</span> The first matrix means that the two coefficient lists agree. The map itself cannot be the identity of either space since its endpoints differ.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-line" class="quarto-xref">Exercise&nbsp;<span>5.4</span></a>). </span>Writing <span class="math inline">\(s=x-y\)</span> gives <span class="math inline">\(K=\mathbb R(1,1)\)</span>, <span class="math inline">\(L=\mathbb R(1,2)\)</span> and <span class="math inline">\(C_s=(s,0)+K\)</span>. The isomorphism sends <span class="math inline">\(C_s\)</span> to <span class="math inline">\((s,2s)\)</span>, and its inverse sends <span class="math inline">\((s,2s)\)</span> to <span class="math inline">\(C_s\)</span>. Every <span class="math inline">\(s\)</span> occurs, and the first coordinate recovers it uniquely.</p>
+<p>On <span class="math inline">\(C_s\)</span> write <span class="math inline">\((x,y)=(s+t,t)\)</span>. Setting <span class="math inline">\(t=0\)</span> gives the unique point <span class="math inline">\((s,0)\)</span> on the horizontal axis. The squared Euclidean norm is <span class="math display">\[
+(s+t)^2+t^2=2(t+s/2)^2+s^2/2.
+\]</span> The unique minimizer is <span class="math inline">\(t=-s/2\)</span>, giving <span class="math inline">\((s/2,-s/2)\)</span>. This second rule uses the inner product. The first uses a specified coordinate axis. Neither is needed to recover the coset. In <a href="#fig-iso-shortest" class="quarto-xref">Figure&nbsp;<span>5.9</span></a> the two different points on <span class="math inline">\(C_2\)</span> have just one image.</p>
+</div>
+<div id="cell-fig-iso-shortest" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div id="fig-iso-shortest" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="Parallel lines x minus y equal to zero, one and two map to three points on the line y equals twice x. The nearest point on the last fibre is the foot of the perpendicular from zero.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iso-shortest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-isomorphisms_files/figure-html/fig-iso-shortest-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;5.9: Two choices of representative in the fibre C_2. The perpendicular from the origin reaches (1,-1). The horizontal axis meets the line at (2,0). Both points map to (2,4)."><img src="05-isomorphisms_files/figure-html/fig-iso-shortest-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="Parallel lines x minus y equal to zero, one and two map to three points on the line y equals twice x. The nearest point on the last fibre is the foot of the perpendicular from zero."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iso-shortest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.9: Two choices of representative in the fibre <span class="math inline">\(C_2\)</span>. The perpendicular from the origin reaches <span class="math inline">\((1,-1)\)</span>. The horizontal axis meets the line at <span class="math inline">\((2,0)\)</span>. Both points map to <span class="math inline">\((2,4)\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-iso-sol-algebra" class="level3" data-number="5.18.2">
+<h3 data-number="5.18.2" class="anchored" data-anchor-id="sec-iso-sol-algebra"><span class="header-section-number">5.18.2</span> Inverses and symmetries</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-overlap" class="quarto-xref">Exercise&nbsp;<span>5.5</span></a>). </span>Write <span class="math inline">\(p=(g\circ f)^{-1}:C\to A\)</span> and <span class="math inline">\(q=(h\circ g)^{-1}:D\to B\)</span>. Then <span class="math inline">\(\ell=q\circ h:C\to B\)</span> satisfies <span class="math inline">\(\ell\circ g=\operatorname{id}_B\)</span>, while <span class="math inline">\(r=f\circ p:C\to B\)</span> satisfies <span class="math inline">\(g\circ r=\operatorname{id}_C\)</span>. Consequently <span class="math display">\[
+\ell=\ell\circ(g\circ r)=(\ell\circ g)\circ r=r.
+\]</span> This common arrow is <span class="math inline">\(g^{-1}\)</span>. Now <span class="math inline">\(f=g^{-1}\circ(g\circ f)\)</span> and <span class="math inline">\(h=(h\circ g)\circ g^{-1}\)</span> are composites of isomorphisms. Their composite with <span class="math inline">\(g\)</span> in the given order is also invertible by <a href="#prp-iso-laws" class="quarto-xref">Proposition&nbsp;<span>5.5</span></a>. For the last question, take <span class="math inline">\(f=T\)</span> and <span class="math inline">\(g=N\)</span> from <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#eq-epi-nt" class="quarto-xref">Equation&nbsp;<span>4.1</span></a>. Then <span class="math inline">\(g\circ f\)</span> is an identity, but <span class="math inline">\(g(e_3)=g(0)\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-monoid" class="quarto-xref">Exercise&nbsp;<span>5.6</span></a>). </span>The comparison <span class="math inline">\(0\to1\)</span> cancels on both sides by thinness, and there is no arrow <span class="math inline">\(1\to0\)</span>. In <span class="math inline">\(M\)</span> both components allow additive cancellation, so every <span class="math inline">\((m,n)\)</span> is monic and epic. An inverse would have to be <span class="math inline">\((-m,-n)\)</span>, which belongs to <span class="math inline">\(M\)</span> exactly when <span class="math inline">\(n=0\)</span>. Thus <span class="math inline">\((0,1)\)</span> is a noninvertible bimorphism. Here there are many arrows of the required type <span class="math inline">\(*\to *\)</span>, but none solves the inverse equations for <span class="math inline">\((0,1)\)</span>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-finite" class="quarto-xref">Exercise&nbsp;<span>5.7</span></a>). </span>If <span class="math inline">\(f:A\to A\)</span> is monic, postcomposition by <span class="math inline">\(f\)</span> is an injection <span class="math inline">\(\operatorname{End}(A)\to\operatorname{End}(A)\)</span>. Finiteness makes it onto. Choose <span class="math inline">\(g\)</span> mapping to <span class="math inline">\(\operatorname{id}_A\)</span>. Then <span class="math inline">\(f\circ g=\operatorname{id}_A\)</span> and <span class="math inline">\(f\circ(g\circ f)=f\circ\operatorname{id}_A\)</span>, so monicity gives <span class="math inline">\(g\circ f=\operatorname{id}_A\)</span>. Reversing arrows keeps the endomorphism set finite and turns epic into monic. This proves the dual assertion.</p>
+<p>The poset <span class="math inline">\(0&lt;1\)</span> has only three arrows including its identities and is unbalanced by <a href="#exr-iso-monoid" class="quarto-xref">Exercise&nbsp;<span>5.6</span></a>. The argument for an endomorphism used an injection from a finite set to <em>itself</em>.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-groups" class="quarto-xref">Exercise&nbsp;<span>5.8</span></a>). </span>The image of <span class="math inline">\([1]\)</span> determines a homomorphism out of <span class="math inline">\(C_4\)</span>. Its possible images under an automorphism are the order-four elements <span class="math inline">\([1]\)</span> and <span class="math inline">\([3]\)</span>. They give the identity and negation. Negation has order two under composition, so <span class="math inline">\(\operatorname{Aut}(C_4)\cong C_2\)</span>.</p>
+<p>In <span class="math inline">\(C_2\times C_2\)</span> each nonzero element added to itself gives zero, and the sum of any two different nonzero elements is the third. Every permutation of the three nonzero elements preserves these rules and also addition of zero when extended to fix zero. Conversely an automorphism fixes zero and permutes the rest. Restriction therefore gives a bijection onto <span class="math inline">\(S_3\)</span> respecting composition, hence a group isomorphism.</p>
+</div>
+</section>
+<section id="sec-iso-sol-functors" class="level3" data-number="5.18.3">
+<h3 data-number="5.18.3" class="anchored" data-anchor-id="sec-iso-sol-functors"><span class="header-section-number">5.18.3</span> Functors and Hom-sets</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-autfun" class="quarto-xref">Exercise&nbsp;<span>5.9</span></a>). </span>For an automorphism <span class="math inline">\(u\)</span> the two composites of <span class="math inline">\(F(u)\)</span> with <span class="math inline">\(F(u^{-1})\)</span> equal <span class="math inline">\(F(\operatorname{id}_A)=\operatorname{id}_{F(A)}\)</span>. Thus the assignment lands in the automorphism group. It preserves the group operation since <span class="math inline">\(F(v\circ u)=F(v)\circ F(u)\)</span> and preserves the identity by the other functor axiom.</p>
+<p>Faithfulness makes the assignment injective. For an automorphism <span class="math inline">\(w\)</span> of <span class="math inline">\(F(A)\)</span>, fullness supplies <span class="math inline">\(u:A\to A\)</span> with <span class="math inline">\(F(u)=w\)</span>. By <a href="#prp-iso-reflect" class="quarto-xref">Proposition&nbsp;<span>5.8</span></a> this <span class="math inline">\(u\)</span> is invertible. This proves surjectivity on automorphisms, and a bijective group homomorphism is an isomorphism.</p>
+<p>For contravariant <span class="math inline">\(G\)</span>, put <span class="math inline">\(\psi(u)=G(u^{-1})\)</span>. These values are automorphisms by <a href="#prp-iso-preserve" class="quarto-xref">Proposition&nbsp;<span>5.7</span></a>. The two reversals cancel, <span class="math display">\[
+\psi(v\circ u)=G(u^{-1}\circ v^{-1})
+=G(v^{-1})\circ G(u^{-1})=\psi(v)\circ\psi(u).
+\]</span> The identity again goes to the identity.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-forget" class="quarto-xref">Exercise&nbsp;<span>5.10</span></a>). </span>For fixed endpoints, equality of the underlying functions means equality of the maps in either category, proving faithfulness. The constant function with value <span class="math inline">\(1\)</span> on <span class="math inline">\(\mathbb F\)</span> is absent from the image of the linear endomorphisms because it moves zero. The function <span class="math inline">\(I\to D\)</span> fixing both points in <a href="#sec-iso-top" class="quarto-xref"><span>Section 5.6.3</span></a> is absent from the continuous maps because the singleton <span class="math inline">\(\{0\}\)</span> has nonopen inverse image. Thus neither functor is full.</p>
+<p>If the underlying function of a linear map is invertible, the map is bijective and <a href="#prp-iso-linear" class="quarto-xref">Proposition&nbsp;<span>5.2</span></a> gives a linear inverse. This proves reflection. In <span class="math inline">\(\mathbf{Top}\)</span> the continuous <span class="math inline">\(d:D\to I\)</span> has an invertible underlying function, yet the missing function just described is its only possible inverse.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-diagonal" class="quarto-xref">Exercise&nbsp;<span>5.11</span></a>). </span>Identify an endomorphism of <span class="math inline">\(\mathbb F\)</span> with the scalar by which it multiplies. An arrow <span class="math inline">\(\mathbb F\to\mathbb F^2\)</span> is a column and an arrow <span class="math inline">\(\mathbb F^2\to\mathbb F\)</span> is a row. Then <span class="math display">\[
+i_*:c\longmapsto\begin{pmatrix}c\\c\end{pmatrix},
+\qquad i^*:(a,b)\longmapsto a+b.
+\]</span> There is no preimage of <span class="math inline">\((1,0)\)</span> and the unique preimage of <span class="math inline">\((1,1)\)</span> is <span class="math inline">\(1\)</span>. Thus postcomposition is injective but fails surjectivity. Precomposition is onto, and every row <span class="math inline">\((a,1-a)\)</span> maps to the identity. For example, <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((0,1)\)</span> are distinct solutions over every field. Thus existence here does not force uniqueness.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-probes" class="quarto-xref">Exercise&nbsp;<span>5.12</span></a>). </span>Surjectivity at <span class="math inline">\(X\)</span> gives <span class="math inline">\(s:X\to A\)</span> with <span class="math inline">\(f\circ s=q\)</span>. Set <span class="math inline">\(g=s\circ b:B\to A\)</span>. Then <span class="math inline">\(f\circ g=q\circ b=\operatorname{id}_B\)</span>.</p>
+<p>We may only use injectivity on arrows with source <span class="math inline">\(X\)</span>. To compare <span class="math inline">\(g\circ f\)</span> with <span class="math inline">\(\operatorname{id}_A\)</span>, first precompose both by <span class="math inline">\(p\)</span>. We obtain <span class="math display">\[
+f\circ(g\circ f\circ p)=(f\circ g)\circ f\circ p=f\circ p.
+\]</span> Injectivity gives <span class="math inline">\(g\circ f\circ p=p\)</span>. Precomposing with <span class="math inline">\(a\)</span> and using <span class="math inline">\(p\circ a=\operatorname{id}_A\)</span> gives <span class="math inline">\(g\circ f=\operatorname{id}_A\)</span>.</p>
+<p>For vector spaces put <span class="math inline">\(a(v)=(v,0)\)</span>, <span class="math inline">\(b(w)=(0,w)\)</span> and use the coordinate projections <span class="math inline">\(p(v,w)=v\)</span>, <span class="math inline">\(q(v,w)=w\)</span>. All four maps are linear and satisfy the required identities. Thus a bijective test at this single source suffices.</p>
+</div>
+</section>
+<section id="sec-iso-sol-structure" class="level3" data-number="5.18.4">
+<h3 data-number="5.18.4" class="anchored" data-anchor-id="sec-iso-sol-structure"><span class="header-section-number">5.18.4</span> Comparing descriptions</h3>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-choices" class="quarto-xref">Exercise&nbsp;<span>5.13</span></a>). </span>The automorphism <span class="math inline">\(-\operatorname{id}_V\)</span> moves every nonzero vector of a real vector space. It therefore fixes no ordered basis term by term. A coordinate map invariant under all automorphisms would select such a basis by taking the inverse images of the standard vectors. The abstract vector space alone cannot distinguish this choice.</p>
+<p>The map <span class="math inline">\(\eta^c_V\)</span> is <span class="math inline">\(v\mapsto S_{cv}\)</span>, the composite of scalar multiplication by <span class="math inline">\(c\)</span> with the evaluation isomorphism’s inverse. It is an isomorphism precisely for <span class="math inline">\(c\ne0\)</span>, since <span class="math inline">\(V\)</span> is nonzero. Its inverse then sends <span class="math inline">\(S\)</span> to <span class="math inline">\(S(1)/c\)</span>. For every <span class="math inline">\(c\)</span>, including zero, <span class="math display">\[
+(T\circ\eta^c_V(v))(t)=T(ctv)=ctT(v)=\eta^c_W(Tv)(t).
+\]</span> Evaluation at <span class="math inline">\(1\)</span> returns <span class="math inline">\(cv\)</span>, so it is the inverse exactly for <span class="math inline">\(c=1\)</span>. Compatibility across all maps permits several isomorphisms here. The normalization at <span class="math inline">\(1\)</span> singles out one of them.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-spectral" class="quarto-xref">Exercise&nbsp;<span>5.14</span></a>). </span>The columns of <span class="math inline">\(P\)</span> are the new basis vectors in standard coordinates. Hence <span class="math display">\[
+P=\begin{pmatrix}1&amp;0\\1&amp;1\end{pmatrix},\qquad
+P^{-1}=\begin{pmatrix}1&amp;0\\-1&amp;1\end{pmatrix},\qquad
+M'=P^{-1}MP=\begin{pmatrix}2&amp;1\\-1&amp;0\end{pmatrix}.
+\]</span> Indeed, <span class="math inline">\(M(1,1)^{\mathsf T}=(2,1)^{\mathsf T}\)</span> and <span class="math inline">\((2,1)=2(1,1)-(0,1)\)</span>, giving the first column <span class="math inline">\((2,-1)\)</span>.</p>
+<p>Both <span class="math inline">\(M\)</span> and <span class="math inline">\(I_2\)</span> have characteristic polynomial <span class="math inline">\((t-1)^2\)</span>. However, the fixed vectors of <span class="math inline">\(M\)</span> satisfy <span class="math inline">\(y=0\)</span>, whereas <span class="math inline">\(I_2\)</span> fixes the whole plane. If <span class="math inline">\(B=P^{-1}MP\)</span>, the invertible <span class="math inline">\(P\)</span> carries <span class="math inline">\(\ker(B-I_2)\)</span> bijectively to <span class="math inline">\(\ker(M-I_2)\)</span>, since <span class="math inline">\(PB=MP\)</span>. The different dimensions therefore rule out similarity.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-embed" class="quarto-xref">Exercise&nbsp;<span>5.15</span></a>). </span>For <span class="math inline">\(m\)</span> and <span class="math inline">\(j\)</span> the first two coordinates recover the parameters. For <span class="math inline">\(n\)</span>, if the first two coordinates are <span class="math inline">\((x,y)\)</span> then <span class="math inline">\(b=y\)</span> and <span class="math inline">\(a=x-y\)</span>. Thus all three maps are injective. Substitution gives <span class="math display">\[
+n(x-y,y)=(x,y,x+y)=m(x,y).
+\]</span> The required <span class="math inline">\(u(x,y)=(x-y,y)\)</span> has inverse <span class="math inline">\((a,b)\mapsto(a+b,b)\)</span>. Monicity of <span class="math inline">\(n\)</span> gives uniqueness. The point <span class="math inline">\(m(0,1)=(0,1,1)\)</span> lies outside the image of <span class="math inline">\(j\)</span>, whose third coordinate must equal its first. No comparison for <span class="math inline">\(j\)</span> is possible. The domains of all three arrows are equal, so even equality of domains cannot decide the question.</p>
+</div>
+<div class="proof solution">
+<p><span class="proof-title"><em>Solution</em> (<a href="#exr-iso-descend" class="quarto-xref">Exercise&nbsp;<span>5.16</span></a>). </span>If <span class="math inline">\(v-w\in K\)</span>, then <span class="math inline">\(Uv-Uw=U(v-w)\in K\)</span>. Thus the value of <span class="math inline">\(\widehat U\)</span> is independent of the representative. Linearity follows by applying <span class="math inline">\(U\)</span> to a linear combination of representatives. Every <span class="math inline">\(w+K\)</span> is the image of <span class="math inline">\(U^{-1}w+K\)</span>, so <span class="math inline">\(\widehat U\)</span> is onto.</p>
+<p>A coset <span class="math inline">\(v+K\)</span> maps to zero precisely when <span class="math inline">\(Uv\in K\)</span>. Hence <span class="math display">\[
+\ker\widehat U=U^{-1}(K)/K.
+\]</span> This quotient makes sense because <span class="math inline">\(K\subseteq U^{-1}(K)\)</span>. The kernel is zero exactly when <span class="math inline">\(U^{-1}(K)=K\)</span>, equivalently <span class="math inline">\(U(K)=K\)</span> since <span class="math inline">\(U\)</span> is bijective. In that case <span class="math inline">\(U^{-1}\)</span> also induces a map on the quotient and the two induced maps are inverses.</p>
+<p>If <span class="math inline">\(K\)</span> is finite-dimensional, <span class="math inline">\(U|_K\)</span> is injective and <span class="math inline">\(\dim U(K)=\dim K\)</span>. The inclusion then forces equality. For the bilateral shift on finite sums of <span class="math inline">\(e_j\)</span>, <span class="math inline">\(j\in\mathbb Z\)</span>, take <span class="math inline">\(K=\operatorname{span}\{e_j\mid j\ge0\}\)</span>. The inverse shift exists on <span class="math inline">\(V\)</span>, but <span class="math inline">\(U(K)\)</span> is spanned by the <span class="math inline">\(e_j\)</span> with <span class="math inline">\(j\ge1\)</span>. The nonzero coset <span class="math inline">\(e_{-1}+K\)</span> maps to zero. This also shows exactly why the inverse shift fails to induce an inverse on the quotient.</p>
+</div>
+</section>
+</section>
+<section id="sec-iso-outlook" class="level2" data-number="5.19">
+<h2 data-number="5.19" class="anchored" data-anchor-id="sec-iso-outlook"><span class="header-section-number">5.19</span> Mastery checklist and outlook</h2>
+<section id="sec-iso-mastery" class="level3" data-number="5.19.1">
+<h3 data-number="5.19.1" class="anchored" data-anchor-id="sec-iso-mastery"><span class="header-section-number">5.19.1</span> Mastery checklist</h3>
+<ul class="task-list">
+<li><label><input type="checkbox">State both inverse equations with their endpoints. Prove uniqueness and reverse a composite.</label></li>
+<li><label><input type="checkbox">Derive the square matrix tests and explain where the shift examples escape them.</label></li>
+<li><label><input type="checkbox">Distinguish a bimorphism from an isomorphism and explain each of the three counterexamples.</label></li>
+<li><label><input type="checkbox">Construct an isomorphism from paired bases and distinguish a coordinate change from an active map.</label></li>
+<li><label><input type="checkbox">Explain which data distinguish a coefficient map, evaluation at <span class="math inline">\(1\)</span> and the induced map on cosets.</label></li>
+<li><label><input type="checkbox">Factor any linear map through its quotient and image. Identify the whole fibre that represents one output.</label></li>
+<li><label><input type="checkbox">Recognize automorphisms as units, transport an endomorphism and justify the direction of <span class="math inline">\(P\)</span> in a similarity formula.</label></li>
+<li><label><input type="checkbox">Prove preservation by functors and locate the separate uses of fullness and faithfulness in reflection.</label></li>
+<li><label><input type="checkbox">Recover an inverse by factoring an identity in either Hom-functor test.</label></li>
+<li><label><input type="checkbox">Decide whether two embeddings admit an isomorphism compatible with the specified ambient object.</label></li>
+</ul>
+</section>
+<section id="sec-iso-next" class="level3" data-number="5.19.2">
+<h3 data-number="5.19.2" class="anchored" data-anchor-id="sec-iso-next"><span class="header-section-number">5.19.2</span> What does one inverse equation give us?</h3>
+<p>Return to the pair from <a href="04-surjective-maps-epimorphisms-and-categorical-duality.html#eq-epi-nt" class="quarto-xref">Equation&nbsp;<span>4.1</span></a> over our fixed field, <span class="math display">\[
+\begin{aligned}
+T:\mathbb F^2&amp;\longrightarrow\mathbb F^3,&amp; T(x,y)&amp;=(x,y,x+y),\\
+N:\mathbb F^3&amp;\longrightarrow\mathbb F^2,&amp; N(x,y,z)&amp;=(x,y).
+\end{aligned}
+\]</span> Neither map is an isomorphism between these spaces. Yet <span class="math display">\[
+N\circ T=\operatorname{id}_{\mathbb F^2},\qquad
+T\circ N=Q\ne\operatorname{id}_{\mathbb F^3}.
+\]</span> The second composite fixes the plane <span class="math inline">\(z=x+y\)</span> pointwise and sends <span class="math inline">\(e_3\)</span> to zero. The first equation alone implies <span class="math display">\[
+Q^2=T\circ(N\circ T)\circ N=T\circ N=Q.
+\]</span> Thus the round trip that fails to be an identity is still a projection.</p>
+<p>When does a monomorphism admit a left inverse, and when does an epimorphism admit a right inverse? How does the choice of such an inverse determine a projection and a direct-sum decomposition? Which features of vector spaces make these choices possible? <strong>Chapter 6 — Sections, Retractions and Split Morphisms</strong> takes up these questions.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/igor-dimi\.github\.io\/category-theory-notes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/04-surjective-maps-epimorphisms-and-categorical-duality.html" class="pagination-link" aria-label="Surjective Maps, Epimorphisms and Categorical Duality">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Surjective Maps, Epimorphisms and Categorical Duality</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/igor-dimi/category-theory-notes/edit/main/chapters/05-isomorphisms.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/igor-dimi/category-theory-notes/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

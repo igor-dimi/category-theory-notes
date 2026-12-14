@@ -30,7 +30,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../references.html" rel="next">
+<link href="../chapters/05-isomorphisms.html" rel="next">
 <link href="../chapters/03-injective-maps-and-monomorphisms.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -186,6 +186,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-surjective-maps-epimorphisms-and-categorical-duality.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Surjective Maps, Epimorphisms and Categorical Duality</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-isomorphisms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Isomorphisms</span></span></a>
   </div>
 </li>
       </ul>
@@ -351,7 +357,7 @@ g\circ f=h\circ f\quad\Longrightarrow\quad g=h.
 \]</span></p>
 <div id="cell-fig-epi-cancel" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-cancel" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="On the left g and h go from X to A, followed by f from A to B. On the right f goes from A to B, followed by g and h from B to X.">
+<div id="fig-epi-cancel" class="quarto-float quarto-figure quarto-figure-center anchored" alt="On the left g and h go from X to A, followed by f from A to B. On the right f goes from A to B, followed by g and h from B to X." data-fig-pos="!ht">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-cancel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-cancel-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;4.1: The two cancellation tests. In each panel compare the solid path with the path using the dashed arrow. The common arrow moves from the end of the path to the beginning."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-cancel-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="On the left g and h go from X to A, followed by f from A to B. On the right f goes from A to B, followed by g and h from B to X."></a>
@@ -387,7 +393,7 @@ f\text{ is surjective}
 <p>For a map of rank <span class="math inline">\(r\)</span>, compare <span class="math inline">\(r\)</span> with the two dimensions separately. Equality with the <strong>source</strong> dimension gives injectivity. Equality with the <strong>target</strong> dimension gives surjectivity. In <a href="#fig-epi-rank" class="quarto-xref">Figure&nbsp;<span>4.2</span></a> the first three maps all have rank two. Which of the two dimensions does it match in each row?</p>
 <div id="cell-fig-epi-rank" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-rank" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="A stretches and shears the square into a parallelogram spanning the target plane. T embeds a square in the plane z equals x plus y in three dimensions. N collapses vertical lines onto a plane. P collapses vertical lines onto the horizontal axis in a plane. Their ranks are 2, 2, 2 and 1.">
+<div id="fig-epi-rank" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A stretches and shears the square into a parallelogram spanning the target plane. T embeds a square in the plane z equals x plus y in three dimensions. N collapses vertical lines onto a plane. P collapses vertical lines onto the horizontal axis in a plane. Their ranks are 2, 2, 2 and 1." data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-rank-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-rank-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;4.2: Four real linear maps. The first row tracks the standard basis vectors and the unit square. The open circle in the second row marks a missed vector. In the last two rows each marked line maps to one point. Of those two maps, only N fills its target."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-rank-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="A stretches and shears the square into a parallelogram spanning the target plane. T embeds a square in the plane z equals x plus y in three dimensions. N collapses vertical lines onto a plane. P collapses vertical lines onto the horizontal axis in a plane. Their ranks are 2, 2, 2 and 1."></a>
@@ -417,7 +423,7 @@ N^{-1}(\{(x,y)\})=T(x,y)+\mathbb{F}e_3.
 \]</span> Exactly one point of this fibre lies in <span class="math inline">\(L\)</span>, since membership forces the third coordinate to equal <span class="math inline">\(x+y\)</span>. Over <span class="math inline">\(\mathbb{R}\)</span> we can see all these fibres as parallel lines, as in <a href="#fig-epi-fibres" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>.</p>
 <div id="cell-fig-epi-fibres" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-fibres" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="Three vertical lines through the origin, (1,0,1) and (1,1,2) meet the plane z equals x plus y. Under N they become a circle at (0,0), a square at (1,0) and a triangle at (1,1) in a separate coordinate plane.">
+<div id="fig-epi-fibres" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three vertical lines through the origin, (1,0,1) and (1,1,2) meet the plane z equals x plus y. Under N they become a circle at (0,0), a square at (1,0) and a triangle at (1,1) in a separate coordinate plane." data-fig-pos="!ht">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-fibres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-fibres-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;4.3: Projection over the reals. Each vertical line on the left gives one point on the right, with matching symbols. The marked points on the sloping plane are the representatives chosen by T. The line through the origin is the kernel."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-fibres-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="Three vertical lines through the origin, (1,0,1) and (1,1,2) meet the plane z equals x plus y. Under N they become a circle at (0,0), a square at (1,0) and a triangle at (1,1) in a separate coordinate plane."></a>
@@ -487,7 +493,7 @@ h(b)=
 <p>For <span class="math inline">\(A=\varnothing\)</span> and <span class="math inline">\(B\ne\varnothing\)</span> the same witnesses work. Both composites are the unique function <span class="math inline">\(\varnothing\to D\)</span>. If <span class="math inline">\(B=\varnothing\)</span>, a function into <span class="math inline">\(B\)</span> requires <span class="math inline">\(A=\varnothing\)</span> and is surjective.</p>
 <div id="cell-fig-epi-missed" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-missed" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="Two copies of the path from A to B to D. In both, a goes to 0 and b to 2. At the ringed element 1 of B the constant function g has value 0 and the indicator h has value 1.">
+<div id="fig-epi-missed" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two copies of the path from A to B to D. In both, a goes to 0 and b to 2. At the ringed element 1 of B the constant function g has value 0 and the indicator h has value 1." data-fig-pos="!ht">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-missed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-missed-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4.4: The function j misses 1. Both outgoing functions take the reached points to zero. Moving the dashed arrow changes the function on B while leaving its composite with j unchanged."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-missed-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="Two copies of the path from A to B to D. In both, a goes to 0 and b to 2. At the ringed element 1 of B the constant function g has value 0 and the indicator h has value 1."></a>
@@ -535,7 +541,7 @@ w=(x,y,z)=T(x,y)+(z-x-y)e_3.
 <p>In <a href="#fig-epi-separation" class="quarto-xref">Figure&nbsp;<span>4.5</span></a> take <span class="math inline">\(p=T(1,0)=(1,0,1)\)</span> and move one unit up to <span class="math inline">\(w=p+e_3\)</span> or down to <span class="math inline">\(b=p-e_3\)</span>. The value <span class="math inline">\(\varphi(p+t e_3)=t\)</span> is a <strong>signed vertical displacement</strong>. Orthogonal distance uses the unit normal <span class="math inline">\((-1,-1,1)/\sqrt{3}\)</span> instead. At <span class="math inline">\(w\)</span> that distance is <span class="math inline">\(|\varphi(w)|/\sqrt{3}=1/\sqrt{3}\)</span>.</p>
 <div id="cell-fig-epi-separation" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-separation" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="The plane z equals x plus y passes through the origin and p equals (1,0,1). On a vertical line, w is one unit above p and b is one below. The functional has values 1, 0 and minus 1 at w, p and b, while the zero functional vanishes at all three.">
+<div id="fig-epi-separation" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The plane z equals x plus y passes through the origin and p equals (1,0,1). On a vertical line, w is one unit above p and b is one below. The functional has values 1, 0 and minus 1 at w, p and b, while the zero functional vanishes at all three." data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-separation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-separation-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;4.5: The two functionals agree on the entire plane L and differ at w. Precomposition with T can only test points on L, such as p. The dashed segment shows a negative displacement."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-separation-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="The plane z equals x plus y passes through the origin and p equals (1,0,1). On a vertical line, w is one unit above p and b is one below. The functional has values 1, 0 and minus 1 at w, p and b, while the zero functional vanishes at all three."></a>
@@ -597,7 +603,7 @@ f^{\mathrm{op}}\circ_{\mathrm{op}}g^{\mathrm{op}}
 <p>In <a href="#fig-epi-opposite" class="quarto-xref">Figure&nbsp;<span>4.6</span></a> the first arrow traversed on the reversed path is <span class="math inline">\(g^{\mathrm{op}}\)</span>. This accounts for its position on the right in the composite.</p>
 <div id="cell-fig-epi-opposite" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-opposite" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="In C the path A to B to C and its diagonal go from A to C. In the opposite category the path goes from C through B to A, with the opposite of the original diagonal.">
+<div id="fig-epi-opposite" class="quarto-float quarto-figure quarto-figure-center anchored" alt="In C the path A to B to C and its diagonal go from A to C. In the opposite category the path goes from C through B to A, with the opposite of the original diagonal." data-fig-pos="!ht">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-opposite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-opposite-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;4.6: A category with three objects and its opposite. The diagonal is the composite in each triangle. Keeping the objects in place shows the reversal of every arrow. Identities are suppressed."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-opposite-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="In C the path A to B to C and its diagonal go from A to C. In the opposite category the path goes from C through B to A, with the opposite of the original diagonal."></a>
@@ -729,7 +735,7 @@ F(g\circ f)
 \]</span> The identity law follows because <span class="math inline">\((\operatorname{id}_A)^{\mathrm{op}}\)</span> is the identity at <span class="math inline">\(A\)</span> in the opposite category. Conversely, given the reversed assignments and <a href="#eq-epi-contra" class="quarto-xref">Equation&nbsp;<span>4.6</span></a>, define <span class="math inline">\(\widehat F(f^{\mathrm{op}})=F(f)\)</span>. Reading the calculation backwards proves preservation of composition, and the same identity law applies. The bottom row of <a href="#fig-epi-variance" class="quarto-xref">Figure&nbsp;<span>4.7</span></a> shows how the types force this order of composition.</p>
 <div id="cell-fig-epi-variance" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-variance" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="The path from A through B to C runs left to right. Under G the path runs from G(A) through G(B) to G(C). Under F it runs from F(C) through F(B) to F(A).">
+<div id="fig-epi-variance" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The path from A through B to C runs left to right. Under G the path runs from G(A) through G(B) to G(C). Under F it runs from F(C) through F(B) to F(A)." data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-variance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-variance-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;4.7: A path and its images under a covariant functor G and a contravariant functor F. Start on the right in the bottom row. Applying F(g) first is forced by its source."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-variance-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="The path from A through B to C runs left to right. Under G the path runs from G(A) through G(B) to G(C). Under F it runs from F(C) through F(B) to F(A)."></a>
@@ -771,7 +777,7 @@ V^*=\operatorname{Hom}_{\mathbf{Vect}_{\mathbb{F}}}(V,\mathbb{F}).
 \]</span> In <a href="#fig-epi-levels" class="quarto-xref">Figure&nbsp;<span>4.8</span></a> follow the two marked vectors to the right. To pull back a whole line, start on the right and find every source vector with that same value.</p>
 <div id="cell-fig-epi-levels" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-levels" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="On the left the lines 2x plus y equals c have slope minus 2. On the right u plus v equals c has slope minus 1. At level 2 the circle at (one half,1) maps to (1,1) and the square at (1,0) maps to (2,0). The two kernels pass through the origins.">
+<div id="fig-epi-levels" class="quarto-float quarto-figure quarto-figure-center anchored" alt="On the left the lines 2x plus y equals c have slope minus 2. On the right u plus v equals c has slope minus 1. At level 2 the circle at (one half,1) maps to (1,1) and the square at (1,0) maps to (2,0). The two kernels pass through the origins." data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-levels-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;4.8: Precomposition preserves the label c as it pulls a line back. The heavy solid lines are the kernels, the lighter lines have values -1 and 1, and both marked vectors have value 2. One grid interval is one unit."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-levels-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="On the left the lines 2x plus y equals c have slope minus 2. On the right u plus v equals c has slope minus 1. At level 2 the circle at (one half,1) maps to (1,1) and the square at (1,0) maps to (2,0). The two kernels pass through the origins."></a>
@@ -839,7 +845,7 @@ j^*(u_0u_1u_2)=u_0u_2.
 \]</span> The strings list values, so <span class="math inline">\(00\)</span> denotes one function. In <a href="#fig-epi-pre" class="quarto-xref">Figure&nbsp;<span>4.9</span></a> the middle column groups functions according to the two values that survive.</p>
 <div id="cell-fig-epi-pre" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-pre" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!ht" alt="The path A to B to D has arrows j and h. Below, h star sends 00, 01, 10, 11 to 000, 010, 101, 111. Then j star removes the middle digit from each of the eight strings in the central Hom-set, sending each pair to the same output.">
+<div id="fig-epi-pre" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The path A to B to D has arrows j and h. Below, h star sends 00, 01, 10, 11 to 000, 010, 101, 111. Then j star removes the middle digit from each of the eight strings in the central Hom-set, sending each pair to the same output." data-fig-pos="!ht">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-pre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-pre-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;4.9: Precomposition with a fixed target. Follow the top path to the right and the bottom functions to the left. Each dot is a whole function. The dashed arrows give all values of the induced functions."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-pre-output-1.svg" class="img-fluid figure-img" data-fig-pos="!ht" alt="The path A to B to D has arrows j and h. Below, h star sends 00, 01, 10, 11 to 000, 010, 101, 111. Then j star removes the middle digit from each of the eight strings in the central Hom-set, sending each pair to the same output."></a>
@@ -905,7 +911,7 @@ S^*:\mathbb{R}^*&amp;\longrightarrow(\mathbb{R}^2)^*,\\
 \]</span> Read the lower row of <a href="#fig-epi-dual-line" class="quarto-xref">Figure&nbsp;<span>4.10</span></a> from right to left. The point <span class="math inline">\((a,a)\)</span> records a whole functional. The letters <span class="math inline">\(p,q\)</span> refer to coefficients, while <span class="math inline">\(x,y\)</span> refer to the vector being evaluated.</p>
 <div id="cell-fig-epi-dual-line" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-dual-line" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="The upper arrow goes right from three parallel lines x plus y equals minus 1, 0 and 1 to three scalar outputs. The lower arrow goes left from functionals with coefficients minus 1, 0 and 1 to the points (minus 1,minus 1), (0,0) and (1,1) of the dual plane. The coefficient pair (1,0) lies off the diagonal.">
+<div id="fig-epi-dual-line" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The upper arrow goes right from three parallel lines x plus y equals minus 1, 0 and 1 to three scalar outputs. The lower arrow goes left from functionals with coefficients minus 1, 0 and 1 to the points (minus 1,minus 1), (0,0) and (1,1) of the dual plane. The coefficient pair (1,0) lies off the diagonal." data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-dual-line-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-dual-line-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;4.10: Above, S sends a line of vectors to one scalar t. Below, S^* sends the functional with coefficient a to the functional with coefficients (a,a). Matching symbols correspond within each row. The open circle lies outside the image of S^*."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-dual-line-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="The upper arrow goes right from three parallel lines x plus y equals minus 1, 0 and 1 to three scalar outputs. The lower arrow goes left from functionals with coefficients minus 1, 0 and 1 to the points (minus 1,minus 1), (0,0) and (1,1) of the dual plane. The coefficient pair (1,0) lies off the diagonal."></a>
@@ -1057,7 +1063,7 @@ P:V\longrightarrow\mathbb{R},\qquad P(x,y)=x.
 \]</span> In particular <span class="math inline">\(\overline P((x,y)+K)=x\)</span> and <span class="math inline">\(P=\overline P\circ\pi_K\)</span>.</p>
 <div id="cell-fig-epi-cosets" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
-<div id="fig-epi-cosets" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H" alt="Four vertical lines with first coordinates minus 1, 0, 1 and 2 become four elements of the quotient and then four real numbers. The vertical axis K becomes the zero coset. The vectors u and v share the coset C subscript 1. Their sum lies on the line for C subscript 2. A direct arrow P skips the quotient.">
+<div id="fig-epi-cosets" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four vertical lines with first coordinates minus 1, 0, 1 and 2 become four elements of the quotient and then four real numbers. The vertical axis K becomes the zero coset. The vectors u and v share the coset C subscript 1. Their sum lies on the line for C subscript 2. A direct arrow P skips the quotient." data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-epi-cosets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-cosets-output-1.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;4.11: Read down a column. The quotient map sends every point of the vertical line C_x to one vector of V/K. The isomorphism below labels that vector by x. The open circles show one possible choice of representatives on the horizontal axis."><img src="04-surjective-maps-epimorphisms-and-categorical-duality_files/figure-html/fig-epi-cosets-output-1.svg" class="img-fluid figure-img" data-fig-pos="H" alt="Four vertical lines with first coordinates minus 1, 0, 1 and 2 become four elements of the quotient and then four real numbers. The vertical axis K becomes the zero coset. The vectors u and v share the coset C subscript 1. Their sum lies on the line for C subscript 2. A direct arrow P skips the quotient."></a>
@@ -1869,8 +1875,8 @@ f\circ(s\circ f)=(f\circ s)\circ f=f=f\circ\operatorname{id}_A,
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../references.html" class="pagination-link" aria-label="References">
-        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../chapters/05-isomorphisms.html" class="pagination-link" aria-label="Isomorphisms">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Isomorphisms</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

@@ -185,6 +185,12 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Surjective Maps, Epimorphisms and Categorical Duality</span></span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-isomorphisms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Isomorphisms</span></span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -342,7 +348,7 @@ T(x,y)=(x,y,x+y).
 <p>In <a href="#fig-mono-plane" class="quarto-xref">Figure&nbsp;<span>3.1</span></a> the two families of grid lines still give independent coordinates on the image plane. Dropping the height recovers the original grid.</p>
 <div id="cell-fig-mono-plane" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-mono-plane" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The square with sides e1 and e2 maps to a parallelogram spanned by (1,0,1) and (0,1,1). Its far corner (1,1,2) projects vertically to (1,1,0).">
+<div id="fig-mono-plane" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The square with sides e1 and e2 maps to a parallelogram spanned by (1,0,1) and (0,1,1). Its far corner (1,1,2) projects vertically to (1,1,0)." data-fig-pos="!htbp">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mono-plane-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-plane-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The square with sides e1 and e2 maps to a parallelogram spanned by (1,0,1) and (0,1,1). Its far corner (1,1,2) projects vertically to (1,1,0).">
@@ -364,7 +370,7 @@ P^{-1}(\{c\})=\{(c,y)\mid y\in\mathbb{R}\}=(c,0)+\ker P.
 <p>Take <span class="math inline">\(u=(1,1)\)</span> and <span class="math inline">\(v=(1,-1)\)</span>. Their difference <span class="math inline">\((0,2)\)</span> belongs to <span class="math inline">\(\ker P\)</span>. In <a href="#fig-mono-fibres" class="quarto-xref">Figure&nbsp;<span>3.2</span></a> one can move from <span class="math inline">\(v\)</span> to <span class="math inline">\(u\)</span> without changing the output.</p>
 <div id="cell-fig-mono-fibres" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
-<div id="fig-mono-fibres" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="In the plane, u equals (1,1) and v equals (1,−1). Both lie on the vertical line above 1. A vertical arrow from v to u shows the difference (0,2). The vertical axis is the fibre over zero.">
+<div id="fig-mono-fibres" class="quarto-float quarto-figure quarto-figure-center anchored" alt="In the plane, u equals (1,1) and v equals (1,−1). Both lie on the vertical line above 1. A vertical arrow from v to u shows the difference (0,2). The vertical axis is the fibre over zero." data-fig-pos="!htbp">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mono-fibres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-fibres-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="In the plane, u equals (1,1) and v equals (1,−1). Both lie on the vertical line above 1. A vertical arrow from v to u shows the difference (0,2). The vertical axis is the fibre over zero.">
@@ -400,7 +406,7 @@ f(g(x))=f(h(x))\quad\Longrightarrow\quad g(x)=h(x).
 <p>The proof used elements twice, first to evaluate the functions and then to apply injectivity. Its conclusion uses only the arrows in <a href="#fig-mono-cancel" class="quarto-xref">Figure&nbsp;<span>3.3</span></a> and the equality of two composites. We can ask whether it holds in any category.</p>
 <div id="cell-fig-mono-cancel" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
-<div id="fig-mono-cancel" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The parallel arrows g and h from X to A are followed by f from A to B. The two resulting arrows from X to B are labelled f after g and f after h.">
+<div id="fig-mono-cancel" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The parallel arrows g and h from X to A are followed by f from A to B. The two resulting arrows from X to B are labelled f after g and f after h." data-fig-pos="!htbp">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mono-cancel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-cancel-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The parallel arrows g and h from X to A are followed by f from A to B. The two resulting arrows from X to B are labelled f after g and f after h.">
@@ -547,7 +553,7 @@ j(a)=0,\quad j(b)=2,\qquad q(a)=q(b)=0.
 <p>The map <span class="math inline">\(q\)</span> is the restriction to <span class="math inline">\(\{a,b\}\)</span> of the function in <a href="02-functors-and-their-axioms.html#fig-fun-post" class="quarto-xref">Figure&nbsp;<span>2.8</span></a>. Write <span class="math inline">\(h_i:S\to B\)</span> for the point with <span class="math inline">\(h_i(*)=i\)</span>. By <a href="01-categories.html#eq-cat-elements" class="quarto-xref">Equation&nbsp;<span>1.8</span></a> both induced functions send <span class="math inline">\(g_a\)</span> to <span class="math inline">\(h_0\)</span>. They differ at <span class="math inline">\(g_b\)</span>, which <span class="math inline">\(j_*\)</span> sends to <span class="math inline">\(h_2\)</span> and <span class="math inline">\(q_*\)</span> sends to <span class="math inline">\(h_0\)</span>, as shown in <a href="#fig-mono-hom" class="quarto-xref">Figure&nbsp;<span>3.4</span></a>.</p>
 <div id="cell-fig-mono-hom" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
-<div id="fig-mono-hom" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The original arrows g sub a and g sub b run from S to A. From A to B one can use j or q. The induced j star sends the two inputs separately to h zero and h two. The induced q star sends both to h zero. All three possible outputs are displayed on both sides.">
+<div id="fig-mono-hom" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The original arrows g sub a and g sub b run from S to A. From A to B one can use j or q. The induced j star sends the two inputs separately to h zero and h two. The induced q star sends both to h zero. All three possible outputs are displayed on both sides." data-fig-pos="!htbp">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mono-hom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-hom-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The original arrows g sub a and g sub b run from S to A. From A to B one can use j or q. The induced j star sends the two inputs separately to h zero and h two. The induced q star sends both to h zero. All three possible outputs are displayed on both sides.">
@@ -619,7 +625,7 @@ g_a:S\to A,\qquad q:A\to B,\qquad h_0:S\to B.
 <p>Adjoin <span class="math inline">\(g_b:S\to A\)</span> to obtain <span class="math inline">\(\mathcal{E}'\)</span>. The only new composite of nonidentity arrows is <span class="math inline">\(q\circ g_b=h_0\)</span>, so the enlarged collection is still closed. As <a href="#fig-mono-restricted" class="quarto-xref">Figure&nbsp;<span>3.5</span></a> shows, this one addition creates a witness against <span class="math inline">\(q\)</span> without changing any of its values.</p>
 <div id="cell-fig-mono-restricted" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
-<div id="fig-mono-restricted" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="!htbp" alt="The left triangle has one arrow g sub a from S to A. On the right a second arrow g sub b is added. Both continue by q to the same arrow h zero from S to B.">
+<div id="fig-mono-restricted" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The left triangle has one arrow g sub a from S to A. On the right a second arrow g sub b is added. Both continue by q to the same arrow h zero from S to B." data-fig-pos="!htbp">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mono-restricted-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="03-injective-maps-and-monomorphisms_files/figure-html/fig-mono-restricted-output-1.png" class="img-fluid figure-img" data-fig-pos="!htbp" alt="The left triangle has one arrow g sub a from S to A. On the right a second arrow g sub b is added. Both continue by q to the same arrow h zero from S to B.">
